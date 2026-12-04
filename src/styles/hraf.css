@@ -1,0 +1,505 @@
+/* /hraf — “حرف تراثنا” ---------------------------------------------------------
+   Sizing: one unit, --u (≈ 1 % of the screen's limiting side), drives everything, so the page scales to any
+   screen without JavaScript layout. Per-orientation tokens live in the three blocks at the end of the file;
+   the rules above only read tokens, they never repeat sizes.
+   Palette / fonts / buttons come from the hall (base.css, ui.css, splash.css): same cream, navy, gold, Tajawal.
+--------------------------------------------------------------------------- */
+.hraf {
+  /* viewport height unit: dynamic where supported (mobile browser bars), classic vh elsewhere */
+  --vh: 1vh;
+  --ink-gold: #8a5a12; /* AA-contrast variant of the hall's gold, for small text */
+  --fade-in: to right; /* direction of the tagline's rule fade (flipped for RTL below) */
+  --fade-out: to left;
+
+  /* landscape defaults */
+  --u: min(0.62vw, var(--vh));
+  --Hu: calc(var(--u) * 100); /* feeds the shared .lang-toggle / .toast sizing from ui.css */
+  --card: calc(var(--u) * 35); /* height-bound: 35u wide × 4:5 + title + teaser + hint fits in 100u (the middle card grows ~7 % on top) */
+  --card-ar: 4 / 5;
+  --gap: min(calc(var(--u) * 11), 5vw); /* breathes on wide screens, never wider than 5 % of the screen */
+  --logo-h: calc(var(--u) * 10);
+  --fs-title: calc(var(--u) * 7.9); /* ×1.2 */
+  --fs-tag: calc(var(--u) * 3.5);
+  --fs-label: calc(var(--u) * 3.8);
+  --fs-teaser: calc(var(--u) * 2.6);
+  --fs-hint: calc(var(--u) * 3);
+  --orn: calc(var(--u) * 5.2);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 2) calc(var(--u) * 1.6);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cream);
+  color: var(--navy);
+}
+html[dir="rtl"] .hraf {
+  --fade-in: to left;
+  --fade-out: to right;
+}
+@supports (height: 1dvh) {
+  .hraf { --vh: 1dvh; }
+}
+
+/* frame: the hall's splash frame (slow zoom + gold shimmer), slimmer, pinned to the SCREEN (not the page),
+   so on scrolling phones the bottom corners always stay at the bottom edge ------------- */
+.hraf-frame {
+   position: fixed;
+  inset: 0;
+  z-index: 3;            /* was -1: now in front of the content. The bar (6) and toast (20) stay above it */
+  overflow: hidden;
+  pointer-events: none;  /* touches still reach the cards underneath */
+  --stroke: max(2px, 0.2vh);
+}
+.hraf-frame .splash-frame {
+  background: none;
+}
+
+.hraf .gold-dust {
+  z-index: 0;
+  opacity: 0.35;
+}
+/* the stroke: a navy outline traced around the artwork, plus a very soft cream halo to separate it from the content */
+.hraf-frame .sf,
+.hraf-frame .sf-side {
+  filter:
+    drop-shadow(var(--stroke) 0 0 var(--cream))
+    drop-shadow(calc(var(--stroke) * -1) 0 0 var(--cream))
+    drop-shadow(0 var(--stroke) 0 var(--cream))
+    drop-shadow(0 calc(var(--stroke) * -1) 0 var(--cream))
+    drop-shadow(0 0 0.8vh rgba(252, 231, 205, 0.9));
+}
+
+/* the gold shimmer now lives behind the content, so it never washes over the cards */
+.hraf-shimmer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* top bar: the hall's own .lang-toggle buttons, pinned just inside the two top corners (landscape) ---- */
+.hraf__bar {
+  position: fixed;
+  z-index: 6;
+  top: max(2.4vh, calc(env(safe-area-inset-top) + 12px));
+  inset-inline: calc(var(--fw, 0px) + max(1.6vw, 14px));
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none; /* only the buttons catch touches */
+}
+.hraf__bar > * { pointer-events: auto; }
+.hraf .lang-toggle {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* header --------------------------------------------------------------------- */
+.hraf__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.hraf__logo {
+  width: auto;
+  height: var(--logo-h);
+  max-width: 50vw;
+  object-fit: contain;
+}
+.hraf__titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 2.2);
+  margin-top: calc(var(--u) * 0.8);
+}
+/* same face / weight / colour / cream glow as the hall's tagline, just larger */
+.hraf__title {
+  margin: 0;
+  font: 800 var(--fs-title) / 1.2 var(--font);
+  color: var(--navy);
+  text-shadow: 0 0 1.4vh rgba(252, 231, 205, 0.95), 0 0 0.5vh rgba(252, 231, 205, 0.9);
+}
+html[lang="en"] .hraf__title { font-size: calc(var(--fs-title) * 0.94); }
+.hraf__orn {
+  flex: none;
+  width: var(--orn);
+  height: auto;
+}
+.hraf__orn--l { transform: rotate(-90deg); }
+.hraf__orn--r { transform: rotate(90deg); }
+.hraf__tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 2.2);
+  margin: calc(var(--u) * 0.4) 0 0;
+  font: 500 var(--fs-tag) / 1.5 var(--font);
+  color: var(--ink-gold);
+}
+.hraf__tag::before,
+.hraf__tag::after {
+  content: "";
+  flex: none;
+  width: calc(var(--u) * 9);
+  height: max(calc(var(--u) * 0.2), 2px);
+  background: var(--gold);
+}
+.hraf__tag::before { mask-image: linear-gradient(var(--fade-in), transparent, #000); }
+.hraf__tag::after { mask-image: linear-gradient(var(--fade-out), transparent, #000); }
+
+/* cards ---------------------------------------------------------------------- */
+.crafts {
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+  margin: 0;
+  padding: calc(var(--u) * 3.4) 0 0; /* room for the crown that overhangs the top edge */
+  list-style: none;
+  position: relative;
+  isolation: isolate;
+}
+/* soft gold glow behind the cards: one static gradient, no blur filter */
+.crafts::before {
+  content: "";
+  position: absolute;
+  inset: -6% -12% -2%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, rgba(236, 196, 104, 0.34), rgba(236, 196, 104, 0) 68%);
+}
+.craft {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 3); /* room for the number pill that overhangs the photo's bottom edge */
+  width: var(--card);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  appearance: none;
+}
+.craft__media {
+  position: relative;
+  width: 100%;
+  animation: craft-float 7s ease-in-out calc(var(--i) * -2.3s) infinite; /* gentle, staggered; transform only */
+}
+@keyframes craft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(var(--u) * -0.8)); }
+}
+.craft__photo {
+  display: block;
+  position: relative;
+  aspect-ratio: var(--card-ar);
+  overflow: hidden;
+  border: calc(var(--u) * 0.85) solid var(--navy);
+  border-radius: calc(var(--u) * 4.4);
+  /* cream gap + thin gold ring (as in the artwork), then one soft shadow */
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.45) var(--cream),
+    0 0 0 calc(var(--u) * 0.68) var(--gold),
+    0 calc(var(--u) * 2.2) calc(var(--u) * 4) calc(var(--u) * -1.4) rgba(15, 65, 99, 0.38);
+  transition: transform 0.25s var(--out), box-shadow 0.3s;
+}
+.craft__photo img,
+.craft__photo video,
+.craft__photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the clip sits ON TOP of the photo (next/image `fill` is position:absolute, so a non-positioned video
+   would be painted underneath it and never be seen) and fades in once it is really playing */
+.craft__photo video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.craft__photo video.is-on { opacity: 1; }
+/* attract mode: a soft gold light passes over one card after another, inviting a touch */
+.craft__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2; /* above the clip */
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 232, 160, 0.42) 50%, transparent 60%);
+  transform: translateX(-130%);
+  animation: craft-sweep 12s ease-in-out calc(3s + var(--i) * 4s) infinite;
+}
+@keyframes craft-sweep {
+  0% { transform: translateX(-130%); }
+  22%, 100% { transform: translateX(130%); }
+}
+/* lotus crown on a cream tab that interrupts the border, like the original artwork */
+.craft__crown {
+  position: absolute;
+  top: calc(var(--u) * -3.1);
+  left: 50%;
+  display: grid;
+  place-items: end center;
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 4.6);
+  padding-bottom: calc(var(--u) * 0.5);
+  transform: translateX(-50%);
+  border-radius: 999px 999px 0 0;
+  background: var(--cream);
+  pointer-events: none;
+}
+.craft__crown img {
+  width: calc(var(--u) * 6.2);
+  height: auto;
+}
+/* number pill: straddles the photo's bottom edge, echoing the crown on top */
+.craft__no {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * -2.1);
+  min-width: calc(var(--u) * 6.4);
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 1.2);
+  transform: translateX(-50%);
+  border: calc(var(--u) * 0.3) solid var(--gold);
+  border-radius: 999px;
+  background: var(--cream);
+  font: 800 calc(var(--u) * 2.3) / 1.3 var(--font);
+  color: var(--ink-gold);
+  text-align: center;
+  pointer-events: none;
+}
+.craft__text {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 0.3);
+  max-width: 100%;
+  text-align: center;
+}
+.craft__label {
+  font: 800 var(--fs-label) / 1.3 var(--font);
+  text-wrap: balance;
+}
+html[lang="en"] .craft__label { font-size: calc(var(--fs-label) * 0.85); }
+.craft__teaser {
+  font: 500 var(--fs-teaser) / 1.4 var(--font);
+  color: var(--ink-gold);
+  text-wrap: balance;
+}
+.craft:active .craft__photo { transform: scale(0.975); }
+.craft:focus-visible { outline: 0; }
+.craft:focus-visible .craft__photo {
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.45) var(--cream),
+    0 0 0 calc(var(--u) * 1) var(--gold2),
+    0 0 calc(var(--u) * 4) rgba(236, 196, 104, 0.7);
+}
+@media (hover: hover) {
+  .craft:hover .craft__photo { transform: translateY(calc(var(--u) * -0.7)); }
+}
+
+/* hint + toast --------------------------------------------------------------- */
+.hraf__hint {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+  margin: calc(var(--u) * 1) 0 0;
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 2.6);
+  border: calc(var(--u) * 0.3) solid var(--gold);
+  border-radius: 999px;
+  background: rgba(252, 231, 205, 0.92);
+  font: 700 var(--fs-hint) / 1.3 var(--font);
+  color: var(--ink-gold);
+}
+.hraf__hand {
+  flex: none;
+  width: calc(var(--fs-hint) * 1.9);
+  height: calc(var(--fs-hint) * 1.9);
+  animation: hraf-tap 1.8s ease-in-out infinite;
+}
+@keyframes hraf-tap {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(calc(var(--u) * -0.7)) rotate(4deg); }
+}
+.hraf .toast { /* there is no dock on this page: float above the bottom corners instead */
+  position: fixed;
+  bottom: calc(var(--u) * 9);
+  z-index: 20;
+}
+
+/* one orchestrated entrance, once: logo → title → tagline → cards → hint ---------- */
+.hraf__logo,
+.hraf__title,
+.hraf__tag,
+.craft,
+.hraf__hint { animation: hraf-in 0.9s var(--out) backwards; }
+.hraf__title { animation-delay: 0.2s; }
+.hraf__tag { animation-delay: 0.4s; }
+.craft { animation-delay: calc(0.6s + min(var(--i), 6) * 0.14s); }
+.hraf__hint { animation-delay: 1.3s; }
+@keyframes hraf-in {
+  from { opacity: 0; transform: translateY(calc(var(--u) * 1.6)) scale(0.985); }
+}
+
+/* hide the mouse cursor when idle (class set by useIdleReset) */
+html.nocur,
+html.nocur * { cursor: none !important; }
+
+/* tall kiosk (portrait, not a phone): 2 cards + 1 centred -------------------------- */
+@media (orientation: portrait) {
+  .hraf__bar { /* first row of the page, centred: never fights the logo or the corners */
+    position: static;
+    inset: auto;
+    justify-content: center;
+    gap: calc(var(--u) * 3);
+    width: 100%;
+    pointer-events: auto;
+  }
+}
+@media (orientation: portrait) and (min-width: 641px) {
+  .hraf {
+    --u: min(1vw, calc(var(--vh) * 0.66));
+    --card: calc(var(--u) * 34);
+    --gap: calc(var(--u) * 6);
+    --logo-h: calc(var(--u) * 14);
+    --fs-title: calc(var(--u) * 11.4); /* ×1.2 */
+    --fs-tag: calc(var(--u) * 4.4);
+    --fs-label: calc(var(--u) * 3.8);
+    --fs-teaser: calc(var(--u) * 2.6);
+    --fs-hint: calc(var(--u) * 3);
+  }
+  html[lang="en"] .hraf__title { font-size: calc(var(--fs-title) * 0.78); } /* keeps the English title on one line */
+  .crafts {
+    display: grid;
+    grid-template-columns: repeat(2, var(--card));
+    justify-content: center;
+    row-gap: calc(var(--u) * 3.5);
+  }
+  .crafts li:last-child:nth-child(odd) {   /* a lone last card is centred; an even count needs nothing */
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  /* more than 3 crafts: let the page scroll, exactly like landscape does */
+  .hraf[data-many] {
+    justify-content: flex-start;
+    gap: calc(var(--u) * 3);
+    padding-bottom: calc(var(--u) * 5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .hraf[data-many]::-webkit-scrollbar { display: none; }
+  .hraf[data-many] > * { flex-shrink: 0; }
+}
+
+/* landscape: the middle card is a little larger (scale, so no layout shift) */
+@media (orientation: landscape) and (min-width: 641px) {
+  .hraf {
+    --card: calc(var(--u) * 40);
+    --card-ar: 4 / 5;
+    --gap: min(calc(var(--u) * 9), 4vw);
+
+    --logo-h: calc(var(--u) * 14);   /* bigger logo (was 8.5) */
+    --fs-title: calc(var(--u) * 7);
+    --fs-tag: calc(var(--u) * 3.2);
+
+    /* scrollable page */
+    justify-content: flex-start;     /* space-evenly pushes the top out of reach once content overflows */
+    gap: calc(var(--u) * 2.5);
+    padding-bottom: calc(var(--u) * 5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;           /* hide the scrollbar on the kiosk */
+  }
+  .hraf::-webkit-scrollbar { display: none; }
+  .hraf > * { flex-shrink: 0; }      /* stop flex from squashing the header and cards to fit the screen */
+
+  .crafts {
+    margin-top: calc(var(--u) * 3);
+    flex-wrap: wrap;                  /* 4th, 5th… card start a new centred row; the page already scrolls here */
+    row-gap: calc(var(--u) * 6);
+  }
+  /* the enlarged middle card only makes sense when there are exactly three */
+  .crafts[data-count="3"] li:nth-child(2) .craft {
+    scale: 1.05;
+    transform-origin: 50% 100%;
+  }
+  .crafts li:nth-child(2) .craft {
+    scale: 1.05;
+    transform-origin: 50% 100%;
+  }
+}
+
+/* phones: stacked wide cards, the page scrolls, the frame stays put ------------------ */
+@media (max-width: 640px) {
+  .hraf {
+    --u: 1vw;
+    --card: calc(var(--u) * 82);
+    --card-ar: 16 / 11;
+    --logo-h: calc(var(--u) * 34);
+    --fs-title: calc(var(--u) * 10);
+    --fs-tag: calc(var(--u) * 5.2);
+    --fs-label: calc(var(--u) * 5.6);
+    --fs-teaser: calc(var(--u) * 4);
+    --fs-hint: calc(var(--u) * 3.6);
+    --orn: calc(var(--u) * 6);
+
+    justify-content: flex-start;
+    gap: calc(var(--u) * 5);
+    /* last line stays clear of the bottom corner ornaments (--fh = their height, set from JS) */
+    padding-block: calc(var(--u) * 5) calc(var(--fh, 0px) + var(--u) * 3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .crafts {
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--u) * 8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hraf__logo, .hraf__title, .hraf__tag, .craft, .hraf__hint { animation: none; }
+  .craft__photo::after { display: none; }
+  .hraf__hand,
+  .craft__media { animation: none; }
+  .craft__photo { transition: none; }
+}
+.craft--soon .craft__photo { filter: saturate(0.6); }
+
+/* the hub shares the craft pages' skeleton (.rg-wrap → corners + page): one scrolling screen, no centring tricks ---- */
+.hraf.hraf--rg {
+  display: block;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.hraf--rg::-webkit-scrollbar { display: none; }
+.hraf--rg .rg-wrap { position: relative; z-index: 1; min-height: 100%; }
+.hraf-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  min-height: 100%;
+  padding: 0 calc(var(--u) * 2) calc(var(--fh, 0px) + var(--u) * 3);
+}
+.hraf-page > * { flex-shrink: 0; min-width: 0; }
+.hraf-page .rg-head { width: 100%; }
+@media (max-width: 640px) {
+  .hraf-page { gap: calc(var(--u) * 5); }
+}

@@ -1,0 +1,121 @@
+"use client";
+import { useEffect, useState } from "react";
+import { ASSETS, PILLOWS, TIMING } from "@/config/scene";
+import { useInfoCard } from "@/context/InfoCardContext";
+import { useKiosk } from "@/context/KioskContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { useReadyLayout } from "@/context/LayoutContext";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSceneEngine, useSceneRefs } from "@/hooks/useSceneEngine";
+import { buzz } from "@/lib/haptics";
+import { cssVars } from "@/lib/cssVars";
+import { cx } from "@/lib/cx";
+import { Cabinet } from "./Cabinet";
+import { Carpet } from "./Carpet";
+import { CabinetShadow, CarpetShadow } from "./FloorShadows";
+import { Hotspots } from "./Hotspots";
+import { Pillow } from "./Pillow";
+/**
+ * The "heritage hall": photo backdrop + carpet, cabinet and cushions that
+ * drop in and react to touch / pointer with depth parallax.
+ */
+export function HomeScene() {
+  const layout = useReadyLayout();
+  const { phase } = useKiosk();
+  const { t } = useLanguage();
+  const { show } = useInfoCard();
+  const reducedMotion = useReducedMotion();
+  const refs = useSceneRefs();
+  const { backdrop, backdropFade, carpetShadow, cabinetShadow, carpet, cabinet, wave, registerPillow } = refs;
+  /* the hall photo fades in when it is ready (cream shows meanwhile); handles an already-cached image too */
+  const [hallLoaded, setHallLoaded] = useState(false);
+  useEffect(() => {
+    if (backdrop.current?.complete && backdrop.current.naturalWidth > 0) setHallLoaded(true);
+  }, [backdrop]);
+  /* the entrance animation starts a moment after the splash lifts */
+  const [startedAt, setStartedAt] = useState(null);
+  useEffect(() => {
+    if (phase !== "home") return;
+    const id = setTimeout(() => setStartedAt(performance.now()), TIMING.sceneStartDelayMs);
+    return () => {
+      clearTimeout(id);
+      setStartedAt(null);
+    };
+  }, [phase]);
+  const on = phase === "home" && startedAt != null;
+  const engine = useSceneEngine({ refs, layout, startedAt: on ? startedAt : null, reducedMotion });
+  const { scene, halo, u } = layout;
+  return (
+    <main
+      className={cx("home", on && "on")}
+      aria-label={t.homeAria}
+      style={cssVars({
+        "--hx": `${halo.x}px`,
+        "--hy": `${halo.y}px`,
+        "--hrx": `${halo.rx}px`,
+        "--hry": `${halo.ry}px`,
+      })}
+    >
+      <div
+        className={cx("home-stage", scene.fit && "fit")}
+        aria-hidden="true"
+        style={{
+          left: scene.left,
+          top: scene.top,
+          width: scene.width,
+          height: scene.height,
+          ...cssVars({ "--u": `${u}px` }),
+        }}
+      >
+        <img
+          ref={backdrop}
+          className={cx("hb", hallLoaded && "loaded")}
+          src={ASSETS.hall}
+          alt=""
+          draggable={false}
+          decoding="async"
+          onLoad={() => setHallLoaded(true)}
+        />
+        <i ref={backdropFade} className="hfade" />
+
+        <CarpetShadow ref={carpetShadow} />
+        <CabinetShadow ref={cabinetShadow} />
+
+        <Carpet
+          ref={carpet}
+          waveRef={wave}
+          onPointerDown={(e) => {
+            engine.tapCarpet(e.clientX);
+            buzz(12);
+            if (on) show("car", e.currentTarget, e.clientX);
+          }}
+        />
+
+        <Hotspots />
+
+        <Cabinet
+          ref={cabinet}
+          onPointerDown={(e) => {
+            engine.tapCabinet();
+            buzz(12);
+            if (on) show("cab", e.currentTarget);
+          }}
+        />
+
+        {PILLOWS.map((config, i) => (
+          <Pillow
+            key={i}
+            index={i}
+            config={config}
+            register={registerPillow}
+            onTap={(index, el, visible) => {
+              engine.tapPillow(index);
+              buzz(10);
+              if (on && visible) show("pil", el);
+            }}
+          />
+        ))}
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,66 @@
+/* Design tokens + resets ------------------------------------------------- */
+:root {
+  background-color: #fce7cd;
+  --navy: #0f4163;
+  --navy2: #185786;
+  --cream: #fce7cd;
+  --gold: #c8902f;
+  --gold2: #ecc468;
+
+  --e: cubic-bezier(0.65, 0, 0.25, 1);
+  --out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* font stack (--font-tajawal is injected by next/font in layout.tsx) */
+  --font: var(--font-tajawal), "Segoe UI", Tahoma, sans-serif;
+
+  /* "height unit": set on .kiosk from JS (min(vh, 0.8·vw)); this is only the first-paint fallback */
+  --Hu: 100vh;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--cream);
+  font-family: var(--font);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  -webkit-user-drag: none;
+}
+
+:focus-visible {
+  outline: 0.45vh solid var(--gold2);
+  outline-offset: 0.5vh;
+}
+
+/* the page wrapper is layout-neutral; it only carries state classes + CSS variables */
+.kiosk {
+  display: contents;
+}
+
+/* hide the mouse cursor after a few idle seconds (kiosk) */
+.kiosk.nocur,
+.kiosk.nocur * {
+  cursor: none !important;
+}

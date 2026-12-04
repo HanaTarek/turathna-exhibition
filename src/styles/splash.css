@@ -1,0 +1,129 @@
+/* Splash ("touch to begin") ---------------------------------------------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--cream);
+  transition: opacity 1.2s ease 0.5s;
+}
+.is-home .splash {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 1.2s ease 0.5s, visibility 0s linear 1.7s;
+}
+
+/* ornamental frame (built from small pieces by <SplashFrame/>). The cream background is ALWAYS there,
+   so nothing is ever white while images are still loading. */
+.splash-frame {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  will-change: transform;
+  animation: kb 26s ease-in-out infinite alternate;
+  transition: transform 1.5s var(--e), opacity 1.2s ease 0.3s;
+}
+.is-home .splash-frame {
+  animation: none;
+  transform: scale(1.6);
+  opacity: 0;
+}
+.sf {
+  position: absolute;
+  z-index: 1; /* corners + caps above the side strips */
+  pointer-events: none;
+}
+.sf-flip {
+  transform: scaleY(-1);
+}
+.sf-side {
+  position: absolute;
+  z-index: 0; /* under the corners */
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* too tall for the gap? crop evenly top and bottom, never squash */
+  overflow: hidden;
+  pointer-events: none;
+}
+.sf-side i {
+  flex: none; /* height is set inline (fixed tile size) */
+  background: no-repeat center / 100% 100%;
+}
+.sf-side i.flip {
+  transform: scaleY(-1);
+}
+
+/* shimmer + ripples around the logo */
+.sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 220%;
+  pointer-events: none;
+  opacity: 0.35;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 236, 170, 1) 50%, transparent 62%);
+  transform: translateX(45%);
+  will-change: transform;
+  animation: swp 9s ease-in-out 1.5s infinite;
+}
+.rip {
+  position: absolute;
+  left: 50%;
+  top: var(--ly, 49%);
+  width: 34vh;
+  height: 34vh;
+  margin: -17vh 0 0 -17vh;
+  border-radius: 50%;
+  border: 0.35vh solid rgba(200, 144, 47, 0.6);
+  animation: rip 5.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+/* "touch to begin" (its `top` is set from JS so logo + text are centred as one group) */
+.hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--navy);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.hint b {
+  display: block;
+  font: 800 max(3vh, 17px) / 1.4 var(--font);
+}
+.hint span {
+  font: 500 max(1.9vh, 13px) var(--font);
+  letter-spacing: 0.14em;
+  color: #8a5a12;
+}
+.hand {
+  position: relative;
+  width: 4.4vh;
+  height: 4.4vh;
+  margin: 0 auto 1vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold) 0 24%, transparent 26%);
+}
+.hand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.3vh solid var(--gold);
+  animation: ping 2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rip,
+  .sweep {
+    display: none;
+  }
+  .splash-frame,
+  .hint,
+  .hand::after {
+    animation: none;
+  }
+}

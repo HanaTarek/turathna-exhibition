@@ -1,0 +1,174 @@
+@keyframes kb {
+  to {
+    transform: scale(1.025);
+  }
+}
+@keyframes rip {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes swp {
+  0% {
+    transform: translateX(45%);
+  }
+  35%,
+  100% {
+    transform: translateX(-45%);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-0.9vh);
+  }
+}
+@keyframes gleam {
+  0% {
+    transform: translateX(33%);
+  }
+  40%,
+  100% {
+    transform: translateX(-33%);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: translateX(-50%) scale(1.05);
+    opacity: 0.8;
+  }
+}
+@keyframes ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes unroll {
+  from {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+@keyframes cabdrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-8%);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-6.5%);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.55);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  80% {
+    transform: translateY(0.7%) scale(1.012, 0.984);
+    animation-timing-function: ease-in-out;
+  }
+  92% {
+    transform: translateY(-0.12%) scale(0.998, 1.004);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes puff {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-42%, -95%) scale(2.3);
+  }
+}
+@keyframes shunroll {
+  from {
+    clip-path: inset(-60% 100% -60% -10%);
+  }
+  to {
+    clip-path: inset(-60% 0 -60% -10%);
+  }
+}
+@keyframes rollgo {
+  0% {
+    left: 0;
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.4vh);
+  }
+}
+@keyframes settle {
+  0% {
+    transform: translateY(-1.4%);
+  }
+  22% {
+    transform: translateY(0.5%) scaleY(0.985) skewX(0.7deg);
+  }
+  46% {
+    transform: translateY(-0.3%) scaleY(1.004) skewX(-0.5deg);
+  }
+  70% {
+    transform: translateY(0.1%) skewX(0.25deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes shin {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shland {
+  0% {
+    opacity: 0;
+    scale: 1.35;
+  }
+  35% {
+    opacity: 0.35;
+    scale: 1.28;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes btnglow {
+  50% {
+    box-shadow: 0 0 0 0.5vh rgba(236, 196, 104, 0.45), 0 0 3.5vh rgba(236, 196, 104, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+}
