@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GoldDust } from "@/components/layout/GoldDust";
-import { SplashFrame } from "@/components/splash/SplashFrame";
 import { LangToggle } from "@/components/ui/LangToggle";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { CROWN } from "@/config/crafts";
-import { AR, ASSETS } from "@/config/scene";
+import { AR, ASSETS, FRAME_ASSETS } from "@/config/scene";
 import { useLanguage } from "@/context/LanguageContext";
 import { LayoutProvider, useLayout } from "@/context/LayoutContext";
 import { useIdleReset } from "@/hooks/useIdleReset";
@@ -27,8 +26,8 @@ const FRAME_SCALE = { landscape: 0.5, portrait: 0.46 };
 const PHONE_MAX_WIDTH = 640;
 
 /** Video sequence: quiet first, then one clip at a time (card order), a short rest between clips, then it starts over. */
-const FIRST_WAIT_MS = 8000; // nothing but photos for this long, before the first clip and after the last one
-const BETWEEN_WAIT_MS = 2500; // rest between two clips
+const FIRST_WAIT_MS = 1500; // nothing but photos for this long, before the first clip and after the last one
+const BETWEEN_WAIT_MS = 600; // rest between two clips
 const MAX_CLIP_MS = 14000; // safety net: a clip that never ends must not freeze the sequence
 const NUM = {
   ar: new Intl.NumberFormat("ar-EG", { minimumIntegerDigits: 2 }),
@@ -117,6 +116,7 @@ function HrafContent({ crafts }) {
     }
   }, []);
   const activeId = hoverId ?? seqId;
+
   const many = crafts.length > 3; // more than three cards: the page scrolls on portrait screens too
 
   // one computation, shared by the frame and by the CSS (--fw / --fh keep the buttons and the page padding clear of it)
@@ -141,20 +141,28 @@ function HrafContent({ crafts }) {
           : undefined
       }
     >
-      {/* the hub's own border: pinned to the SCREEN, so it is always visible whatever the scroll position */}
-      {frame && (
-        <>
-          <div className="hraf-shimmer" aria-hidden="true">
-            <div className="sweep" />
-          </div>
-          <div className="hraf-frame" aria-hidden="true">
-            <SplashFrame frame={frame} />
-          </div>
-        </>
+      {frame && layout.vw > PHONE_MAX_WIDTH && (
+        <div className="hraf-shimmer" aria-hidden="true">
+          <div className="sweep" />
+        </div>
       )}
       {layout && layout.vw > PHONE_MAX_WIDTH && <GoldDust />}
 
       <div className="rg-wrap">
+        {/* corners like /hraf/[slug]: the top pair is the first thing on the page, the bottom pair only shows at the very end */}
+        {frame &&
+          ["tl", "tr", "bl", "br"].map((pos) => (
+            <img
+              key={pos}
+              className={`rg-orn rg-orn--${pos}`}
+              src={FRAME_ASSETS.corner[pos]}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              decoding="async"
+            />
+          ))}
+
         <div className="hraf-page">
           <header className="rg-head rg-scope">
             <Image

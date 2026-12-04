@@ -9,6 +9,8 @@ import { cx } from "@/lib/cx";
 
 /** Only the first cards are above the fold on every screen: those load right away, the rest wait. */
 const EAGER_COUNT = 3;
+/** Clips of the first cards are downloaded up front (a clip that has to start downloading when it is due stutters, most on mobile data). */
+const PRELOAD_COUNT = 6;
 
 /**
  * One large touch target: framed photo (+ optional video) + lotus crown + number + title + teaser.
@@ -44,7 +46,12 @@ export function CraftCard({
       v.pause(); // the `pause` event below hides the clip again (no setState in the effect)
       return;
     }
-    v.currentTime = 0;
+    if (!v.paused && !v.ended) return; // already running (e.g. the sequence was playing it when the pointer arrived): keep going, do not restart
+    try {
+      v.currentTime = 0;
+    } catch {
+      /* metadata not there yet: it starts from 0 anyway */
+    }
     v.play()?.catch((err) => {
       // pause() / a new play() while this one is still starting rejects with AbortError: that is us, not a broken clip
       if (err?.name === "AbortError") return;
@@ -69,8 +76,10 @@ export function CraftCard({
       className={cx("craft", craft.comingSoon && "craft--soon")}
       style={cssVars({ "--i": index })}
       onClick={() => onOpen(craft.href)}
-      onPointerEnter={() => onHover(craft.slug)}
-      onPointerLeave={() => onHover(null)}
+      // a finger is not a hover: on touch screens pointerenter fires on every tap and pointerleave often never comes,
+      // which left the sequence stuck on one card. Only a real mouse / pen hovers.
+      onPointerEnter={(e) => e.pointerType !== "touch" && onHover(craft.slug)}
+      onPointerLeave={(e) => e.pointerType !== "touch" && onHover(null)}
     >
       <span className="craft__media">
         <span className="craft__photo">
@@ -95,7 +104,7 @@ export function CraftCard({
               src={craft.cardVideo}
               muted
               playsInline
-              preload={eager ? "auto" : "none"}
+              preload={index < PRELOAD_COUNT ? "auto" : "metadata"}
               loop={loop}
               disablePictureInPicture
               aria-hidden="true"
