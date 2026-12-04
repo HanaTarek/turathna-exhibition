@@ -510,3 +510,11 @@ html.nocur * { cursor: none !important; }
 @media (max-width: 640px) {
   .hraf-page { gap: calc(var(--u) * 5); }
 }
+
+/* touch-and-hold previews a clip: no iOS callout / text selection / grey flash while the finger is down */
+.craft {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

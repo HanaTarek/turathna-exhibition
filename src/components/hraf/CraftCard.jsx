@@ -11,6 +11,8 @@ import { cx } from "@/lib/cx";
 const EAGER_COUNT = 3;
 /** Clips of the first cards are downloaded up front (a clip that has to start downloading when it is due stutters, most on mobile data). */
 const PRELOAD_COUNT = 6;
+/** How long a finger must stay on a card before its clip starts (shorter than this = a normal tap or a scroll). */
+const HOLD_MS = 300;
 
 /**
  * One large touch target: framed photo (+ optional video) + lotus crown + number + title + teaser.
@@ -60,6 +62,28 @@ export function CraftCard({
     });
   }, [play, canVideo, craft.slug, onVideoDone]);
 
+  const holdTimer = useRef(null);
+  const holding = useRef(false); // a touch-hold is playing this clip
+  const swallowClick = useRef(false); // the click that follows the end of a hold must not open the craft
+  const endHold = useCallback(() => {
+    clearTimeout(holdTimer.current);
+    if (!holding.current) return;
+    holding.current = false;
+    swallowClick.current = true;
+    setTimeout(() => {
+      swallowClick.current = false;
+    }, 400);
+    onHover(null);
+  }, [onHover]);
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
+  const handleClick = useCallback(() => {
+    if (swallowClick.current) {
+      swallowClick.current = false;
+      return;
+    }
+    onOpen(craft.href);
+  }, [onOpen, craft.href]);
+
   const handleEnded = useCallback(() => {
     setShown(false);
     onVideoDone(craft.slug, false);
@@ -75,11 +99,26 @@ export function CraftCard({
       type="button"
       className={cx("craft", craft.comingSoon && "craft--soon")}
       style={cssVars({ "--i": index })}
-      onClick={() => onOpen(craft.href)}
-      // a finger is not a hover: on touch screens pointerenter fires on every tap and pointerleave often never comes,
-      // which left the sequence stuck on one card. Only a real mouse / pen hovers.
+      onClick={handleClick}
+      // mouse / pen: real hover
       onPointerEnter={(e) => e.pointerType !== "touch" && onHover(craft.slug)}
-      onPointerLeave={(e) => e.pointerType !== "touch" && onHover(null)}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "touch") endHold();
+        else onHover(null);
+      }}
+      // finger: there is no hover on a phone, so touching AND HOLDING a card plays its clip (on loop) until you let go.
+      // A quick tap still opens the craft; a tap that ended a hold does not.
+      onPointerDown={(e) => {
+        if (e.pointerType !== "touch") return;
+        clearTimeout(holdTimer.current);
+        holdTimer.current = setTimeout(() => {
+          holding.current = true;
+          onHover(craft.slug);
+        }, HOLD_MS);
+      }}
+      onPointerUp={(e) => e.pointerType === "touch" && endHold()}
+      onPointerCancel={(e) => e.pointerType === "touch" && endHold()} // the finger started scrolling
+      onContextMenu={(e) => e.preventDefault()} // no long-press menu over the photo
     >
       <span className="craft__media">
         <span className="craft__photo">
