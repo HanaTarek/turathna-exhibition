@@ -336,7 +336,7 @@ export const rugs = {
       id: "tq-market",
       startup: "tashuqat",
       art: 7,
-      image: "/images/rugs/products/p4.png",
+      image: "/images/rugs/products/p4.webp",
       model: null,
       name: {
         ar: "انعكاسات النيل في قرية نوبية",
@@ -356,7 +356,7 @@ export const rugs = {
       id: "tq-cushion",
       startup: "tashuqat",
       art: 8,
-      image: "/images/rugs/products/p5.png",
+      image: "/images/rugs/products/p5.webp",
       model: null,
       name: { ar: "الرابط الأبدي: حصان", en: "Eternal Bond :Horse" },
       desc: {
@@ -373,7 +373,7 @@ export const rugs = {
       id: "tq-wall",
       startup: "tashuqat",
       art: 9,
-      image: "/images/rugs/products/p6.png",
+      image: "/images/rugs/products/p6.webp",
       model: null,
       name: {
         ar: "نسيج عتيق مطرز يدويًا - مشهد غابة مع طائر التدرج",
@@ -393,7 +393,7 @@ export const rugs = {
       id: "ct-kilim",
       startup: "carpet-talent",
       art: 10,
-      image: "/images/rugs/products/p1.jpg",
+      image: "/images/rugs/products/p1.webp",
       model: null,
       name: {
         ar: "قشقاي يدوي ايراني قديم الوان نباتيه رائعه",
@@ -413,7 +413,7 @@ export const rugs = {
       id: "ct-restored",
       startup: "carpet-talent",
       art: 11,
-      image: "/images/rugs/products/p2.jpg",
+      image: "/images/rugs/products/p2.webp",
       model: null,
       name: {
         ar: "نايين يدوي ايراني صوف على حرير ",
@@ -433,7 +433,7 @@ export const rugs = {
       id: "ct-runner",
       startup: "carpet-talent",
       art: 12,
-      image: "/images/rugs/products/p3.jpg",
+      image: "/images/rugs/products/p3.webp",
       model: null,
       name: {
         ar: "قوقازي يدوي روسي ",
