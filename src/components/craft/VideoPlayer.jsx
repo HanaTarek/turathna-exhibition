@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cx } from "@/lib/cx";
+import { attachHls, isHlsSource } from "@/lib/hlsAttach";
 import { WovenArt } from "./WovenArt";
 
 const PLAY_EVENT = "craft:videoplay";
@@ -12,7 +13,9 @@ const PLAY_EVENT = "craft:videoplay";
  * - Only one clip plays at a time on the page: starting one pauses the others (PLAY_EVENT).
  * - `active={false}` pauses it (the slideshow uses this when you swipe to another slide).
  * - A missing / broken file never throws: the stage shows a short "not available" message instead.
- * - Nothing is downloaded until the first tap (`preload="none"`), so the page stays light on a kiosk.
+ * - Nothing is downloaded until the first tap, so the page stays light on a kiosk.
+ * - `src` can be a plain .mp4 or an HLS stream (.m3u8): HLS starts after the first 2-second piece and adapts its quality
+ *   to the connection (see src/lib/hlsAttach.js).
  * `children` is an overlay drawn over the poster (the caption); it never blocks touches.
  */
 export function VideoPlayer({ src, poster, art = 0, label, active = true, posterEager = false, onActivate, onEnded, className, children }) {
@@ -20,6 +23,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
   const r = t.craft;
   const ref = useRef(null);
   const barRef = useRef(null); // the progress line is moved straight on the element: no React render per timeupdate
+  const hlsRef = useRef(null); // promise of the HLS connection: made on the first tap, reused after, closed on unmount
   const [status, setStatus] = useState("idle"); // idle | playing | paused | error
   const [started, setStarted] = useState(false); // true from the first frame until the clip ends
   const [muted, setMuted] = useState(false);
@@ -33,24 +37,51 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
     return () => window.removeEventListener(PLAY_EVENT, onOtherPlays);
   }, []);
 
+  // leaving the page (or a new source) → close the HLS connection
+  useEffect(
+    () => () => {
+      const connection = hlsRef.current;
+      hlsRef.current = null;
+      connection?.then((h) => h.destroy()).catch(() => {});
+    },
+    [src],
+  );
+
   // swiped away → stop (the `pause` event below updates the state)
   useEffect(() => {
     if (!active) ref.current?.pause();
   }, [active]);
 
-  const toggle = useCallback(() => {
+  const toggle = useCallback(async () => {
     const v = ref.current;
     if (!src || !v) {
       setStatus("error");
       return;
     }
-    if (v.paused) {
-      v.play()?.catch((err) => {
-        if (err?.name === "AbortError") return; // we paused it ourselves while it was starting
-        setStatus("error");
-      });
-    } else {
+    if (!v.paused) {
       v.pause();
+      return;
+    }
+    if (isHlsSource(src)) {
+      // first tap: load the player library and connect the stream (a second tap meanwhile reuses the same promise)
+      if (!hlsRef.current) {
+        hlsRef.current = attachHls(v, src, { onFatal: () => setStatus("error") });
+        hlsRef.current.catch(() => {
+          hlsRef.current = null;
+        });
+      }
+      try {
+        await hlsRef.current;
+      } catch {
+        setStatus("error");
+        return;
+      }
+    }
+    try {
+      await v.play();
+    } catch (err) {
+      if (err?.name === "AbortError") return; // we paused it ourselves while it was starting
+      setStatus("error");
     }
   }, [src]);
 
@@ -65,7 +96,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
       {src && (
         <video
           ref={ref}
-          src={src}
+          src={isHlsSource(src) ? undefined : src} // an HLS stream is connected by hls.js on the first tap
           muted={muted}
           playsInline
           preload="none"
@@ -74,9 +105,10 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
           tabIndex={-1}
           onPlay={(e) => {
             setStatus("playing");
-            setStarted(true);
             window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: e.currentTarget }));
           }}
+          // the poster stays until a real picture is playing (an HLS stream needs a moment for its first piece)
+          onPlaying={() => setStarted(true)}
           onPause={(e) => {
             if (!e.currentTarget.ended) setStatus("paused");
           }}

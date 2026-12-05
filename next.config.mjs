@@ -16,7 +16,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob:${sanityCdn}`,
   `connect-src 'self' blob: data:${sanityCdn}`, // blob:/data: → <model-viewer> textures; the CDN → .glb models
-  `media-src 'self'${sanityCdn}`,
+  `media-src 'self' blob:${sanityCdn}`, // blob: → hls.js feeds the <video> through Media Source Extensions
   "font-src 'self'",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -50,6 +50,7 @@ const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000, // static artwork: cache a year
+    qualities: [60, 75], // 60 is used by product photos (Next 16 only serves the qualities listed here)
     remotePatterns: useSanity
       ? [
           {
