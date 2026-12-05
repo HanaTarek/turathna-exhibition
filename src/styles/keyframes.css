@@ -113,14 +113,14 @@
 }
 @keyframes rollgo {
   0% {
-    left: 0;
+    transform: translateX(-100%);
     opacity: 1;
   }
   90% {
     opacity: 1;
   }
   100% {
-    left: 100%;
+    transform: translateX(1900%); /* the strip is 5% wide, so 19 widths = the full rug */
     opacity: 0;
   }
 }
@@ -168,7 +168,6 @@
 }
 @keyframes btnglow {
   50% {
-    box-shadow: 0 0 0 0.5vh rgba(236, 196, 104, 0.45), 0 0 3.5vh rgba(236, 196, 104, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    opacity: 1;
   }
 }

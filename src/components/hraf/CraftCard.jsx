@@ -63,6 +63,19 @@ export function CraftCard({
 
   const holdTimer = useRef(null);
   const holding = useRef(false); // a touch-hold is playing this clip
+
+  const rootRef = useRef(null);
+  // pause the card's infinite animations (float, gold sweep) while it is scrolled out of view
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => el.toggleAttribute("data-off", !entry.isIntersecting),
+      { rootMargin: "120px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const swallowClick = useRef(false); // the click that follows the end of a hold must not open the craft
   const endHold = useCallback(() => {
     clearTimeout(holdTimer.current);

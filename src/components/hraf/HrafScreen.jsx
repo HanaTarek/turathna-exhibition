@@ -160,6 +160,7 @@ function HrafContent({ crafts }) {
               aria-hidden="true"
               draggable={false}
               decoding="async"
+              loading={pos === "bl" || pos === "br" ? "lazy" : "eager"}
             />
           ))}
 

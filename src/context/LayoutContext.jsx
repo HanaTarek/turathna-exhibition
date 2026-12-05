@@ -7,10 +7,23 @@ export function LayoutProvider({ children }) {
   const [dockH, setDockHeight] = useState(0);
   const [hintH, setHintHeight] = useState(0);
   useEffect(() => {
-    const measure = () => setViewport({ vw: window.innerWidth, vh: window.innerHeight });
+    let raf = 0;
+    const measure = () =>
+      setViewport((p) =>
+        p && p.vw === window.innerWidth && p.vh === window.innerHeight
+          ? p
+          : { vw: window.innerWidth, vh: window.innerHeight },
+      );
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
+    };
     measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
   const layout = useMemo(
     () => (viewport ? computeLayout(viewport.vw, viewport.vh, dockH, hintH) : null),

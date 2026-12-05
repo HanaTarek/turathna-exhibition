@@ -518,3 +518,10 @@ html.nocur * { cursor: none !important; }
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+
+.craft[data-off],
+.craft[data-off] *,
+.craft[data-off] *::before,
+.craft[data-off] *::after {
+  animation-play-state: paused;
+}
