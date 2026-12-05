@@ -4,8 +4,8 @@
  */
 /** Files must live in /public/images (see public/images/README.md). */
 export const ASSETS = {
-  hall: "/images/hall.webp", // your hall photo (converted from hall.png: 2.4 MB → ~0.2 MB)
-  logo: "/images/logo.webp",
+  hall: "/images/hall-v2.webp", // your hall photo (converted from hall.png: 2.4 MB → ~0.2 MB)
+  logo: "/images/logo-v2.webp",
   carpet: "/images/carpet.webp",
   cabinet: "/images/cabinet.webp",
   pillows: [

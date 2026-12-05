@@ -72,8 +72,8 @@ export const rugs = {
     {
       id: "report-1",
       kind: "report",
-      src: "/videos/rugs/report-1.mp4",
-      poster: "/images/rugs/report-1.webp",
+      src: "/videos/rugs/report-1-v2.mp4",
+      poster: "/images/rugs/report-1-v2.webp",
       art: 1,
       title: { ar: "حكاية السجاد اليدوي", en: "The story of the handmade rug" },
       message: {
@@ -84,8 +84,8 @@ export const rugs = {
     {
       id: "report-2",
       kind: "report",
-      src: "/videos/rugs/report-2.mp4",
-      poster: "/images/rugs/report-2.webp",
+      src: "/videos/rugs/report-2-v2.mp4",
+      poster: "/images/rugs/report-2-v2.webp",
       art: 4,
       title: {
         ar: "تعريف بصناعة السجاد في مصر",
@@ -99,8 +99,8 @@ export const rugs = {
     {
       id: "startup-tashuqat",
       kind: "startup",
-      src: "/videos/rugs/tashuqat.mp4",
-      poster: "/images/rugs/tashuqat.webp",
+      src: "/videos/rugs/tashuqat-v2.mp4",
+      poster: "/images/rugs/tashuqat-v2.webp",
       art: 2,
       title: { ar: "من داخل ورشة تعاشقات", en: "Inside the Tashuqat workshop" },
       message: {
@@ -111,8 +111,8 @@ export const rugs = {
     {
       id: "startup-carpet-talent",
       kind: "startup",
-      src: "/videos/rugs/carpet-talent.mp4",
-      poster: "/images/rugs/carpet-talent.webp",
+      src: "/videos/rugs/carpet-talent-v2.mp4",
+      poster: "/images/rugs/carpet-talent-v2.webp",
       art: 3,
       title: {
         ar: "من داخل ورشة كاربت تالنت",
@@ -265,10 +265,10 @@ export const rugs = {
       id: "tashuqat",
       name: { ar: "تعاشقات", en: "Tashuqat" },
       mark: { ar: "ت", en: "T" },
-      logo: "/images/rugs/tashuqat-logo.webp",
+      logo: "/images/rugs/tashuqat-logo-v2.webp",
       handle: "tashuqattextiles",
       url: "https://www.instagram.com/tashuqattextiles/",
-      qr: "/images/rugs/tashuqattextiles_qr.webp",
+      qr: "/images/rugs/tashuqattextiles_qr-v2.webp",
       videoId: "startup-tashuqat",
       about: {
         ar: "علامة من الجيزة تنسج لوحات ووسائد تحكي مشاهد من الحي والسوق والتراث المصري.",
@@ -294,10 +294,10 @@ export const rugs = {
       id: "carpet-talent",
       name: { ar: "كاربت تالنت", en: "Carpet Talent" },
       mark: { ar: "ك", en: "C" },
-      logo: "/images/rugs/carpets-talent-logo.webp",
+      logo: "/images/rugs/carpets-talent-logo-v2.webp",
       handle: "carpet_talent_",
       url: "https://www.instagram.com/carpet_talent_/",
-      qr: "/images/rugs/carpet_talent__qr.webp",
+      qr: "/images/rugs/carpet_talent__qr-v2.webp",
       videoId: "startup-carpet-talent",
       about: {
         ar: "ورشة تعمل في السجاد اليدوي وترميمه، وتحافظ على النقوش التراثية بكل أشكالها.",

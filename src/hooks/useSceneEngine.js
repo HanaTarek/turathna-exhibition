@@ -52,6 +52,12 @@ export function useSceneEngine({ refs, layout, startedAt, reducedMotion }) {
     let lastPtr = NEVER;
     let lastT = 0;
     let raf = 0;
+    // pillow heights: measured when the layout changes, never inside the frame loop
+    const heightOf = new WeakMap();
+    const ro = new ResizeObserver((entries) => {
+      for (const en of entries) heightOf.set(en.target, en.target.offsetHeight);
+    });
+    refs.pillows.current.forEach((h) => h && ro.observe(h.el));
     const onPointer = (e) => {
       const { vw, vh } = layoutRef.current;
       TX = (e.clientX / vw - 0.5) * 2;
@@ -81,7 +87,16 @@ export function useSceneEngine({ refs, layout, startedAt, reducedMotion }) {
       const tr = (k, ry, rx, extra = "") =>
         `perspective(1200px) translate3d(${-PX * k * u}px,${-PY * k * 0.6 * u}px,0) rotateY(${PX * ry}deg) rotateX(${-PY * rx}deg)${extra}`;
       const drift = `translate3d(${-PX * 0.5 * u}px,${-PY * 0.3 * u}px,0)`;
-      const { backdrop, backdropFade, carpetShadow, cabinetShadow, carpet, cabinet, wave, pillows } = refs;
+      const {
+        backdrop,
+        backdropFade,
+        carpetShadow,
+        cabinetShadow,
+        carpet,
+        cabinet,
+        wave,
+        pillows,
+      } = refs;
       const zoomed = `${drift} scale(1.035)`;
       if (backdrop.current) backdrop.current.style.transform = zoomed;
       if (backdropFade.current) backdropFade.current.style.transform = zoomed;
@@ -111,7 +126,12 @@ export function useSceneEngine({ refs, layout, startedAt, reducedMotion }) {
       }
       // heavy cabinet: no idle float, just a small rock when tapped
       if (cabinet.current) {
-        cabinet.current.style.transform = tr(0.5, -3, 0, ` rotateY(${db * -6}deg)`);
+        cabinet.current.style.transform = tr(
+          0.5,
+          -3,
+          0,
+          ` rotateY(${db * -6}deg)`,
+        );
         cabinet.current.style.setProperty("--sx", `${50 - PX * 32}%`);
       }
       // pillows: thrown in on an arc, land with a squash, then float with the parallax
@@ -119,7 +139,7 @@ export function useSceneEngine({ refs, layout, startedAt, reducedMotion }) {
       PILLOWS.forEach((p, i) => {
         const h = pillows.current[i];
         if (!h) return;
-        const height = h.el.offsetHeight;
+        const height = heightOf.get(h.el) ?? 0;
         const e = still ? 9 : (now - startedAt) / 1000 - p.d;
         const q = Math.max(0, Math.min(1, e / FL));
         const tl = Math.max(0, e - FL);
@@ -153,6 +173,7 @@ export function useSceneEngine({ refs, layout, startedAt, reducedMotion }) {
         h.sp.style.opacity = "0";
       });
       if (refs.wave.current) refs.wave.current.style.opacity = "0";
+      ro.disconnect();
     };
   }, [startedAt, refs]);
   return { tapCarpet, tapCabinet, tapPillow };

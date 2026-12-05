@@ -59,6 +59,7 @@ html[dir="rtl"] .rg {
   height: var(--fh);
   pointer-events: none;
   user-select: none;
+  object-fit: contain;
 }
 .rg-orn--tl { top: 0; left: 0; }
 .rg-orn--tr { top: 0; right: 0; }
@@ -592,6 +593,7 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
   border: max(1.5px, calc(var(--u) * 0.2)) solid var(--line);
   border-radius: calc(var(--u) * 1.2);
   background: #fff;
+  object-fit: contain;
 }
 
 .rg-compare { padding: calc(var(--u) * 2.6) calc(var(--u) * 3); overflow-x: auto; }

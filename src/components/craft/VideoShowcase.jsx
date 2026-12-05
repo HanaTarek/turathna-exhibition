@@ -113,6 +113,7 @@ export function VideoShowcase({ videos, label }) {
       y: e.clientY,
       t: performance.now(),
       dx: 0,
+      limit: 0,
       live: false,
     };
   };
@@ -129,13 +130,14 @@ export function VideoShowcase({ videos, label }) {
         return;
       }
       d.live = true;
+      d.limit = (sectionRef.current?.clientWidth || 600) * 0.5;
       swiped.current = true; // the click that may follow must not play / pause a video
       trackRef.current?.classList.add("is-dragging");
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {}
     }
-    const limit = (sectionRef.current?.clientWidth || 600) * 0.5;
+    const limit = d.limit;
     d.dx = Math.max(-limit, Math.min(limit, dx));
     trackRef.current?.style.setProperty("--drag", `${d.dx}px`);
   };

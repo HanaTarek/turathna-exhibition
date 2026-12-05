@@ -9,8 +9,7 @@ import { cx } from "@/lib/cx";
 
 /** Only the first cards are above the fold on every screen: those load right away, the rest wait. */
 const EAGER_COUNT = 3;
-/** Clips of the first cards are downloaded up front (a clip that has to start downloading when it is due stutters, most on mobile data). */
-const PRELOAD_COUNT = 6;
+
 /** How long a finger must stay on a card before its clip starts (shorter than this = a normal tap or a scroll). */
 const HOLD_MS = 300;
 
@@ -143,7 +142,7 @@ export function CraftCard({
               src={craft.cardVideo}
               muted
               playsInline
-              preload={index < PRELOAD_COUNT ? "auto" : "metadata"}
+              preload="metadata"
               loop={loop}
               disablePictureInPicture
               aria-hidden="true"
