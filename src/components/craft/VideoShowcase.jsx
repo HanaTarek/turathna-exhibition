@@ -211,7 +211,7 @@ export function VideoShowcase({ videos, label }) {
                 art={v.art}
                 label={title}
                 active={o === 0}
-                preload={o === 0 ? "metadata" : "none"}
+                posterEager={o === 0}
                 onActivate={() => step(o)}
                 onEnded={() => o === 0 && step(1)}
               >

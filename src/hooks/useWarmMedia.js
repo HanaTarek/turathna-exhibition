@@ -20,7 +20,7 @@ export function useWarmMedia(urls) {
       } catch {
         /* no service worker: the videos simply stream as before */
       }
-    }, 3000); // after the page has settled
+    }, 8000); // well after the first paint, so the background download never competes with the page
     return () => {
       cancelled = true;
       clearTimeout(id);

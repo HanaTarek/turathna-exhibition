@@ -98,7 +98,7 @@
   background: rgba(252, 231, 205, 0.6);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  color: #a8721a;
+  color: #8f5d12; /* was #a8721a: contrast 3.43, now 4.66 on the cream paper */
   font: 800 max(calc(var(--Hu) * 0.026), 16px) / 1 var(--font);
   transition: transform 0.2s, background 0.3s, box-shadow 0.3s;
 }

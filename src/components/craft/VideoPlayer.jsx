@@ -15,7 +15,7 @@ const PLAY_EVENT = "craft:videoplay";
  * - Nothing is downloaded until the first tap (`preload="none"`), so the page stays light on a kiosk.
  * `children` is an overlay drawn over the poster (the caption); it never blocks touches.
  */
-export function VideoPlayer({ src, poster, art = 0, label, active = true, preload = "none", onActivate, onEnded, className, children }) {
+export function VideoPlayer({ src, poster, art = 0, label, active = true, posterEager = false, onActivate, onEnded, className, children }) {
   const { t } = useLanguage();
   const r = t.craft;
   const ref = useRef(null);
@@ -68,7 +68,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, preloa
           src={src}
           muted={muted}
           playsInline
-          preload={preload}
+          preload="none"
           disablePictureInPicture
           aria-hidden="true"
           tabIndex={-1}
@@ -95,7 +95,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, preloa
       )}
 
       <div className="rg-player__poster" aria-hidden="true">
-        {poster ? <img src={poster} alt="" width={1000} height={556} draggable={false} loading="lazy" decoding="async" /> : <WovenArt seed={art} />}
+        {poster ? <img src={poster} alt="" width={1000} height={556} draggable={false} loading={posterEager ? "eager" : "lazy"} fetchPriority={posterEager ? "high" : undefined} decoding="async" /> : <WovenArt seed={art} />}
       </div>
 
       <button
