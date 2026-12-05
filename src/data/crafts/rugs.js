@@ -72,7 +72,7 @@ export const rugs = {
     {
       id: "report-1",
       kind: "report",
-      src: "/videos/rugs/report-1/master.m3u8",
+      src: "/videos/rugs/report-1-abr/master.m3u8",
       poster: "/images/rugs/report-1-v2.webp",
       art: 1,
       title: { ar: "حكاية السجاد اليدوي", en: "The story of the handmade rug" },
@@ -84,7 +84,7 @@ export const rugs = {
     {
       id: "report-2",
       kind: "report",
-      src: "/videos/rugs/report-2/master.m3u8",
+      src: "/videos/rugs/report-2-abr/master.m3u8",
       poster: "/images/rugs/report-2-v2.webp",
       art: 4,
       title: {
@@ -99,7 +99,7 @@ export const rugs = {
     {
       id: "startup-tashuqat",
       kind: "startup",
-      src: "/videos/rugs/tashuqat/master.m3u8",
+      src: "/videos/rugs/taashuqat-abr/master.m3u8",
       poster: "/images/rugs/tashuqat-v2.webp",
       art: 2,
       title: { ar: "من داخل ورشة تعاشقات", en: "Inside the Tashuqat workshop" },
@@ -111,7 +111,7 @@ export const rugs = {
     {
       id: "startup-carpet-talent",
       kind: "startup",
-      src: "/videos/rugs/carpet-talent/master.m3u8",
+      src: "/videos/rugs/carpet-talent-abr/master.m3u8",
       poster: "/images/rugs/carpet-talent-v2.webp",
       art: 3,
       title: {
