@@ -8,17 +8,7 @@ import { VideoPlayer } from "./VideoPlayer";
 export function StartupMark({ startup, lang }) {
   return (
     <span className="rg-mark" aria-hidden="true">
-      {startup.logo ? (
-        <img
-          src={startup.logo}
-          alt=""
-          draggable={false}
-          loading="lazy"
-          decoding="async"
-        />
-      ) : (
-        pick(startup.mark, lang)
-      )}
+      {startup.logo ? <img src={startup.logo} alt="" width={200} height={200} draggable={false} loading="lazy" decoding="async" /> : pick(startup.mark, lang)}
     </span>
   );
 }

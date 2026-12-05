@@ -9,7 +9,6 @@ import { cx } from "@/lib/cx";
 
 /** Only the first cards are above the fold on every screen: those load right away, the rest wait. */
 const EAGER_COUNT = 3;
-
 /** How long a finger must stay on a card before its clip starts (shorter than this = a normal tap or a scroll). */
 const HOLD_MS = 300;
 
@@ -34,10 +33,23 @@ export function CraftCard({
 }) {
   const reduced = useReducedMotion();
   const vref = useRef(null);
+  const rootRef = useRef(null);
   const [shown, setShown] = useState(false);
   const [failed, setFailed] = useState(false);
   const canVideo = Boolean(craft.cardVideo) && !reduced && !failed;
   const eager = index < EAGER_COUNT;
+
+  // pause the card's infinite animations (float, gold sweep) while it is scrolled out of view
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => el.toggleAttribute("data-off", !entry.isIntersecting),
+      { rootMargin: "120px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const v = vref.current;
@@ -63,19 +75,6 @@ export function CraftCard({
 
   const holdTimer = useRef(null);
   const holding = useRef(false); // a touch-hold is playing this clip
-
-  const rootRef = useRef(null);
-  // pause the card's infinite animations (float, gold sweep) while it is scrolled out of view
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => el.toggleAttribute("data-off", !entry.isIntersecting),
-      { rootMargin: "120px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
   const swallowClick = useRef(false); // the click that follows the end of a hold must not open the craft
   const endHold = useCallback(() => {
     clearTimeout(holdTimer.current);
@@ -108,6 +107,7 @@ export function CraftCard({
 
   return (
     <button
+      ref={rootRef}
       type="button"
       className={cx("craft", craft.comingSoon && "craft--soon")}
       style={cssVars({ "--i": index })}

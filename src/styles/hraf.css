@@ -518,7 +518,7 @@ html.nocur * { cursor: none !important; }
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-
+/* a card scrolled out of view stops its infinite animations (set from CraftCard.jsx) */
 .craft[data-off],
 .craft[data-off] *,
 .craft[data-off] *::before,

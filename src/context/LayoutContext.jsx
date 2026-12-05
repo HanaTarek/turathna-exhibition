@@ -16,7 +16,7 @@ export function LayoutProvider({ children }) {
       );
     const onResize = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(measure);
+      raf = requestAnimationFrame(measure); // at most one re-render per frame while resizing
     };
     measure();
     window.addEventListener("resize", onResize);

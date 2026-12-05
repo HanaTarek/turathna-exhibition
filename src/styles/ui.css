@@ -63,6 +63,7 @@
   position: relative;
   animation: rise 0.8s var(--out) 1.9s backwards;
 }
+/* the glow is a separate layer whose OPACITY pulses (animating box-shadow repaints every frame) */
 .is-home .btn.p::after {
   content: "";
   position: absolute;
@@ -240,8 +241,8 @@
 @media (prefers-reduced-motion: reduce) {
   .is-home .btn,
   .is-home .btn.p,
+  .is-home .btn.p::after,
   .is-home .tag {
     animation: none;
   }
-  .is-home .btn.p::after { animation: none; }
 }

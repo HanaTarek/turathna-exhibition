@@ -13,6 +13,7 @@ import { LayoutProvider, useLayout } from "@/context/LayoutContext";
 import { dirOf } from "@/i18n/translations";
 import { useIdleReset } from "@/hooks/useIdleReset";
 import { useWakeLock } from "@/hooks/useWakeLock";
+import { useWarmMedia } from "@/hooks/useWarmMedia";
 import { cssVars } from "@/lib/cssVars";
 import { computeFrame } from "@/lib/frame";
 import { pick } from "@/lib/pick";
@@ -55,6 +56,7 @@ function CraftContent({ craft }) {
   const tag = pick(copy.tag, lang);
 
   useWakeLock();
+  useWarmMedia(craft.videos.map((v) => v.src)); // big screens keep the clips on the device after the first play
   useIdleReset(
     useCallback(() => {
       setLang("ar");
@@ -136,6 +138,8 @@ function CraftContent({ craft }) {
                 draggable={false}
                 decoding="async"
                 loading={pos === "bl" || pos === "br" ? "lazy" : "eager"}
+                width={frame.corner.w}
+                height={frame.corner.h}
               />
             ))}
           </>

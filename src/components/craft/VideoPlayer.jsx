@@ -15,14 +15,15 @@ const PLAY_EVENT = "craft:videoplay";
  * - Nothing is downloaded until the first tap (`preload="none"`), so the page stays light on a kiosk.
  * `children` is an overlay drawn over the poster (the caption); it never blocks touches.
  */
-export function VideoPlayer({ src, poster, art = 0, label, active = true, onActivate, onEnded, className, children }) {
+export function VideoPlayer({ src, poster, art = 0, label, active = true, preload = "none", onActivate, onEnded, className, children }) {
   const { t } = useLanguage();
   const r = t.craft;
   const ref = useRef(null);
+  const barRef = useRef(null); // the progress line is moved straight on the element: no React render per timeupdate
   const [status, setStatus] = useState("idle"); // idle | playing | paused | error
   const [started, setStarted] = useState(false); // true from the first frame until the clip ends
   const [muted, setMuted] = useState(false);
-  const barRef = useRef(null);
+
   // one clip at a time
   useEffect(() => {
     const onOtherPlays = (e) => {
@@ -60,39 +61,28 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, onActi
 
   const playing = status === "playing";
   return (
-    <div
-      className={cx(
-        "rg-player",
-        playing && "is-playing",
-        started && "is-started",
-        status === "error" && "is-error",
-        className,
-      )}
-    >
+    <div className={cx("rg-player", playing && "is-playing", started && "is-started", status === "error" && "is-error", className)}>
       {src && (
         <video
           ref={ref}
           src={src}
           muted={muted}
           playsInline
-          preload="none"
+          preload={preload}
           disablePictureInPicture
           aria-hidden="true"
           tabIndex={-1}
           onPlay={(e) => {
             setStatus("playing");
             setStarted(true);
-            window.dispatchEvent(
-              new CustomEvent(PLAY_EVENT, { detail: e.currentTarget }),
-            );
+            window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: e.currentTarget }));
           }}
           onPause={(e) => {
             if (!e.currentTarget.ended) setStatus("paused");
           }}
           onTimeUpdate={(e) => {
             const v = e.currentTarget;
-            if (v.duration && barRef.current)
-              barRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+            if (v.duration && barRef.current) barRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
           }}
           onEnded={() => {
             setStatus("idle");
@@ -105,17 +95,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, onActi
       )}
 
       <div className="rg-player__poster" aria-hidden="true">
-        {poster ? (
-          <img
-            src={poster}
-            alt=""
-            draggable={false}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <WovenArt seed={art} />
-        )}
+        {poster ? <img src={poster} alt="" width={1000} height={556} draggable={false} loading="lazy" decoding="async" /> : <WovenArt seed={art} />}
       </div>
 
       <button
@@ -152,14 +132,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, onActi
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
-              {muted ? (
-                <path d="m15.5 9.5 5 5m0-5-5 5" fill="none" />
-              ) : (
-                <path
-                  d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"
-                  fill="none"
-                />
-              )}
+              {muted ? <path d="m15.5 9.5 5 5m0-5-5 5" fill="none" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" />}
             </svg>
           </button>
         </>

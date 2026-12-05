@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 const COUNT = 70;
-/** Slowly rising gold dust on a full-screen canvas. Disabled with reduced motion, paused when the tab is hidden. */
+/** Slowly rising gold dust on a full-screen canvas. Disabled with reduced motion, paused while the tab is hidden. */
 export function GoldDust() {
   const canvas = useRef(null);
   const reduced = useReducedMotion();
@@ -13,7 +13,7 @@ export function GoldDust() {
     let W = 0;
     let H = 0;
     const resize = () => {
-      const d = 1; // tiny soft dots: no need for retina resolution
+      const d = 1; // tiny soft dots: no need for retina resolution (4× fewer pixels to clear every frame)
       W = window.innerWidth;
       H = window.innerHeight;
       cv.width = W * d;

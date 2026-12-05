@@ -14,6 +14,7 @@ import { useIdleReset } from "@/hooks/useIdleReset";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useOpenRoute } from "@/hooks/useOpenRoute";
 import { useWakeLock } from "@/hooks/useWakeLock";
+import { useWarmMedia } from "@/hooks/useWarmMedia";
 import { cssVars } from "@/lib/cssVars";
 import { computeFrame } from "@/lib/frame";
 import { pick } from "@/lib/pick";
@@ -52,6 +53,7 @@ function HrafContent({ crafts }) {
   const open = useOpenRoute(toast.show);
 
   useWakeLock();
+  useWarmMedia(crafts.map((c) => c.cardVideo)); // big screens keep the card clips on the device
   // nobody touching the screen → the next visitor starts at the hall splash, in Arabic
   useIdleReset(
     useCallback(() => {
@@ -161,6 +163,8 @@ function HrafContent({ crafts }) {
               draggable={false}
               decoding="async"
               loading={pos === "bl" || pos === "br" ? "lazy" : "eager"}
+              width={frame.corner.w}
+              height={frame.corner.h}
             />
           ))}
 

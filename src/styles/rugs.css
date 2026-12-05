@@ -887,3 +887,9 @@ html[dir="rtl"] .rg-scope {
     --fs-lead: calc(var(--u) * 4.4);
   }
 }
+/* sections below the fold are not laid out / painted until they are near the screen */
+.rg-sec,
+.rg-band {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}

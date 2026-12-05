@@ -130,7 +130,7 @@ export function VideoShowcase({ videos, label }) {
         return;
       }
       d.live = true;
-      d.limit = (sectionRef.current?.clientWidth || 600) * 0.5;
+      d.limit = (sectionRef.current?.clientWidth || 600) * 0.5; // read once per drag, not on every move
       swiped.current = true; // the click that may follow must not play / pause a video
       trackRef.current?.classList.add("is-dragging");
       try {
@@ -211,6 +211,7 @@ export function VideoShowcase({ videos, label }) {
                 art={v.art}
                 label={title}
                 active={o === 0}
+                preload={o === 0 ? "metadata" : "none"}
                 onActivate={() => step(o)}
                 onEnded={() => o === 0 && step(1)}
               >

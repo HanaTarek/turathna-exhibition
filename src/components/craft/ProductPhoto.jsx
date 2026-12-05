@@ -13,6 +13,7 @@ export function ProductPhoto({ product, alt = "", sizes, priority = false }) {
       fill
       sizes={sizes}
       priority={priority}
+      quality={60}
       draggable={false}
     />
   );
