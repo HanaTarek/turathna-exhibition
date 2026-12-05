@@ -24,9 +24,24 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
   const ref = useRef(null);
   const barRef = useRef(null); // the progress line is moved straight on the element: no React render per timeupdate
   const hlsRef = useRef(null); // promise of the HLS connection: made on the first tap, reused after, closed on unmount
+  const isHls = Boolean(src && src.endsWith(".m3u8"));
   const [status, setStatus] = useState("idle"); // idle | playing | paused | error
   const [started, setStarted] = useState(false); // true from the first frame until the clip ends
   const [muted, setMuted] = useState(false);
+
+    
+  useEffect(() => {
+    if (!isHls) return;
+    const warm = () => import("hls.js"); // only fetches the library; nothing plays yet
+    const id =
+      "requestIdleCallback" in window
+        ? requestIdleCallback(warm, { timeout: 4000 })
+        : setTimeout(warm, 2000);
+    return () =>
+      "cancelIdleCallback" in window
+        ? cancelIdleCallback(id)
+        : clearTimeout(id);
+  }, [isHls]);
 
   // one clip at a time
   useEffect(() => {
