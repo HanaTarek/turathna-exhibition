@@ -11,28 +11,34 @@ const token = process.env.SANITY_READ_TOKEN;
 
 /** Published documents only. With a token the API also returns drafts – they must never reach the kiosk. */
 const LIVE = `_type == "craft" && !(_id in path("drafts.**"))`;
+const NOT_DRAFT = `!(_id in path("drafts.**"))`;
 
-/** Light projection for the hub. */
-const LIST = `*[${LIVE}]{
+// The HLS stream when the converter has finished (scripts/process-videos.mjs), the plain mp4 until then.
+const VID = `coalesce(video.hlsUrl, video.file.asset->url)`;
+// Small, auto-format versions of images shown in plain <img> tags (next/image handles the others itself).
+const POSTER = `video.poster.asset->url + "?w=1000&auto=format"`;
+
+export const LIST = `*[${LIVE}]|order(order asc, label.en asc){
   "slug": slug.current, status, order, label, title, teaser,
   "cardImage": cardImage.asset->url, "cardVideo": cardVideo.asset->url
 }`;
 
-/** Full projection for one craft page. Dereferences assets to plain URLs so normalize.js sees strings. */
-const ONE = `*[${LIVE} && slug.current == $slug][0]{
-  "slug": slug.current, status, order, label, title, teaser,
-  "cardImage": cardImage.asset->url, "cardVideo": cardVideo.asset->url, copy,
-  "videos": videos[]{ "id": coalesce(id, _key), kind, "src": coalesce(file.asset->url, url), "poster": poster.asset->url, art, title, message },
-  "guide": guide{
-    about{ lead, local, kinds[]{ "id": coalesce(id, _key), art, name, text } },
-    materials[]{ name, text }, tools[]{ name, text }, stages[]{ name, text }
-  },
-  "startups": startups[]{
-    "id": coalesce(id, _key), name, mark, "logo": logo.asset->url, handle, url, "qr": qr.asset->url, videoId, about, makes, compare
-  },
-  "products": products[]{
-    "id": coalesce(id, _key), startup, art, "image": image.asset->url, "model": model.asset->url, name, desc, specs
-  }
+export const ONE = `*[${LIVE} && slug.current == $slug][0]{
+  "slug": slug.current, status, order, label, title, teaser, copy,
+  "cardImage": cardImage.asset->url, "cardVideo": cardVideo.asset->url,
+  "videos": coalesce(videos[]{ "id": _key, "kind": "report", "src": ${VID}, "poster": ${POSTER}, title, message }, [])
+      + *[_type=="startup" && ${NOT_DRAFT} && craft._ref==^._id && defined(video.file)]|order(_createdAt asc){
+          "id": _id + "-video", "kind": "startup", "src": ${VID}, "poster": ${POSTER}, "title": name, "message": about },
+  "guide": { "about": { "lead": guide.aboutLead, "local": guide.aboutLocal,
+                        "kinds": guide.kinds[]{ "id": _key, name, text } },
+             "materials": guide.materials, "tools": guide.tools, "stages": guide.stages },
+  "startups": *[_type=="startup" && ${NOT_DRAFT} && craft._ref==^._id]|order(_createdAt asc){
+      "id": _id, name, mark, "logo": logo.asset->url + "?w=400&auto=format", handle, url,
+      "qr": qr.asset->url + "?w=600&auto=format", about, makes, compare,
+      "videoId": select(defined(video.file) => _id + "-video") },
+  "products": *[_type=="product" && ${NOT_DRAFT} && startup->craft._ref==^._id]|order(_createdAt asc){
+      "id": _id, "startup": startup._ref, "image": image.asset->url, "model": model.asset->url, name, desc,
+      "specs": { "material": material, "size": size, "technique": technique } }
 }`;
 
 async function query(groq, params = {}) {
@@ -55,7 +61,7 @@ async function query(groq, params = {}) {
 
 export const sanitySource = {
   async list() {
-    return (await query(LIST)) ?? [];
+    return (await query(LIST)) ?? []; // already sorted by the "order" number set in the Studio
   },
   async get(slug) {
     return (await query(ONE, { slug })) ?? null;

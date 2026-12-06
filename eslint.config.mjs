@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
     // decorative, masked / parallax images: plain <img> is intentional here
     rules: { "@next/next/no-img-element": "off" },
   },
-  globalIgnores([".next/**", "out/**", "build/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "studio/**"]),
 ]);
 
 export default eslintConfig;

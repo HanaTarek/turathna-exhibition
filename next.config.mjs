@@ -1,8 +1,19 @@
 // PLACE AT: next.config.mjs  (EDITED FILE – replace the existing one)
 const isDev = process.env.NODE_ENV === "development";
-/* Sanity's asset CDN: allowed only once the content really comes from Sanity */
-const useSanity = process.env.CRAFTS_SOURCE === "sanity";
-const sanityCdn = useSanity ? " https://cdn.sanity.io" : "";
+/* Sanity's asset CDN is ALWAYS allowed. (It used to depend on CRAFTS_SOURCE, but Next reads this file only once at start-up
+ * and does not re-read it when .env.local changes, which blocked the images until a full restart.) Harmless when unused. */
+const sanityCdn = " https://cdn.sanity.io";
+/* Where the converted HLS streams live (Cloudflare R2 public URL). hls.js fetches the playlist and pieces with
+ * fetch/XHR (connect-src); Safari's built-in HLS player loads them as media (media-src). */
+let r2Origin = "";
+try {
+  if (process.env.R2_PUBLIC_URL)
+    r2Origin = " " + new URL(process.env.R2_PUBLIC_URL).origin;
+} catch {
+  console.warn(
+    "[next.config] R2_PUBLIC_URL is not a valid URL – HLS streams will be blocked by the CSP",
+  );
+}
 /*
  * Content-Security-Policy.
  * Next.js emits small inline bootstrap scripts, and a nonce-based CSP would force EVERY request to be
@@ -15,8 +26,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob:${sanityCdn}`,
-  `connect-src 'self' blob: data:${sanityCdn}`, // blob:/data: → <model-viewer> textures; the CDN → .glb models
-  `media-src 'self' blob:${sanityCdn}`, // blob: → hls.js feeds the <video> through Media Source Extensions
+  `connect-src 'self' blob: data:${sanityCdn}${r2Origin}`, // blob:/data: → <model-viewer> textures; the CDN → .glb models
+  `media-src 'self' blob:${sanityCdn}${r2Origin}`, // blob: → hls.js feeds the <video> through Media Source Extensions
   "font-src 'self'",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -51,15 +62,9 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000, // static artwork: cache a year
     qualities: [60, 75], // 60 is used by product photos (Next 16 only serves the qualities listed here)
-    remotePatterns: useSanity
-      ? [
-          {
-            protocol: "https",
-            hostname: "cdn.sanity.io",
-            pathname: "/images/**",
-          },
-        ]
-      : [],
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.sanity.io", pathname: "/images/**" },
+    ],
   },
   async headers() {
     return [
