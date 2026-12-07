@@ -14,16 +14,21 @@ const PLAY_EVENT = "craft:videoplay";
  * - `active={false}` pauses it (the slideshow uses this when you swipe to another slide).
  * - A missing / broken file never throws: the stage shows a short "not available" message instead.
  * - Nothing is downloaded until the first tap, so the page stays light on a kiosk.
+ * - `fallbackSrc` (optional): a plain .mp4 of the same clip. If the HLS stream cannot be played (blocked, deleted, broken
+ *   address, unsupported), the player switches to this mp4 by itself instead of showing "video not available".
  * - `src` can be a plain .mp4 or an HLS stream (.m3u8): HLS starts after the first 2-second piece and adapts its quality
  *   to the connection (see src/lib/hlsAttach.js).
  * `children` is an overlay drawn over the poster (the caption); it never blocks touches.
  */
-export function VideoPlayer({ src, poster, art = 0, label, active = true, posterEager = false, onActivate, onEnded, className, children }) {
+export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, label, active = true, posterEager = false, onActivate, onEnded, className, children }) {
   const { t } = useLanguage();
   const r = t.craft;
   const ref = useRef(null);
   const barRef = useRef(null); // the progress line is moved straight on the element: no React render per timeupdate
   const hlsRef = useRef(null); // promise of the HLS connection: made on the first tap, reused after, closed on unmount
+  const [fellBack, setFellBack] = useState(false); // true once the stream failed and the mp4 took over
+  const wantPlay = useRef(false); // the viewer had tapped play when the stream failed: start the mp4 for them
+  const src = fellBack && fallbackSrc ? fallbackSrc : streamSrc;
   const isHls = Boolean(src && src.endsWith(".m3u8"));
   const [status, setStatus] = useState("idle"); // idle | playing | paused | error
   const [started, setStarted] = useState(false); // true from the first frame until the clip ends
@@ -67,6 +72,31 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
     if (!active) ref.current?.pause();
   }, [active]);
 
+  /** The stream failed: close it and, when there is an mp4, switch to it (and keep playing if the viewer had pressed play). */
+  const failStream = useCallback(() => {
+    const connection = hlsRef.current;
+    hlsRef.current = null;
+    connection?.then((h) => h.destroy()).catch(() => {});
+    if (fallbackSrc && !fellBack) {
+      wantPlay.current = true;
+      setStatus("idle");
+      setFellBack(true);
+    } else {
+      setStatus("error");
+    }
+  }, [fallbackSrc, fellBack]);
+
+  // the mp4 has taken over: load it and start playing
+  useEffect(() => {
+    const v = ref.current;
+    if (!fellBack || !v || !wantPlay.current) return;
+    wantPlay.current = false;
+    v.load();
+    v.play().catch((err) => {
+      if (err?.name !== "AbortError") setStatus("error");
+    });
+  }, [fellBack]);
+
   const toggle = useCallback(async () => {
     const v = ref.current;
     if (!src || !v) {
@@ -80,7 +110,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
     if (isHlsSource(src)) {
       // first tap: load the player library and connect the stream (a second tap meanwhile reuses the same promise)
       if (!hlsRef.current) {
-        hlsRef.current = attachHls(v, src, { onFatal: () => setStatus("error") });
+        hlsRef.current = attachHls(v, src, { onFatal: failStream });
         hlsRef.current.catch(() => {
           hlsRef.current = null;
         });
@@ -88,7 +118,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
       try {
         await hlsRef.current;
       } catch {
-        setStatus("error");
+        failStream();
         return;
       }
     }
@@ -98,7 +128,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
       if (err?.name === "AbortError") return; // we paused it ourselves while it was starting
       setStatus("error");
     }
-  }, [src]);
+  }, [src, failStream]);
 
   const handleStage = () => {
     if (!active && onActivate) onActivate();
@@ -137,7 +167,7 @@ export function VideoPlayer({ src, poster, art = 0, label, active = true, poster
             if (barRef.current) barRef.current.style.transform = "scaleX(0)";
             onEnded?.();
           }}
-          onError={() => setStatus("error")}
+          onError={() => (isHls ? failStream() : setStatus("error"))}
         />
       )}
 

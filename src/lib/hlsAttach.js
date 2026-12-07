@@ -50,6 +50,13 @@ export async function attachHls(video, src, { onFatal } = {}) {
   });
   hls.on(Hls.Events.ERROR, (_e, data) => {
     if (!data.fatal) return;
+    const d = Hls.ErrorDetails;
+    // the playlist itself cannot be loaded or read (CORS, 404, wrong address): retrying will not help
+    if ([d.MANIFEST_LOAD_ERROR, d.MANIFEST_LOAD_TIMEOUT, d.MANIFEST_PARSING_ERROR, d.LEVEL_LOAD_ERROR].includes(data.details)) {
+      hls.destroy();
+      onFatal?.();
+      return;
+    }
     if (data.type === Hls.ErrorTypes.NETWORK_ERROR && retries++ < 3) hls.startLoad();
     else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && retries++ < 3) hls.recoverMediaError();
     else {

@@ -1,0 +1,48 @@
+name: Clean unused videos (R2) and files (Sanity)
+on:
+  schedule:
+    - cron: "0 3 * * 0"        # every Sunday 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Really delete? (false = only list what would be deleted)"
+        type: boolean
+        default: false
+      force:
+        description: "Allow deleting more than the limit (20 R2 folders / 50 Sanity files) in one run"
+        type: boolean
+        default: false
+concurrency:
+  group: convert-videos        # never at the same time as a conversion
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Clean
+        run: node scripts/cleanup-r2.mjs
+        env:
+          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # scheduled runs delete; a manual run deletes only if you tick "apply"
+          CLEANUP_APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+          CLEANUP_FORCE: ${{ inputs.force || 'false' }}
+      - name: Clean unused files in Sanity
+        if: ${{ !cancelled() }}      # runs even when the R2 step stopped on one of its safety checks
+        run: node scripts/cleanup-sanity.mjs
+        env:
+          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
+          CLEANUP_APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+          CLEANUP_FORCE: ${{ inputs.force || 'false' }}

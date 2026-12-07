@@ -16,6 +16,8 @@ const NOT_DRAFT = `!(_id in path("drafts.**"))`;
 // The HLS stream when the converter has finished (scripts/process-videos.mjs), the plain mp4 until then.
 const VID = `coalesce(video.hlsUrl, video.file.asset->url)`;
 // Small, auto-format versions of images shown in plain <img> tags (next/image handles the others itself).
+// The plain mp4, sent along ONLY when a stream exists, so the player can fall back to it if the stream fails.
+const MP4 = `select(defined(video.hlsUrl) => video.file.asset->url)`;
 const POSTER = `video.poster.asset->url + "?w=1000&auto=format"`;
 
 export const LIST = `*[${LIVE}]|order(order asc, label.en asc){
@@ -26,9 +28,9 @@ export const LIST = `*[${LIVE}]|order(order asc, label.en asc){
 export const ONE = `*[${LIVE} && slug.current == $slug][0]{
   "slug": slug.current, status, order, label, title, teaser, copy,
   "cardImage": cardImage.asset->url, "cardVideo": cardVideo.asset->url,
-  "videos": coalesce(videos[]{ "id": _key, "kind": "report", "src": ${VID}, "poster": ${POSTER}, title, message }, [])
+  "videos": coalesce(videos[]{ "id": _key, "kind": "report", "src": ${VID}, "fallback": ${MP4}, "poster": ${POSTER}, title, message }, [])
       + *[_type=="startup" && ${NOT_DRAFT} && craft._ref==^._id && defined(video.file)]|order(_createdAt asc){
-          "id": _id + "-video", "kind": "startup", "src": ${VID}, "poster": ${POSTER}, "title": name, "message": about },
+          "id": _id + "-video", "kind": "startup", "src": ${VID}, "fallback": ${MP4}, "poster": ${POSTER}, "title": name, "message": about },
   "guide": { "about": { "lead": guide.aboutLead, "local": guide.aboutLocal,
                         "kinds": guide.kinds[]{ "id": _key, name, text } },
              "materials": guide.materials, "tools": guide.tools, "stages": guide.stages },

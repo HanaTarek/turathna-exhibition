@@ -8,7 +8,7 @@
  * The shape (all text is `{ ar, en }`):
  *   slug, status ("published" | "coming-soon"), order, label (hub card name), title (page heading), teaser, cardImage,
  *   copy      – page headings (see defaults.js for the keys)
- *   videos    – [{ id, kind: "report"|"startup", src, poster, art, title, message }]
+ *   videos    – [{ id, kind: "report"|"startup", src, fallback, poster, art, title, message }]
  *   guide     – { about: { lead, local, kinds:[{ id, art, name, text }] } | null, materials:[{name,text}], tools:[…], stages:[…] }
  *   startups  – [{ id, name, mark, logo, handle, url, qr, videoId, about, makes:{ar:[],en:[]}, compare:{makes,style,bestFor}|null }]
  *   products  – [{ id, startup (a startups id or null), art, image, model, name, desc, specs:{ material, size, technique } }]
@@ -71,6 +71,7 @@ export function normalizeCraft(raw) {
     id: str(v?.id) ?? `${slug}-video-${i + 1}`,
     kind: v?.kind === "startup" ? "startup" : "report",
     src: str(v?.src),
+    fallback: str(v?.fallback), // plain mp4 used if the HLS stream cannot be played
     poster: str(v?.poster),
     art: num(v?.art, i),
     title: loc(v?.title),

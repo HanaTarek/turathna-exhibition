@@ -207,6 +207,7 @@ export function VideoShowcase({ videos, label }) {
             >
               <VideoPlayer
                 src={v.src}
+                fallbackSrc={v.fallback}
                 poster={v.poster}
                 art={v.art}
                 label={title}

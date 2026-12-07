@@ -53,7 +53,7 @@ export function StartupsSection({ startups, videos, title, sub, compareTitle }) 
           return (
             <li key={s.id} className="rg-card rg-st">
               {clip && (
-                <VideoPlayer src={clip.src} poster={clip.poster} art={clip.art} label={pick(clip.title, lang)}>
+                <VideoPlayer src={clip.src} fallbackSrc={clip.fallback} poster={clip.poster} art={clip.art} label={pick(clip.title, lang)}>
                   <div className="rg-cap rg-cap--slim">
                     <span className="rg-cap__kind">{r.kindStartup}</span>
                   </div>
