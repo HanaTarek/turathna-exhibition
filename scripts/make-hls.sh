@@ -7,8 +7,18 @@ set -euo pipefail
 IN="$1"; OUT="$2"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
-SRC_H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$IN")
-HAS_AUDIO=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$IN" | head -n1 || true)
+# Probe the source. "-of default=nw=1:nk=1" prints plain values, one per line. (csv output gets a trailing comma, e.g. "1280,",
+# on phone videos that carry rotation data, which used to break the integer checks below.)
+SRC_W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width  -of default=nw=1:nk=1 "$IN" | head -n1 | tr -dc '0-9')
+SRC_H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=nw=1:nk=1 "$IN" | head -n1 | tr -dc '0-9')
+# Phone videos are often stored sideways with a "rotate 90/270" flag. ffmpeg turns them upright, so the height that
+# matters is the DISPLAYED one: swap width and height for a quarter turn.
+ROT=$(ffprobe -v error -select_streams v:0 -show_entries stream_side_data=rotation -of default=nw=1:nk=1 "$IN" | head -n1 || true)
+[ -z "$ROT" ] && ROT=$(ffprobe -v error -select_streams v:0 -show_entries stream_tags=rotate -of default=nw=1:nk=1 "$IN" | head -n1 || true)
+ROT=${ROT%%.*}; ROT=${ROT#-}
+if [ "$ROT" = "90" ] || [ "$ROT" = "270" ]; then SRC_H=$SRC_W; fi
+if [ -z "$SRC_H" ]; then echo "make-hls: cannot read the video height of $IN" >&2; exit 1; fi
+HAS_AUDIO=$(ffprobe -v error -select_streams a -show_entries stream=index -of default=nw=1:nk=1 "$IN" | head -n1 || true)
 
 HEIGHTS=(240 360 720)
 MAXRATE=(400 800 2800)        # kbit/s

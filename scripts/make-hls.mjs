@@ -55,8 +55,13 @@ for (const input of inputs) {
   }
   const name = path.basename(input, path.extname(input));
   const out = path.join(path.dirname(input), "hls", name);
-  const sourceHeight = Number(probe(["-select_streams", "v:0", "-show_entries", "stream=height", "-of", "csv=p=0", input]));
-  const hasAudio = probe(["-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", input]) !== "";
+  // plain values, first line only ("csv" output carries a trailing comma on phone videos that have rotation data)
+  const first = (args) => probe([...args, "-of", "default=nw=1:nk=1", input]).split(/\r?\n/)[0].trim();
+  let sourceHeight = Number(first(["-select_streams", "v:0", "-show_entries", "stream=height"]));
+  // phone videos are often stored sideways with a 90/270 rotation flag: the displayed height is the stored width
+  const rotation = Math.abs(parseInt(first(["-select_streams", "v:0", "-show_entries", "stream_side_data=rotation"]), 10)) || 0;
+  if (rotation === 90 || rotation === 270) sourceHeight = Number(first(["-select_streams", "v:0", "-show_entries", "stream=width"]));
+  const hasAudio = first(["-select_streams", "a", "-show_entries", "stream=index"]) !== "";
 
   // never make a quality taller than the original (that only makes the files bigger)
   let heights = Object.keys(LADDER).map(Number).filter((h) => h <= Math.min(sourceHeight, MAX_HEIGHT));
