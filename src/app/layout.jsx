@@ -31,6 +31,7 @@ export default function RootLayout({ children }) {
         {/* one language state for every route, so the choice survives hall → /hraf → back */}
         <LanguageProvider>{children}</LanguageProvider>
         <noscript>
+          <style>{".loader { display: none; }"}</style>
           <p
             style={{
               position: "fixed",

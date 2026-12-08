@@ -26,15 +26,15 @@ export const FRAME_ASSETS = {
   cap: "/images/frame/cap.webp",
   side: { l: "/images/frame/side-l.webp", r: "/images/frame/side-r.webp" },
 };
-/** Needed for the first paint: the logo fades in as soon as these are decoded. */
-export const CRITICAL_ASSETS = [
+/** Splash artwork. */
+const SPLASH_ASSETS = [
   ASSETS.logo,
   ...Object.values(FRAME_ASSETS.corner),
   FRAME_ASSETS.cap,
   ...Object.values(FRAME_ASSETS.side),
 ];
-/** Needed only after the first touch: loaded quietly in the background while the splash is showing. */
-export const DEFERRED_ASSETS = [ASSETS.hall, ASSETS.carpet, ASSETS.cabinet, ...ASSETS.pillows];
+/** Everything the loading screen waits for: splash + hall, so nothing is empty after the first touch. */
+export const PRELOAD_ASSETS = [...SPLASH_ASSETS, ASSETS.hall, ASSETS.carpet, ASSETS.cabinet, ...ASSETS.pillows];
 /** Geometry copied from the original HTML (`G`). Boxes are % of the hall image. */
 export const G = {
   W0: 1366, // hall image size (px)
@@ -79,5 +79,7 @@ export const TIMING = {
   infoAutoHideMs: 10_000,
   toastMs: 2_200,
   keyboardFocusDelayMs: 2_700,
-  assetsMaxWaitMs: 2_500,
+  fontsMaxWaitMs: 2_500,
+  /** the loading screen never stays longer than this */
+  loaderMaxWaitMs: 12_000,
 };

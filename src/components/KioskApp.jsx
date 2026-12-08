@@ -7,6 +7,7 @@ import { cx } from "@/lib/cx";
 import { GoldDust } from "./layout/GoldDust";
 import { Logo } from "./layout/Logo";
 import { HomeScene } from "./scene/HomeScene";
+import { Loader } from "./splash/Loader";
 import { Splash } from "./splash/Splash";
 import { Dock } from "./ui/Dock";
 import { InfoCard } from "./ui/InfoCard";
@@ -29,10 +30,10 @@ export function KioskApp() {
  */
 function KioskShell() {
   const { layout } = useLayout();
-  const { phase, assetsReady, cursorHidden } = useKiosk();
+  const { phase, assetsReady, progress, cursorHidden } = useKiosk();
   return (
     <div
-      className={cx("kiosk", phase === "home" && "is-home", assetsReady && "ready", cursorHidden && "nocur")}
+      className={cx("kiosk", phase === "home" && "is-home", layout && assetsReady && "ready", cursorHidden && "nocur")}
       style={
         layout
           ? cssVars({
@@ -42,6 +43,7 @@ function KioskShell() {
           : undefined
       }
     >
+      <Loader progress={progress} done={Boolean(layout) && assetsReady} />
       {/* nothing is drawn before the first client measurement (kiosk screens, no SEO content to lose) */}
       {layout && (
         <>

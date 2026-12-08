@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { CRITICAL_ASSETS, DEFERRED_ASSETS, TIMING } from "@/config/scene";
+import { PRELOAD_ASSETS, TIMING } from "@/config/scene";
 import { useInfoCard } from "@/context/InfoCardContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePreloadAssets } from "@/hooks/usePreloadAssets";
@@ -19,7 +19,12 @@ export function KioskProvider({ children }) {
   const phaseRef = useRef("splash");
   const lastActivity = useRef(0);
   const viaKeyRef = useRef(false);
-  const assetsReady = usePreloadAssets(CRITICAL_ASSETS, DEFERRED_ASSETS, TIMING.assetsMaxWaitMs);
+  const { ready: assetsReady, progress } = usePreloadAssets(
+    PRELOAD_ASSETS,
+    TIMING.fontsMaxWaitMs,
+    TIMING.loaderMaxWaitMs,
+  );
+  const readyRef = useRef(false);
   useWakeLock();
   const markActivity = useCallback(() => {
     lastActivity.current = performance.now();
@@ -33,13 +38,18 @@ export function KioskProvider({ children }) {
     markActivity();
     changePhase("home");
   }, [changePhase, markActivity]);
+  /* ---- loading finished: start counting idle time from now ---- */
+  useEffect(() => {
+    readyRef.current = assetsReady;
+    if (assetsReady) markActivity();
+  }, [assetsReady, markActivity]);
   /* ---- global input: any touch / key wakes the splash ---- */
   useEffect(() => {
     markActivity();
     const onPointerDown = () => {
       viaKeyRef.current = false;
       markActivity();
-      if (phaseRef.current === "splash") goHome();
+      if (readyRef.current && phaseRef.current === "splash") goHome();
     };
     const onPointerMove = () => markActivity();
     const onKeyDown = (e) => {
@@ -49,7 +59,7 @@ export function KioskProvider({ children }) {
         // F toggles fullscreen (handy for kiosk setup)
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen?.();
-      } else if (phaseRef.current === "splash" && e.key !== "Tab") {
+      } else if (readyRef.current && phaseRef.current === "splash" && e.key !== "Tab") {
         goHome();
       }
     };
@@ -65,6 +75,7 @@ export function KioskProvider({ children }) {
   /* ---- idle timer: hide cursor, auto-switch phases ---- */
   useEffect(() => {
     const id = setInterval(() => {
+      if (!readyRef.current) return;
       const idle = performance.now() - lastActivity.current;
       setCursorHidden(idle > TIMING.cursorHideMs);
       const limit = phaseRef.current === "splash" ? TIMING.splashAutoMs : TIMING.homeIdleMs;
@@ -84,8 +95,8 @@ export function KioskProvider({ children }) {
     if (active?.closest(".dock, .lang-toggle")) active.blur();
   }, [phase, hideInfo, setLang]);
   const value = useMemo(
-    () => ({ phase, assetsReady, cursorHidden, viaKeyRef, goHome, markActivity }),
-    [phase, assetsReady, cursorHidden, goHome, markActivity],
+    () => ({ phase, assetsReady, progress, cursorHidden, viaKeyRef, goHome, markActivity }),
+    [phase, assetsReady, progress, cursorHidden, goHome, markActivity],
   );
   return <KioskContext.Provider value={value}>{children}</KioskContext.Provider>;
 }

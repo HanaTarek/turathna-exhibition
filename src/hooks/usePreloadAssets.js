@@ -1,37 +1,45 @@
 "use client";
 import { useEffect, useState } from "react";
+
 /**
- * Resolves `true` once every CRITICAL image is decoded and web-fonts are ready
- * (fonts are waited for at most `maxWaitMs`). A failing image never blocks.
- * The DEFERRED images (hall photo, furniture…) are only needed after the first touch, so they
- * are fetched quietly afterwards, when the browser is idle, instead of delaying the first paint.
+ * Loads and decodes every image the splash AND the hall need, and waits for web-fonts, while <Loader/> is showing.
+ * Returns `{ ready, progress }` (progress: 0 → 1). A failing image never blocks, and on a very slow or stuck
+ * connection the page opens anyway after `maxWaitMs`. Fonts are waited for at most `fontWaitMs`.
  */
-export function usePreloadAssets(critical, deferred, maxWaitMs) {
+export function usePreloadAssets(assets, fontWaitMs, maxWaitMs) {
   const [ready, setReady] = useState(false);
-  const criticalKey = critical.join("|");
-  const deferredKey = deferred.join("|");
+  const [progress, setProgress] = useState(0);
+  const key = assets.join("|");
+
   useEffect(() => {
     let cancelled = false;
+    let done = 0;
+    const list = key.split("|");
     const load = (src) => {
       const img = new Image();
       img.src = src;
-      return img.decode().catch(() => undefined);
+      return img
+        .decode()
+        .catch(() => undefined)
+        .then(() => {
+          done += 1;
+          if (!cancelled) setProgress(done / list.length);
+        });
     };
     const fonts = Promise.race([
       document.fonts ? document.fonts.ready : Promise.resolve(),
-      new Promise((r) => setTimeout(r, maxWaitMs)),
+      new Promise((r) => setTimeout(r, fontWaitMs)),
     ]);
-    Promise.all([...criticalKey.split("|").map(load), fonts]).then(() => {
-      if (cancelled) return;
-      setReady(true);
-      const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
-      idle(() => {
-        if (!cancelled) deferredKey.split("|").forEach(load);
-      });
-    });
+    const finish = () => {
+      if (!cancelled) setReady(true);
+    };
+    const limit = setTimeout(finish, maxWaitMs);
+    Promise.all([...list.map(load), fonts]).then(finish);
     return () => {
       cancelled = true;
+      clearTimeout(limit);
     };
-  }, [criticalKey, deferredKey, maxWaitMs]);
-  return ready;
+  }, [key, fontWaitMs, maxWaitMs]);
+
+  return { ready, progress };
 }
