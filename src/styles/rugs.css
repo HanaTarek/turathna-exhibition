@@ -88,6 +88,14 @@ html[dir="rtl"] .rg {
   padding-top: calc(var(--u) * 2.2);
   text-align: center;
 }
+.rg-logo-link {
+  display: flex;
+  line-height: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: rg-in 0.9s var(--out) backwards; /* the entrance moves to the link, see below */
+}
+.rg-logo-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 .rg-logo {
   width: auto;
   height: calc(var(--u) * 12.5);
@@ -148,7 +156,7 @@ html[lang="en"] .rg-title { font-size: calc(var(--fs-h1) * 0.88); }
 .rg-tag::before { mask-image: linear-gradient(var(--fade-in), transparent, #000); }
 .rg-tag::after { mask-image: linear-gradient(var(--fade-out), transparent, #000); }
 /* the one entrance: logo → title → tagline */
-.rg-logo, .rg-bar, .rg-title, .rg-tag { animation: rg-in 0.9s var(--out) backwards; }
+.rg-bar, .rg-title, .rg-tag { animation: rg-in 0.9s var(--out) backwards; }
 .rg-bar { animation-delay: 0.1s; }
 .rg-title { animation-delay: 0.25s; }
 .rg-tag { animation-delay: 0.45s; }
@@ -860,7 +868,7 @@ html[lang="ar"] .rg-order__steps { list-style-type: arabic-indic; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rg-logo, .rg-bar, .rg-title, .rg-tag, .rg-dialog[open], .rg-3d__hint { animation: none; }
+  .rg-logo-link, .rg-bar, .rg-title, .rg-tag, .rg-dialog[open], .rg-3d__hint { animation: none; }
   .rg-slide, .rg-player__poster, .rg-player__play, .rg-cap, .rg-item, .rg-dot::after { transition: none; }
 }
 

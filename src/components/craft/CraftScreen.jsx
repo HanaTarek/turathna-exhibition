@@ -147,17 +147,20 @@ function CraftContent({ craft }) {
 
         <div className="rg-page">
           <header className="rg-head">
-            <Image
-              className="rg-logo"
-              src={ASSETS.logo}
-              width={1000}
-              height={Math.round(1000 / AR)}
-              alt="تراثنا · Turathna"
-              sizes="(orientation: portrait) 40vw, 20vw"
-              loading="eager"
-              fetchPriority="high"
-              draggable={false}
-            />
+            {/* the logo is a link back to the homepage */}
+            <Link href="/" className="rg-logo-link" prefetch>
+              <Image
+                className="rg-logo"
+                src={ASSETS.logo}
+                width={1000}
+                height={Math.round(1000 / AR)}
+                alt="تراثنا · Turathna"
+                sizes="(orientation: portrait) 40vw, 20vw"
+                loading="eager"
+                fetchPriority="high"
+                draggable={false}
+              />
+            </Link>
             <nav className="rg-bar" aria-label={t.mainNavAria}>
               <Link href="/hraf" className="lang-toggle" prefetch>
                 {r.backToCrafts}

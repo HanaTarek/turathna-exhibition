@@ -170,17 +170,20 @@ function HrafContent({ crafts }) {
 
         <div className="hraf-page">
           <header className="rg-head rg-scope">
-            <Image
-              className="rg-logo"
-              src={ASSETS.logo}
-              width={1000}
-              height={Math.round(1000 / AR)}
-              alt="تراثنا · Turathna"
-              sizes="(orientation: portrait) 40vw, 20vw"
-              loading="eager"
-              fetchPriority="high"
-              draggable={false}
-            />
+            {/* the logo is a link back to the homepage */}
+            <Link href="/" className="rg-logo-link" prefetch>
+              <Image
+                className="rg-logo"
+                src={ASSETS.logo}
+                width={1000}
+                height={Math.round(1000 / AR)}
+                alt="تراثنا · Turathna"
+                sizes="(orientation: portrait) 40vw, 20vw"
+                loading="eager"
+                fetchPriority="high"
+                draggable={false}
+              />
+            </Link>
             <nav className="rg-bar" aria-label={t.mainNavAria}>
               <Link href="/" className="lang-toggle" prefetch>
                 {t.back}
