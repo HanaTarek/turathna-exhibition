@@ -1,0 +1,118 @@
+/* /hraf announcement banner ------------------------------------------------------------------------------------
+   Sized from the page's own tokens (--u, --card, --gap, --fs-*), so it lines up with the card row on every screen.
+   Same dress as the cards: cream gap + gold ring + soft shadow. Imported by hraf/layout.jsx (stays mounted).
+--------------------------------------------------------------------------------------------------------------- */
+.ann {
+  /* landscape: exactly as wide as the three cards; portrait / phone override below */
+  --ann-w: calc(var(--card) * 3 + var(--gap) * 2);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--ann-w));
+  min-height: calc(var(--u) * 20);
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 3.6);
+  background: linear-gradient(135deg, var(--navy), var(--navy2)); /* what shows when there is no photo */
+  color: #fff;
+  text-align: center;
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.45) var(--cream),
+    0 0 0 calc(var(--u) * 0.68) var(--gold),
+    0 calc(var(--u) * 2.2) calc(var(--u) * 4) calc(var(--u) * -1.4) rgba(15, 65, 99, 0.38);
+  animation: hraf-in 0.9s var(--out) 0.45s backwards;
+}
+.ann__img {
+  z-index: -2;
+  object-fit: cover;
+}
+/* navy veil: keeps the white text readable on any photo an editor uploads */
+.ann::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(15, 65, 99, 0.38), rgba(15, 65, 99, 0.74));
+}
+.ann__body {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 1.1);
+  max-width: 100%;
+}
+.ann__badge {
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 2.4);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold2), var(--gold));
+  color: var(--navy);
+  font: 800 calc(var(--fs-teaser) * 1.1) / 1.4 var(--font);
+  box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1.2) rgba(0, 0, 0, 0.3);
+}
+.ann__title {
+  margin: 0;
+  font: 800 calc(var(--fs-title) * 0.62) / 1.2 var(--font);
+  text-wrap: balance;
+  text-shadow: 0 calc(var(--u) * 0.2) calc(var(--u) * 1) rgba(0, 0, 0, 0.6);
+}
+html[lang="en"] .ann__title { font-size: calc(var(--fs-title) * 0.56); }
+.ann__details {
+  margin: 0;
+  font: 500 var(--fs-tag) / 1.5 var(--font);
+  color: #fff0d6;
+  text-wrap: balance;
+  text-shadow: 0 calc(var(--u) * 0.2) calc(var(--u) * 0.8) rgba(0, 0, 0, 0.6);
+}
+
+/* tall kiosk (portrait, not a phone): as wide as the two-card row */
+@media (orientation: portrait) and (min-width: 641px) {
+  .ann {
+    --ann-w: calc(var(--card) * 2 + var(--gap));
+    min-height: calc(var(--u) * 17);
+  }
+}
+/* phones: nearly full width, taller, so the text can be big enough to read */
+@media (max-width: 640px) {
+  .ann {
+    --ann-w: calc(var(--u) * 92);
+    min-height: calc(var(--u) * 46);
+    padding: calc(var(--u) * 6) calc(var(--u) * 5);
+    border-radius: calc(var(--u) * 5);
+  }
+  .ann__body { gap: calc(var(--u) * 2.4); }
+  .ann__badge { padding: calc(var(--u) * 1) calc(var(--u) * 4); }
+  .ann__details { font-size: calc(var(--fs-tag) * 0.85); }
+}
+
+/* loading placeholder: the same box, drawn in the cards' paper tone with grey bars --------------------------- */
+.ann--sk {
+  background: linear-gradient(160deg, #f7ddb8, #eed0a0);
+  pointer-events: none;
+  grid-auto-flow: row;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 1.8);
+}
+.ann--sk::before { display: none; }
+.ann--sk::after { /* the same light that sweeps over the card placeholders */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 247, 224, 0.85) 50%, transparent 65%);
+  animation: hl-sweep 1.9s ease-in-out infinite;
+}
+.ann__sk-badge { width: calc(var(--u) * 14); height: calc(var(--u) * 3.4); }
+.ann__sk-title { width: 56%; height: calc(var(--u) * 5.4); }
+.ann__sk-details { width: 38%; height: calc(var(--u) * 2.8); }
+@media (max-width: 640px) {
+  .ann__sk-badge { width: calc(var(--u) * 26); height: calc(var(--u) * 7); }
+  .ann__sk-title { width: 70%; height: calc(var(--u) * 9); }
+  .ann__sk-details { width: 52%; height: calc(var(--u) * 5.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ann,
+  .ann--sk::after { animation: none; }
+  .ann--sk::after { display: none; }
+}

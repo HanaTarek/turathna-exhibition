@@ -1,12 +1,14 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from "react";
 import { computeLayout } from "@/lib/layout";
 const LayoutContext = createContext(null);
 export function LayoutProvider({ children }) {
   const [viewport, setViewport] = useState(null);
   const [dockH, setDockHeight] = useState(0);
   const [hintH, setHintHeight] = useState(0);
-  useEffect(() => {
+  // useLayoutEffect (not useEffect): measure BEFORE the first paint, so the frame corners and the header padding
+  // are there on the very first frame. With useEffect the page painted once without them, then they popped in.
+  useLayoutEffect(() => {
     let raf = 0;
     const measure = () =>
       setViewport((p) =>

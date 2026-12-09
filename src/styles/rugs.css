@@ -61,10 +61,13 @@ html[dir="rtl"] .rg {
   user-select: none;
   object-fit: contain;
 }
-.rg-orn--tl { top: 0; left: 0; }
-.rg-orn--tr { top: 0; right: 0; }
-.rg-orn--bl { bottom: 0; left: 0; }
-.rg-orn--br { bottom: 0; right: 0; }
+/* object-fit: contain keeps the artwork's proportions, but on tall screens (phones, portrait kiosks) the box
+   (--fw × --fh, from computeFrame) is taller than the artwork, so contain CENTRED it and left a cream gap between
+   the corner and the screen edge. object-position pins each corner into its own screen corner instead. */
+.rg-orn--tl { top: 0; left: 0; object-position: left top; }
+.rg-orn--tr { top: 0; right: 0; object-position: right top; }
+.rg-orn--bl { bottom: 0; left: 0; object-position: left bottom; }
+.rg-orn--br { bottom: 0; right: 0; object-position: right bottom; }
 
 .rg-page {
   position: relative;

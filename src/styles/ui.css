@@ -246,3 +246,46 @@
     animation: none;
   }
 }
+
+/* hall button loading: the label makes way for the emblem, which draws itself in gold */
+.btn.is-loading {
+  position: relative;
+  border-color: var(--gold2);
+}
+.btn.is-loading .btn-label {
+  opacity: 0;
+}
+.btn-shape {
+  position: absolute;
+  inset: 12% 0;
+  width: 100%;
+  height: 76%;
+  fill: none;
+  stroke: var(--gold2);
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn-shape path {
+  stroke-dasharray: 1;
+  animation: btn-draw 1.4s ease-in-out infinite;
+}
+@keyframes btn-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  55%,
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-shape path {
+    animation: none;
+  }
+}

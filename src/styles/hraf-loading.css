@@ -1,0 +1,227 @@
+/* /hraf loading state ---------------------------------------------------------
+   Everything is scoped under `.hl` (the loading <main>), which beats the single-class rules in hraf.css,
+   so the real page is untouched. Sizes all come from the page's own tokens (--u, --card, --fs-*), so the
+   placeholders are exactly as big as the real cards. Only transform / opacity / clip animate (cheap on a kiosk).
+--------------------------------------------------------------------------- */
+
+/* The ENTRANCE lives here, on the placeholders: the same rise-in the real cards used to play (hraf-in, from
+   hraf.css), staggered card by card. The real cards that replace them do NOT play it again (see the hand-off
+   block at the bottom), so the visitor sees the cards arrive once, and they simply stay. */
+.hl .craft {
+  pointer-events: none;
+  animation: hraf-in 0.8s var(--out) calc(0.05s + min(var(--i), 6) * 0.12s) backwards;
+}
+.hl .ann--sk {
+  animation: hraf-in 0.8s var(--out) 0.05s backwards;
+}
+.hl .craft__media {
+  animation: none; /* the gentle float starts on the real card, from its resting position (see below) */
+}
+
+/* sign of life #1 — thin gold bar sliding along the top edge ----------------- */
+.hl-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: max(3px, 0.45vh);
+  overflow: hidden;
+  direction: ltr;
+  pointer-events: none;
+  background: rgba(200, 144, 47, 0.18);
+}
+.hl-topbar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--gold2) 70%, transparent);
+  will-change: transform;
+  animation: hl-slide 1.5s ease-in-out infinite;
+}
+@keyframes hl-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+/* sign of life #2 — card placeholders ---------------------------------------- */
+/* These two rules are deliberately NOT scoped to `.hl`: the REAL cards get them too. A real photo is
+   transparent until it has downloaded, so without this the card would turn bare cream for a moment after the
+   placeholder disappears. Now it keeps the same paper tone and the same breathing lotus until the photo
+   paints over it, so loading → loaded is one continuous picture. */
+.craft__photo {
+  isolation: isolate; /* own stacking context, so the lotus below can sit UNDER the photo but ABOVE the paper tone */
+  background: linear-gradient(160deg, #f7ddb8, #eed0a0);
+}
+.craft__photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 506 480'%3E%3Cpath fill='none' stroke='%23c8902f' stroke-width='9' stroke-linejoin='round' d='M255.94 424.519C243.44 317.55 371.94 134.049 483.94 272.519C483.94 272.519 306.94 186.552 255.94 424.519ZM242.94 454.552L249.44 444.052C249.44 444.052 249.44 258.052 277.44 248.552C320.94 213.552 358.94 114.552 415.44 96.5518C415.44 96.5518 322.44 60.0518 277.44 161.552C277.44 161.552 273.94 70.0547 242.44 31.5547C242.44 31.5547 205.44 93.0547 207.94 161.552C207.94 161.552 177.94 64.0547 68.4399 96.5518C127.44 117.055 181.44 238.055 207.94 248.552C207.94 248.552 242.94 293.055 236.44 444.052L242.94 454.552ZM197.44 120.555C197.44 120.555 166.44 58.0547 137.44 55.0547C137.44 55.0547 165.94 30.0547 201.44 37.0547C214.94 16.0547 216.44 31.5547 242.44 3.55469C263.44 23.5547 278.94 21.0547 281.94 37.0547C281.94 37.0547 326.94 31.5547 345.44 55.5547C345.44 55.5547 304.44 80.5547 286.94 120.555C286.94 120.555 278.44 55.5547 242.44 13.0547C242.44 13.0547 204.44 56.5547 197.44 120.555ZM230.94 424.519C249.44 314.555 110.44 139.055 1.93988 272.519C16.9399 261.555 188.94 198.555 230.94 424.519Z'/%3E%3C/svg%3E") center / 30% auto no-repeat;
+  opacity: 0.4;
+  animation: hl-breathe 2.6s ease-in-out calc(var(--i) * -0.5s) infinite;
+}
+@keyframes hl-breathe {
+  50% { opacity: 0.18; transform: scale(0.94); }
+}
+/* the light that sweeps over each card, one after another, quicker than the real page's attract sweep */
+.hl .craft__photo::after {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 247, 224, 0.85) 50%, transparent 65%);
+  animation: hl-sweep 1.9s ease-in-out calc(var(--i) * 0.22s) infinite;
+}
+@keyframes hl-sweep {
+  0% { transform: translateX(-130%); }
+  60%, 100% { transform: translateX(130%); }
+}
+
+/* text placeholders, sized from the same font tokens as the real label + two-line teaser */
+.hl-line {
+  display: block;
+  max-width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(200, 144, 47, 0.16), rgba(200, 144, 47, 0.32), rgba(200, 144, 47, 0.16));
+  background-size: 200% 100%;
+  animation: hl-shimmer 1.8s linear infinite;
+}
+.hl-line--label {
+  width: calc(var(--card) * 0.62);
+  height: calc(var(--fs-label) * 0.8);
+  margin-block: calc(var(--fs-label) * 0.25);
+}
+.hl-line--teaser {
+  width: calc(var(--card) * 0.86);
+  height: calc(var(--fs-teaser) * 0.8);
+  margin-block: calc(var(--fs-teaser) * 0.3);
+}
+.hl-line--short {
+  width: calc(var(--card) * 0.5);
+}
+@keyframes hl-shimmer {
+  to { background-position: -200% 0; }
+}
+
+/* sign of life #3 + the words — a floating status pill ----------------------- */
+.hl-dock {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 4);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 2);
+  width: max-content;
+  max-width: 92vw;
+  pointer-events: none; /* only the retry button takes touches */
+}
+.hl-dock > * { pointer-events: auto; }
+.hl-status {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.6);
+  margin: 0;
+  padding: calc(var(--u) * 1) calc(var(--u) * 3);
+  border: max(calc(var(--u) * 0.3), 2px) solid var(--gold);
+  border-radius: 999px;
+  background: rgba(252, 231, 205, 0.96);
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(15, 65, 99, 0.18);
+  font: 700 max(var(--fs-hint), 14px) / 1.3 var(--font);
+  color: var(--ink-gold);
+  /* waits a beat before appearing, so a fast load never flashes a message the visitor cannot even read */
+  animation: hl-pop 0.45s var(--out) 0.4s backwards;
+}
+@keyframes hl-pop {
+  from { opacity: 0; transform: translateY(calc(var(--u) * 1.4)); }
+}
+.hl-msg {
+  animation: hl-swap 0.4s var(--out);
+  text-wrap: balance;
+}
+@keyframes hl-swap {
+  from { opacity: 0; }
+}
+/* the stuck message is the one that matters: navy, so it stands out from the calm gold */
+.hl-status[data-stage="2"] { color: var(--navy); border-color: var(--navy); }
+
+/* the lotus draws its outline, fills with gold, then fades and starts again (the SVG path has pathLength="1") */
+.hl-lotus {
+  flex: none;
+  width: max(calc(var(--u) * 4.6), 24px);
+  height: auto;
+  fill: var(--gold);
+  fill-opacity: 0;
+  stroke: var(--gold);
+  stroke-width: 14;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  overflow: visible;
+}
+.hl-lotus path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hl-draw 2.6s ease-in-out infinite;
+}
+@keyframes hl-draw {
+  0%   { stroke-dashoffset: 1; fill-opacity: 0; stroke-opacity: 1; }
+  55%  { stroke-dashoffset: 0; fill-opacity: 0; stroke-opacity: 1; }
+  75%  { stroke-dashoffset: 0; fill-opacity: 0.9; stroke-opacity: 1; }
+  92%  { stroke-dashoffset: 0; fill-opacity: 0.9; stroke-opacity: 1; }
+  100% { stroke-dashoffset: 0; fill-opacity: 0; stroke-opacity: 0; }
+}
+
+.hl-retry {
+  animation: hl-pop 0.4s var(--out) backwards;
+}
+
+/* the hand-off: the real page does not replay its entrance ------------------------------------ */
+/* <html data-hl> is set while the loading screen is mounted and kept for 1.5 s after (see HrafLoading.jsx).
+   `.hraf:not(.hl)` = the REAL page only: the loading screen keeps its own entrance. This file is imported by
+   hraf/layout.jsx, which stays mounted, so these rules are still there when the real page appears. */
+html[data-hl] .hraf:not(.hl) .rg-logo-link,
+html[data-hl] .hraf:not(.hl) .rg-bar,
+html[data-hl] .hraf:not(.hl) .rg-title,
+html[data-hl] .hraf:not(.hl) .rg-tag,
+html[data-hl] .hraf:not(.hl) .craft,
+html[data-hl] .hraf:not(.hl) .ann {
+  animation: none; /* header, banner + cards are already in place: no fade-out-then-rise */
+}
+/* the float starts from rest (translateY 0 = where the placeholder was), so the card never jumps */
+html[data-hl] .hraf:not(.hl) .craft__media {
+  animation-delay: calc(var(--i) * 0.4s);
+}
+/* only what is genuinely new fades in: the real card texts replace the grey bars, the hint pill appears */
+html[data-hl] .hraf:not(.hl) .craft__text {
+  animation: hl-swap 0.5s var(--out) both;
+}
+html[data-hl] .hraf:not(.hl) .hraf__hint {
+  animation-duration: 0.5s;
+  animation-delay: 0.15s;
+}
+
+/* reduced motion: nothing moves, the page still reads as "loading" (static lotus, static bar, words) ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hl-topbar::before {
+    animation: none;
+    width: 100%;
+    opacity: 0.55;
+  }
+  .hl .craft,
+  .hl .ann--sk,
+  .hl .craft__photo::after { animation: none; }
+  .hl .craft__photo::after { display: none; }
+  .craft__photo::before,
+  html[data-hl] .hraf:not(.hl) .craft__text,
+  .hl-line,
+  .hl-status,
+  .hl-msg,
+  .hl-retry { animation: none; }
+  .hl-lotus path {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 0.9;
+  }
+}

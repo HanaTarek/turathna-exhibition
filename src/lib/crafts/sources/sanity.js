@@ -43,7 +43,8 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
       "specs": { "material": material, "size": size, "technique": technique } }
 }`;
 
-async function query(groq, params = {}) {
+/** Exported so lib/announcements.js can reuse the same project / token / caching rules. */
+export async function query(groq, params = {}) {
   if (!projectId)
     throw new Error("CRAFTS_SOURCE=sanity needs SANITY_PROJECT_ID");
   const qs = new URLSearchParams({ query: groq });

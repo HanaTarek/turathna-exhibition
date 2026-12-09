@@ -19,6 +19,7 @@ import { cssVars } from "@/lib/cssVars";
 import { computeFrame } from "@/lib/frame";
 import { pick } from "@/lib/pick";
 import { dirOf } from "@/i18n/translations";
+import { AnnouncementBanner } from "./AnnouncementBanner";
 import { CraftCard } from "./CraftCard";
 
 /** Splash-frame scale (1 = the hall's full frame). Portrait screens need it slimmer to leave room for the cards. */
@@ -35,17 +36,18 @@ const NUM = {
   en: new Intl.NumberFormat("en", { minimumIntegerDigits: 2 }),
 };
 
-/** `crafts` = the hub summaries from `getCraftSummaries()` (server side), already sorted. */
-export function HrafScreen({ crafts }) {
+/** `crafts` = the hub summaries from `getCraftSummaries()` (server side), already sorted.
+ *  `announcements` = banner candidates from `getAnnouncements()` ([] = no banner). */
+export function HrafScreen({ crafts, announcements = [] }) {
   return (
     <LayoutProvider>
-      <HrafContent crafts={crafts} />
+      <HrafContent crafts={crafts} announcements={announcements} />
     </LayoutProvider>
   );
 }
 
 /** “حرف تراثنا”: same cream paper, Tajawal type, gold dust and splash frame as the hall, just slimmer. */
-function HrafContent({ crafts }) {
+function HrafContent({ crafts, announcements }) {
   const { t, lang, setLang } = useLanguage();
   const { layout } = useLayout();
   const router = useRouter();
@@ -200,6 +202,9 @@ function HrafContent({ crafts }) {
             </div>
             <p className="rg-tag">{t.homeTag}</p>
           </header>
+
+          {/* exhibition dates, discounts … (edited in Sanity). Renders nothing when there is no announcement. */}
+          <AnnouncementBanner items={announcements} />
 
           <ul
             className="crafts"
