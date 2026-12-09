@@ -12,7 +12,7 @@
   animation: hraf-in 0.8s var(--out) calc(0.05s + min(var(--i), 6) * 0.12s) backwards;
 }
 .hl .ann--sk {
-  animation: hraf-in 0.8s var(--out) 0.05s backwards;
+  animation: ann-in 0.5s ease backwards; /* the band only fades (see hraf-announcement.css) */
 }
 .hl .craft__media {
   animation: none; /* the gentle float starts on the real card, from its resting position (see below) */

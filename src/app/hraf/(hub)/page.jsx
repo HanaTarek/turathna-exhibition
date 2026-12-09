@@ -2,8 +2,10 @@ import { HrafScreen } from "@/components/hraf/HrafScreen";
 import { getAnnouncements } from "@/lib/announcements";
 import { getCraftSummaries } from "@/lib/crafts";
 
-/** Re-check the data source every hour (the Sanity webhook refreshes it on demand; only matters once the content comes from Sanity). */
-export const revalidate = 3600;
+/** A cached copy of this page is rebuilt at most once a minute, when someone opens it (the announcement data is the
+ *  shortest cache: 60 s). The Sanity webhook refreshes it at once on publish. It used to be 1 h / 5 min, which is why a
+ *  new banner or an unticked "Show it" took minutes to appear. */
+export const revalidate = 60;
 
 /** /hraf — “حرف تراثنا”: one card per craft, however many there are. */
 export default async function HrafPage() {

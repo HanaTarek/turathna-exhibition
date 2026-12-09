@@ -319,25 +319,55 @@ html[lang="en"] .craft__label { font-size: calc(var(--fs-label) * 0.85); }
 .hraf__hint {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
-  gap: calc(var(--u) * 1.4);
+  justify-content: center;
+  gap: calc(var(--u) * 0.8) calc(var(--u) * 2);
+  max-width: min(100%, calc(var(--u) * 124));
   margin: calc(var(--u) * 1) 0 0;
-  padding: calc(var(--u) * 0.9) calc(var(--u) * 2.6);
+  padding: calc(var(--u) * 1) calc(var(--u) * 3);
   border: calc(var(--u) * 0.3) solid var(--gold);
-  border-radius: 999px;
+  border-radius: calc(var(--u) * 3.2);
   background: rgba(252, 231, 205, 0.92);
-  font: 700 var(--fs-hint) / 1.3 var(--font);
+  font: 700 var(--fs-hint) / 1.4 var(--font);
   color: var(--ink-gold);
+  text-align: center;
+  text-wrap: balance;
 }
-.hraf__hand {
+.hraf__hintItem {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+}
+/* a small gold diamond between the two gestures (hidden when they stack on a phone) */
+.hraf__hintDot {
+  flex: none;
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 0.9);
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.hraf__hand,
+.hraf__hold {
   flex: none;
   width: calc(var(--fs-hint) * 1.9);
   height: calc(var(--fs-hint) * 1.9);
-  animation: hraf-tap 1.8s ease-in-out infinite;
+}
+.hraf__hand { animation: hraf-tap 1.8s ease-in-out infinite; }
+/* "press and hold": two rings that keep spreading out from the finger */
+.hraf__ring { transform-origin: 12px 12px; animation: hraf-hold 2.2s ease-out infinite; }
+.hraf__ring--2 { animation-delay: 1.1s; }
+@keyframes hraf-hold {
+  0% { transform: scale(0.45); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 0; }
 }
 @keyframes hraf-tap {
   0%, 100% { transform: translateY(0) rotate(-8deg); }
   50% { transform: translateY(calc(var(--u) * -0.7)) rotate(4deg); }
+}
+@media (max-width: 640px) {
+  .hraf__hint { flex-direction: column; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 3) calc(var(--u) * 5); }
+  .hraf__hintDot { display: none; }
 }
 .hraf .toast { /* there is no dock on this page: float above the bottom corners instead */
   position: fixed;
@@ -437,15 +467,13 @@ html.nocur * { cursor: none !important; }
     flex-wrap: wrap;                  /* 4th, 5th… card start a new centred row; the page already scrolls here */
     row-gap: calc(var(--u) * 6);
   }
-  /* the enlarged middle card only makes sense when there are exactly three */
-  .crafts[data-count="3"] li:nth-child(2) .craft {
+  /* the larger cards are the middle one (3 on a line) or the middle two (4 on a line): marked per line by
+     lib/markFeaturedRows.js, so the row is always symmetrical, whatever the screen width */
+  .crafts li[data-big] .craft {
     scale: 1.05;
     transform-origin: 50% 100%;
   }
-  .crafts li:nth-child(2) .craft {
-    scale: 1.05;
-    transform-origin: 50% 100%;
-  }
+  .craft { transition: scale 0.35s var(--out); }
 }
 
 /* phones: stacked wide cards, the page scrolls, the frame stays put ------------------ */
@@ -480,7 +508,9 @@ html.nocur * { cursor: none !important; }
   .hraf__logo, .hraf__title, .hraf__tag, .craft, .hraf__hint { animation: none; }
   .craft__photo::after { display: none; }
   .hraf__hand,
+  .hraf__ring,
   .craft__media { animation: none; }
+  .craft { transition: none; }
   .craft__photo { transition: none; }
 }
 .craft--soon .craft__photo { filter: saturate(0.6); }

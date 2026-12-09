@@ -99,11 +99,15 @@ html[dir="rtl"] .rg {
   animation: rg-in 0.9s var(--out) backwards; /* the entrance moves to the link, see below */
 }
 .rg-logo-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+/* ONE logo size for the crafts hub and every craft page (/hraf and /hraf/[slug]) */
 .rg-logo {
   width: auto;
-  height: calc(var(--u) * 12.5);
-  max-width: 50vw;
+  height: calc(var(--u) * 19);
+  max-width: 70vw;
   object-fit: contain;
+}
+@media (orientation: portrait) and (min-width: 641px) {
+  .rg-logo { height: calc(var(--u) * 22); }
 }
 .rg-bar {
   display: flex;
@@ -829,7 +833,7 @@ html[lang="ar"] .rg-order__steps { list-style-type: arabic-indic; }
     --fs-small: calc(var(--u) * 3.5);
   }
   .rg-page { gap: calc(var(--u) * 10); }
-  .rg-logo { height: calc(var(--u) * 28); }
+  .rg-logo { height: calc(var(--u) * 38); }
   .rg-orn-lotus { width: calc(var(--u) * 7); }
   .rg-tag::before, .rg-tag::after { width: calc(var(--u) * 12); }
   .rg-band { height: calc(var(--u) * 4); }

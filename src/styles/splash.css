@@ -99,6 +99,47 @@
   letter-spacing: 0.14em;
   color: #8a5a12;
 }
+/* waiting for the hall photo after a touch: the loading indicator takes the hint's place */
+.is-waiting .hint {
+  animation: none;
+  opacity: 0; /* fades out while the loading indicator fades in … */
+  visibility: hidden; /* … and is not display:none, so the logo + hint group keeps its measured height and nothing jumps */
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+.hint-wait {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--navy);
+  animation: wait-in 0.45s ease-out 0.15s backwards;
+}
+.hint-wait .loader-shape {
+  width: max(8vh, 56px);
+  margin-bottom: 1.2vh;
+}
+.hint-wait b {
+  display: block;
+  font: 800 max(3vh, 17px) / 1.4 var(--font);
+}
+.hint-wait span {
+  font: 500 max(1.9vh, 13px) var(--font);
+  letter-spacing: 0.14em;
+  color: #8a5a12;
+}
+.hint-wait .loader-bar {
+  margin-top: 1.6vh;
+}
+@keyframes wait-in {
+  from {
+    opacity: 0;
+    translate: 0 1.2vh;
+  }
+}
 .hand {
   position: relative;
   width: 4.4vh;
@@ -178,6 +219,24 @@
   transform-origin: right;
   transition: transform 0.3s ease;
 }
+/* unknown duration (a single photo): a gold bar that keeps sliding instead of a progress value */
+.loader-bar--wait {
+  direction: ltr;
+}
+.loader-bar--wait i {
+  width: 38%;
+  transform: none;
+  border-radius: 2px;
+  animation: loader-slide 1.5s ease-in-out infinite;
+}
+@keyframes loader-slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
 @keyframes loader-pulse {
   50% {
     transform: scale(1.07);
@@ -186,5 +245,13 @@
 @media (prefers-reduced-motion: reduce) {
   .loader-shape {
     animation: none;
+  }
+  .hint-wait {
+    animation: none;
+  }
+  .loader-bar--wait i {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
   }
 }

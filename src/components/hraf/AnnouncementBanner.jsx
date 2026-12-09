@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { useId, useEffect, useLayoutEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cssVars } from "@/lib/cssVars";
@@ -22,7 +21,26 @@ function pickActive(items, now) {
 }
 
 /**
- * The announcement band between the header and the cards: a photo with a headline, the details and an optional gold label.
+ * The photo goes straight from Sanity's own image CDN, already resized and in AVIF/WebP (`auto=format`), and the browser
+ * picks the width it needs (`srcSet`). It used to go through next/image: that made OUR server download the original, convert
+ * it and cache it on the first request, so the first visit after publishing waited for that work. Sanity's CDN does the
+ * same resizing, but it is already warm and global. Local images (static source) are used as they are.
+ */
+const SANITY_CDN = "https://cdn.sanity.io/";
+const PHOTO_WIDTHS = [640, 1024, 1600]; // only a faint background behind the text: no need for more
+function photoSources(url) {
+  if (!url.startsWith(SANITY_CDN)) return { src: url };
+  const sep = url.includes("?") ? "&" : "?";
+  const at = (w) => `${url}${sep}w=${w}&auto=format&q=60&fit=max`;
+  return {
+    src: at(1600),
+    srcSet: PHOTO_WIDTHS.map((w) => `${at(w)} ${w}w`).join(", "),
+  };
+}
+
+/**
+ * The announcement ribbon: a slim strip, edge to edge, at the very top of the page ABOVE the frame. One line with the
+ * optional gold label, the headline and the details; the photo is only a faint, dark background behind them.
  * `items` = candidates from getAnnouncements() (server). The page may be a cached copy, so the dates are judged here, in the
  * browser, before the first paint: a banner that has ended disappears, one that has started appears, with no reload.
  * Nothing to show → renders nothing at all (the page looks exactly as it did before banners existed).
@@ -53,18 +71,21 @@ export function AnnouncementBanner({ items }) {
   const title = pick(a.title, lang);
   const details = pick(a.details, lang);
   const badge = pick(a.badge, lang);
+  const photo = a.image ? photoSources(a.image) : null;
 
   return (
     <section className="ann" aria-labelledby={title ? labelId : undefined}>
-      {a.image && (
-        <Image
+      {photo && (
+        <img
           className="ann__img"
-          src={a.image}
+          {...photo}
+          sizes="100vw"
           alt="" /* decorative: everything it says is written in the text, in both languages */
-          fill
-          sizes="(max-width: 640px) 96vw, 80vw"
-          quality={75}
-          priority
+          width={1600}
+          height={200}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
           draggable={false}
           style={a.focus ? { objectPosition: `${a.focus.x * 100}% ${a.focus.y * 100}%` } : undefined}
         />

@@ -14,6 +14,7 @@ import { loc } from "./crafts/normalize";
 import { query } from "./crafts/sources/sanity";
 
 const useSanity = process.env.CRAFTS_SOURCE === "sanity";
+const ANNOUNCEMENTS_CACHE = { revalidate: 60, tags: ["announcements"] };
 
 /** Active, not already over. A draft never reaches the kiosk (with a read token the API would also return drafts). */
 const GROQ = `*[_type == "announcement" && active != false && !(_id in path("drafts.**")) && (!defined(endsAt) || endsAt > now())]
@@ -55,7 +56,9 @@ export function normalizeAnnouncement(raw) {
 
 export const getAnnouncements = cache(async () => {
   try {
-    const raw = useSanity ? await query(GROQ) : STATIC_ANNOUNCEMENTS;
+    // own cache entry, re-read every minute (the crafts use 5 min): a new banner, or an unticked "Show it", must not wait
+    // 5 minutes. The "announcements" tag lets the Sanity webhook refresh it at once (see api/revalidate/route.js).
+    const raw = useSanity ? await query(GROQ, {}, ANNOUNCEMENTS_CACHE) : STATIC_ANNOUNCEMENTS;
     const now = Date.now();
     return (Array.isArray(raw) ? raw : [])
       .map(normalizeAnnouncement)

@@ -1,0 +1,60 @@
+/* /hraf/[slug] loading state -----------------------------------------------------------------------------------
+   Placeholders with the shape of the craft page: header → video stage → guide (tabs + panel) → startup cards.
+   Scoped under `.cl` (the loading <main>). The shared pieces (.hl-line shimmer, .hl-topbar, .hl-dock status pill,
+   the paper tone + breathing lotus of .craft__photo) come from hraf-loading.css / hraf.css, loaded by hraf/layout.jsx.
+--------------------------------------------------------------------------------------------------------------- */
+.cl {
+  --fs-hint: calc(var(--u) * 2.4); /* the status pill (.hl-status) reads this token, which only the hub defines */
+}
+/* the placeholders are not touchable; the header (logo, back, language) stays live */
+.cl .cl-stage,
+.cl .cl-guide,
+.cl .cl-cards { pointer-events: none; }
+
+/* header: the title and the tagline as bars */
+.cl-title {
+  width: calc(var(--fs-h1) * 4.4);
+  max-width: 58vw;
+  height: calc(var(--fs-h1) * 0.72);
+}
+.cl-tag {
+  width: calc(var(--fs-lead) * 15);
+  max-width: 56vw;
+  height: calc(var(--fs-lead) * 0.8);
+}
+
+/* video stage: the same size as the big middle slide of the real carousel (--slide-w in rugs.css) */
+.cl-stage { display: grid; justify-items: center; }
+.cl .cl-video {
+  width: min(calc(var(--u) * 78), 72vw);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+}
+
+/* guide */
+.cl-guide { display: grid; gap: calc(var(--u) * 2.6); }
+.cl-tabs { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4); }
+.cl-pill { width: calc(var(--u) * 15); height: var(--touch); }
+.cl-panel { display: grid; gap: calc(var(--u) * 1.8); padding: calc(var(--u) * 3.2); }
+.cl-h { width: 34%; height: calc(var(--fs-h3) * 0.95); margin-bottom: calc(var(--u) * 0.6); }
+.cl-p { height: calc(var(--fs-body) * 0.85); }
+
+/* startup cards */
+.cl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 3); }
+.cl-st { display: grid; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 2.4); justify-items: start; }
+.cl-logo { width: calc(var(--u) * 9); height: calc(var(--u) * 9); border-radius: 50%; }
+.cl-st .cl-h { width: 52%; }
+
+/* phones: one column, wider stage, a single startup card */
+@media (max-width: 640px) {
+  .cl .cl-video { width: calc(var(--u) * 84); }
+  .cl-pill { width: calc(var(--u) * 24); }
+  .cl-cards { grid-template-columns: minmax(0, 1fr); }
+  .cl-cards > :nth-child(n + 2) { display: none; }
+  .cl { --fs-hint: calc(var(--u) * 3.6); }
+}
+
+/* the hand-off: the finished page does not replay the entrance of the logo and the buttons, which were already there.
+   (The title and tagline are new content, so they keep their fade-in.) Released 1.5 s after this screen goes away. */
+html[data-hl] .rg:not(.cl) .rg-logo-link,
+html[data-hl] .rg:not(.cl) .rg-bar { animation: none; }

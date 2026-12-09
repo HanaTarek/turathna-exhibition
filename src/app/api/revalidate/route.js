@@ -1,6 +1,6 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
-/** Sanity calls this when a craft is published/edited/deleted. Protected by a shared secret. */
+/** Sanity calls this when a craft OR an announcement is published/edited/deleted. Protected by a shared secret. */
 export async function POST(request) {
   if (
     request.headers.get("x-revalidate-secret") !== process.env.REVALIDATE_SECRET
@@ -9,5 +9,7 @@ export async function POST(request) {
   }
   // Next 16: revalidateTag takes a second argument. { expire: 0 } = the next visit already gets the fresh data.
   revalidateTag("crafts", { expire: 0 });
+  revalidateTag("announcements", { expire: 0 });
+  revalidatePath("/hraf"); // the hub page itself, so the finished HTML is rebuilt too
   return Response.json({ ok: true });
 }

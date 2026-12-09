@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ASSETS, PILLOWS, TIMING } from "@/config/scene";
 import { useInfoCard } from "@/context/InfoCardContext";
 import { useKiosk } from "@/context/KioskContext";
@@ -21,7 +21,7 @@ import { Pillow } from "./Pillow";
  */
 export function HomeScene() {
   const layout = useReadyLayout();
-  const { phase } = useKiosk();
+  const { phase, reportHallReady } = useKiosk();
   const { t } = useLanguage();
   const { show } = useInfoCard();
   const reducedMotion = useReducedMotion();
@@ -29,9 +29,25 @@ export function HomeScene() {
   const { backdrop, backdropFade, carpetShadow, cabinetShadow, carpet, cabinet, wave, registerPillow } = refs;
   /* the hall photo fades in when it is ready (cream shows meanwhile); handles an already-cached image too */
   const [hallLoaded, setHallLoaded] = useState(false);
+  const stage = useRef(null);
+  /* The hall may only open when EVERY image in it is there: the photo AND the carpet, cabinet and cushions
+     (otherwise the furniture would show on an empty cream wall). decode() waits for the download and the decode of
+     each element's own image; an already cached one resolves at once. Success or failure, the kiosk is told:
+     it must never wait for an image that cannot come (cream shows instead). */
   useEffect(() => {
-    if (backdrop.current?.complete && backdrop.current.naturalWidth > 0) setHallLoaded(true);
-  }, [backdrop]);
+    const root = stage.current;
+    if (!root) return;
+    let cancelled = false;
+    const images = Array.from(root.querySelectorAll("img"));
+    Promise.all(images.map((img) => img.decode().catch(() => undefined))).then(() => {
+      if (cancelled) return;
+      setHallLoaded(true);
+      reportHallReady();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [reportHallReady]);
   /* the entrance animation starts a moment after the splash lifts */
   const [startedAt, setStartedAt] = useState(null);
   useEffect(() => {
@@ -57,6 +73,7 @@ export function HomeScene() {
       })}
     >
       <div
+        ref={stage}
         className={cx("home-stage", scene.fit && "fit")}
         aria-hidden="true"
         style={{

@@ -153,6 +153,10 @@ function LoadingContent() {
       <div className="hl-topbar" aria-hidden="true" />
 
       <div className="rg-wrap">
+        {/* same place as the real ribbon: the very top, above the frame */}
+        {hasBanner && <AnnouncementSkeleton />}
+
+        <div className="hraf-body">
         {frame &&
           ["tl", "tr", "bl", "br"].map((pos) => (
             <img
@@ -217,8 +221,6 @@ function LoadingContent() {
             <p className="rg-tag">{t.homeTag}</p>
           </header>
 
-          {hasBanner && <AnnouncementSkeleton />}
-
           {/* placeholder cards: same markup + classes as <CraftCard/>, so sizes match to the pixel */}
           <ul className="crafts" data-count={SKELETON_CARDS} aria-hidden="true">
             {Array.from({ length: SKELETON_CARDS }, (_, i) => (
@@ -240,6 +242,7 @@ function LoadingContent() {
               </li>
             ))}
           </ul>
+        </div>
         </div>
       </div>
 

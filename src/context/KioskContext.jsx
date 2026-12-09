@@ -25,6 +25,13 @@ export function KioskProvider({ children }) {
     TIMING.loaderMaxWaitMs,
   );
   const readyRef = useRef(false);
+  /* <HomeScene/> reports here once ALL the hall's images (photo, carpet, cabinet, cushions) are loaded AND decoded.
+     A touch before that does NOT open a half-empty hall: the splash stays, its "touch to begin" prompt turns into a
+     loading indicator (`waitingHall`), and the hall opens the moment the last image is ready. */
+  const hallReadyRef = useRef(false);
+  const waitingRef = useRef(false);
+  const waitTimer = useRef(null);
+  const [waitingHall, setWaitingHall] = useState(false);
   useWakeLock();
   const markActivity = useCallback(() => {
     lastActivity.current = performance.now();
@@ -34,10 +41,30 @@ export function KioskProvider({ children }) {
     phaseRef.current = next;
     setPhase(next);
   }, []);
-  const goHome = useCallback(() => {
+  const finishWait = useCallback(() => {
+    clearTimeout(waitTimer.current);
+    waitingRef.current = false;
+    setWaitingHall(false);
     markActivity();
     changePhase("home");
   }, [changePhase, markActivity]);
+  const goHome = useCallback(() => {
+    markActivity();
+    if (hallReadyRef.current) {
+      changePhase("home");
+      return;
+    }
+    if (waitingRef.current) return; // already waiting: more touches change nothing
+    waitingRef.current = true;
+    setWaitingHall(true);
+    // safety net: a stuck download must never leave the kiosk on the splash for ever
+    waitTimer.current = setTimeout(finishWait, TIMING.hallMaxWaitMs);
+  }, [changePhase, finishWait, markActivity]);
+  const reportHallReady = useCallback(() => {
+    hallReadyRef.current = true;
+    if (waitingRef.current) finishWait();
+  }, [finishWait]);
+  useEffect(() => () => clearTimeout(waitTimer.current), []);
   /* ---- loading finished: start counting idle time from now ---- */
   useEffect(() => {
     readyRef.current = assetsReady;
@@ -76,16 +103,18 @@ export function KioskProvider({ children }) {
   useEffect(() => {
     const id = setInterval(() => {
       if (!readyRef.current) return;
+      if (waitingRef.current) return; // loading the hall: the idle clock does not run
       const idle = performance.now() - lastActivity.current;
       setCursorHidden(idle > TIMING.cursorHideMs);
       const limit = phaseRef.current === "splash" ? TIMING.splashAutoMs : TIMING.homeIdleMs;
       if (idle > limit) {
         markActivity();
-        changePhase(phaseRef.current === "splash" ? "home" : "splash");
+        if (phaseRef.current === "splash") goHome();
+        else changePhase("splash");
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [changePhase, markActivity]);
+  }, [changePhase, goHome, markActivity]);
   /* ---- back to splash: next visitor starts fresh, in Arabic ---- */
   useEffect(() => {
     if (phase !== "splash") return;
@@ -95,8 +124,18 @@ export function KioskProvider({ children }) {
     if (active?.closest(".dock, .lang-toggle")) active.blur();
   }, [phase, hideInfo, setLang]);
   const value = useMemo(
-    () => ({ phase, assetsReady, progress, cursorHidden, viaKeyRef, goHome, markActivity }),
-    [phase, assetsReady, progress, cursorHidden, goHome, markActivity],
+    () => ({
+      phase,
+      assetsReady,
+      progress,
+      cursorHidden,
+      waitingHall,
+      viaKeyRef,
+      goHome,
+      reportHallReady,
+      markActivity,
+    }),
+    [phase, assetsReady, progress, cursorHidden, waitingHall, goHome, reportHallReady, markActivity],
   );
   return <KioskContext.Provider value={value}>{children}</KioskContext.Provider>;
 }

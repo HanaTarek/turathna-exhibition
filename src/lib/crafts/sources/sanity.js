@@ -44,7 +44,7 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
 }`;
 
 /** Exported so lib/announcements.js can reuse the same project / token / caching rules. */
-export async function query(groq, params = {}) {
+export async function query(groq, params = {}, cache = { revalidate: 300, tags: ["crafts"] }) {
   if (!projectId)
     throw new Error("CRAFTS_SOURCE=sanity needs SANITY_PROJECT_ID");
   const qs = new URLSearchParams({ query: groq });
@@ -55,7 +55,7 @@ export async function query(groq, params = {}) {
     `https://${projectId}.${host}.sanity.io/v${apiVersion}/data/query/${dataset}?${qs}`,
     {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      next: { revalidate: 300, tags: ["crafts"] }, // the tag lets a Sanity webhook refresh the kiosk instantly later (revalidateTag)
+      next: cache, // default: crafts, re-read every 5 min. The tag lets a Sanity webhook refresh the kiosk instantly (revalidateTag)
     },
   );
   if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);

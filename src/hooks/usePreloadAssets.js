@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * Loads and decodes every image the splash AND the hall need, and waits for web-fonts, while <Loader/> is showing.
+ * Loads and decodes every image the splash needs (the hall loads later, behind the splash), and waits for web-fonts, while <Loader/> is showing.
  * Returns `{ ready, progress }` (progress: 0 → 1). A failing image never blocks, and on a very slow or stuck
  * connection the page opens anyway after `maxWaitMs`. Fonts are waited for at most `fontWaitMs`.
  */

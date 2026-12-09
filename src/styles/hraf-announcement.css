@@ -1,97 +1,122 @@
-/* /hraf announcement banner ------------------------------------------------------------------------------------
-   Sized from the page's own tokens (--u, --card, --gap, --fs-*), so it lines up with the card row on every screen.
-   Same dress as the cards: cream gap + gold ring + soft shadow. Imported by hraf/layout.jsx (stays mounted).
+/* /hraf announcement ribbon -------------------------------------------------------------------------------------
+   A slim strip at the very top of the page, edge to edge, ABOVE the frame (the frame corners start right under it).
+   One line: [gold label] headline | details. The photo is only a faint dark background. It takes almost no height, so
+   the cards keep their place. No border, ring, rounded corners or shadow.
+   Its own size token --ann-fs drives everything inside it. Imported by hraf/layout.jsx.
 --------------------------------------------------------------------------------------------------------------- */
 .ann {
-  /* landscape: exactly as wide as the three cards; portrait / phone override below */
-  --ann-w: calc(var(--card) * 3 + var(--gap) * 2);
+  --ann-fs: calc(var(--u) * 3);
   position: relative;
   isolation: isolate;
   display: grid;
   place-items: center;
-  width: min(100%, var(--ann-w));
-  min-height: calc(var(--u) * 20);
-  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  width: 100%;
+  min-height: calc(var(--ann-fs) * 2.7);
+  /* the top padding also clears a phone's notch / status bar (0 on a kiosk) */
+  padding: calc(var(--ann-fs) * 0.55 + env(safe-area-inset-top, 0px)) calc(var(--u) * 4) calc(var(--ann-fs) * 0.55);
   overflow: hidden;
-  border-radius: calc(var(--u) * 3.6);
-  background: linear-gradient(135deg, var(--navy), var(--navy2)); /* what shows when there is no photo */
+  background: linear-gradient(90deg, var(--navy), var(--navy2)); /* what shows while the photo arrives, or when there is none */
   color: #fff;
   text-align: center;
-  box-shadow:
-    0 0 0 calc(var(--u) * 0.45) var(--cream),
-    0 0 0 calc(var(--u) * 0.68) var(--gold),
-    0 calc(var(--u) * 2.2) calc(var(--u) * 4) calc(var(--u) * -1.4) rgba(15, 65, 99, 0.38);
-  animation: hraf-in 0.9s var(--out) 0.45s backwards;
+  animation: ann-in 0.5s ease backwards;
+}
+@keyframes ann-in {
+  from { opacity: 0; }
 }
 .ann__img {
+  position: absolute;
+  inset: 0;
   z-index: -2;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  user-select: none;
 }
-/* navy veil: keeps the white text readable on any photo an editor uploads */
+/* a heavy navy veil: the photo is only a hint of texture, the words always win */
 .ann::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(15, 65, 99, 0.38), rgba(15, 65, 99, 0.74));
+  background: linear-gradient(90deg, rgba(15, 65, 99, 0.86), rgba(15, 65, 99, 0.72) 50%, rgba(15, 65, 99, 0.86));
 }
 .ann__body {
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--u) * 1.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--ann-fs) * 0.25) calc(var(--ann-fs) * 0.9);
   max-width: 100%;
 }
 .ann__badge {
-  padding: calc(var(--u) * 0.5) calc(var(--u) * 2.4);
+  padding: calc(var(--ann-fs) * 0.12) calc(var(--ann-fs) * 0.8);
   border-radius: 999px;
   background: linear-gradient(180deg, var(--gold2), var(--gold));
   color: var(--navy);
-  font: 800 calc(var(--fs-teaser) * 1.1) / 1.4 var(--font);
-  box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1.2) rgba(0, 0, 0, 0.3);
+  font: 800 calc(var(--ann-fs) * 0.85) / 1.5 var(--font);
+  white-space: nowrap;
 }
 .ann__title {
   margin: 0;
-  font: 800 calc(var(--fs-title) * 0.62) / 1.2 var(--font);
+  font: 800 calc(var(--ann-fs) * 1.15) / 1.3 var(--font);
   text-wrap: balance;
-  text-shadow: 0 calc(var(--u) * 0.2) calc(var(--u) * 1) rgba(0, 0, 0, 0.6);
 }
-html[lang="en"] .ann__title { font-size: calc(var(--fs-title) * 0.56); }
 .ann__details {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ann-fs) * 0.9);
   margin: 0;
-  font: 500 var(--fs-tag) / 1.5 var(--font);
+  font: 500 calc(var(--ann-fs) * 0.95) / 1.4 var(--font);
   color: #fff0d6;
   text-wrap: balance;
-  text-shadow: 0 calc(var(--u) * 0.2) calc(var(--u) * 0.8) rgba(0, 0, 0, 0.6);
+}
+/* a thin gold rule between the headline and the details (only when there is a headline before it) */
+.ann__title + .ann__details::before {
+  content: "";
+  flex: none;
+  align-self: stretch;
+  width: max(2px, calc(var(--ann-fs) * 0.08));
+  margin-block: calc(var(--ann-fs) * 0.2);
+  background: var(--gold);
 }
 
-/* tall kiosk (portrait, not a phone): as wide as the two-card row */
+/* page layout: [ribbon] then .hraf-body = frame corners + header + cards. .hraf-body is the corners' positioning box, so the
+   top corners sit flush under the ribbon and the bottom corners at the very end of the page. It fills what is left of the
+   screen, so a short page does not scroll. (Same structure with or without a ribbon.) */
+.hraf--rg .rg-wrap {
+  display: flex;
+  flex-direction: column;
+}
+.hraf--rg .rg-wrap > .ann { flex: none; }
+.hraf-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.hraf-body > .hraf-page {
+  flex: 1 0 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+/* tall kiosk (portrait, not a phone) */
 @media (orientation: portrait) and (min-width: 641px) {
-  .ann {
-    --ann-w: calc(var(--card) * 2 + var(--gap));
-    min-height: calc(var(--u) * 17);
-  }
+  .ann { --ann-fs: calc(var(--u) * 3.4); }
 }
-/* phones: nearly full width, taller, so the text can be big enough to read */
+/* phones: the text stacks (label, headline, details), centred */
 @media (max-width: 640px) {
-  .ann {
-    --ann-w: calc(var(--u) * 92);
-    min-height: calc(var(--u) * 46);
-    padding: calc(var(--u) * 6) calc(var(--u) * 5);
-    border-radius: calc(var(--u) * 5);
-  }
-  .ann__body { gap: calc(var(--u) * 2.4); }
-  .ann__badge { padding: calc(var(--u) * 1) calc(var(--u) * 4); }
-  .ann__details { font-size: calc(var(--fs-tag) * 0.85); }
+  .ann { --ann-fs: calc(var(--u) * 4.2); padding-inline: calc(var(--u) * 5); }
+  .ann__body { flex-direction: column; gap: calc(var(--ann-fs) * 0.35); }
+  .ann__title + .ann__details::before { display: none; }
 }
 
-/* loading placeholder: the same box, drawn in the cards' paper tone with grey bars --------------------------- */
+/* loading placeholder: the same ribbon in the cards' paper tone, with two grey bars ------------------------------ */
 .ann--sk {
   background: linear-gradient(160deg, #f7ddb8, #eed0a0);
   pointer-events: none;
-  grid-auto-flow: row;
-  align-content: center;
-  justify-items: center;
-  gap: calc(var(--u) * 1.8);
+  grid-auto-flow: column;
+  gap: calc(var(--ann-fs) * 0.9);
 }
 .ann--sk::before { display: none; }
 .ann--sk::after { /* the same light that sweeps over the card placeholders */
@@ -102,13 +127,13 @@ html[lang="en"] .ann__title { font-size: calc(var(--fs-title) * 0.56); }
   background: linear-gradient(105deg, transparent 35%, rgba(255, 247, 224, 0.85) 50%, transparent 65%);
   animation: hl-sweep 1.9s ease-in-out infinite;
 }
-.ann__sk-badge { width: calc(var(--u) * 14); height: calc(var(--u) * 3.4); }
-.ann__sk-title { width: 56%; height: calc(var(--u) * 5.4); }
-.ann__sk-details { width: 38%; height: calc(var(--u) * 2.8); }
+.ann__sk-badge { width: calc(var(--ann-fs) * 4); height: calc(var(--ann-fs) * 1.2); }
+.ann__sk-title { width: calc(var(--ann-fs) * 12); height: calc(var(--ann-fs) * 1.3); }
+.ann__sk-details { width: calc(var(--ann-fs) * 8); height: calc(var(--ann-fs) * 1); }
 @media (max-width: 640px) {
-  .ann__sk-badge { width: calc(var(--u) * 26); height: calc(var(--u) * 7); }
-  .ann__sk-title { width: 70%; height: calc(var(--u) * 9); }
-  .ann__sk-details { width: 52%; height: calc(var(--u) * 5.4); }
+  .ann--sk { grid-auto-flow: row; }
+  .ann__sk-title { width: 60%; }
+  .ann__sk-details { width: 42%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

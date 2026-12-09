@@ -17,6 +17,7 @@ import { useWakeLock } from "@/hooks/useWakeLock";
 import { useWarmMedia } from "@/hooks/useWarmMedia";
 import { cssVars } from "@/lib/cssVars";
 import { computeFrame } from "@/lib/frame";
+import { markFeaturedRows } from "@/lib/markFeaturedRows";
 import { pick } from "@/lib/pick";
 import { dirOf } from "@/i18n/translations";
 import { AnnouncementBanner } from "./AnnouncementBanner";
@@ -53,6 +54,12 @@ function HrafContent({ crafts, announcements }) {
   const router = useRouter();
   const toast = useToast();
   const open = useOpenRoute(toast.show);
+
+  // The cards navigate with router.push, which does not prefetch (a <Link> would). Prefetch every craft page here, so the
+  // craft's own loading screen is already known and shows the instant a card is touched.
+  useEffect(() => {
+    for (const c of crafts) if (c.href?.startsWith("/")) router.prefetch(c.href);
+  }, [crafts, router]);
 
   useWakeLock();
   useWarmMedia(crafts.map((c) => c.cardVideo)); // big screens keep the card clips on the device
@@ -121,6 +128,19 @@ function HrafContent({ crafts, announcements }) {
   }, []);
   const activeId = hoverId ?? seqId;
 
+  // symmetry: the middle card(s) of every line are the larger ones (see lib/markFeaturedRows.js). Re-measured whenever the
+  // list changes size (rotation, window resize, a card added in Sanity).
+  const listRef = useRef(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const run = () => markFeaturedRows(list);
+    run();
+    const ro = new ResizeObserver(run);
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [crafts.length]);
+
   const many = crafts.length > 3; // more than three cards: the page scrolls on portrait screens too
 
   // one computation, shared by the frame and by the CSS (--fw / --fh keep the buttons and the page padding clear of it)
@@ -153,6 +173,12 @@ function HrafContent({ crafts, announcements }) {
       {layout && layout.vw > PHONE_MAX_WIDTH && <GoldDust />}
 
       <div className="rg-wrap">
+        {/* exhibition dates, discounts … (edited in Sanity): a slim ribbon at the very top of the page, above the frame.
+            Renders nothing when there is no announcement. */}
+        <AnnouncementBanner items={announcements} />
+
+        {/* the frame lives in here, so its top corners start right under the ribbon and the bottom ones end at the page's end */}
+        <div className="hraf-body">
         {/* corners like /hraf/[slug]: the top pair is the first thing on the page, the bottom pair only shows at the very end */}
         {frame &&
           ["tl", "tr", "bl", "br"].map((pos) => (
@@ -203,10 +229,8 @@ function HrafContent({ crafts, announcements }) {
             <p className="rg-tag">{t.homeTag}</p>
           </header>
 
-          {/* exhibition dates, discounts … (edited in Sanity). Renders nothing when there is no announcement. */}
-          <AnnouncementBanner items={announcements} />
-
           <ul
+            ref={listRef}
             className="crafts"
             data-count={crafts.length}
             aria-label={t.craftsAria}
@@ -229,22 +253,43 @@ function HrafContent({ crafts, announcements }) {
             ))}
           </ul>
 
+          {/* two gestures, said plainly: a tap opens the story, a press-and-hold shows a short clip of the craft */}
           <p className="hraf__hint">
-            <svg
-              className="hraf__hand"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8" />
-              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-            </svg>
-            {t.homeHint}
+            <span className="hraf__hintItem">
+              <svg
+                className="hraf__hand"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8" />
+                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+              </svg>
+              {t.homeHint}
+            </span>
+            <span className="hraf__hintDot" aria-hidden="true" />
+            <span className="hraf__hintItem">
+              <svg
+                className="hraf__hold"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+                <circle className="hraf__ring" cx="12" cy="12" r="6" />
+                <circle className="hraf__ring hraf__ring--2" cx="12" cy="12" r="9.6" />
+              </svg>
+              {t.homeHintHold}
+            </span>
           </p>
+        </div>
         </div>
       </div>
       <Toast visible={toast.visible}>{t.soon}</Toast>

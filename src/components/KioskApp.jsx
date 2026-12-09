@@ -30,10 +30,10 @@ export function KioskApp() {
  */
 function KioskShell() {
   const { layout } = useLayout();
-  const { phase, assetsReady, progress, cursorHidden } = useKiosk();
+  const { phase, assetsReady, progress, cursorHidden, waitingHall } = useKiosk();
   return (
     <div
-      className={cx("kiosk", phase === "home" && "is-home", layout && assetsReady && "ready", cursorHidden && "nocur")}
+      className={cx("kiosk", phase === "home" && "is-home", layout && assetsReady && "ready", waitingHall && "is-waiting", cursorHidden && "nocur")}
       style={
         layout
           ? cssVars({
@@ -49,7 +49,9 @@ function KioskShell() {
         <>
           <GoldDust />
           <Splash />
-          <HomeScene />
+          {/* mounted only once the splash is ready: the hall images start downloading then, behind the splash,
+              instead of competing with the splash artwork during the first loading screen */}
+          {assetsReady && <HomeScene />}
           <LangToggle className="ui" />
           <Dock />
           <Logo />
