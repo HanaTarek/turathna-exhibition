@@ -8,7 +8,7 @@ import "@/styles/home-scene.css";
 import "@/styles/ui.css";
 const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
-  weight: ["500", "800"],
+  weight: ["500", "700", "800"],
   display: "swap",
   variable: "--font-tajawal",
 });

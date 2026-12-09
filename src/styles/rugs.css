@@ -13,11 +13,11 @@
 
   --u: min(1vw, 1.1vh);
   --Hu: calc(var(--u) * 100); /* feeds the shared .lang-toggle sizing from ui.css */
-  --pad: calc(var(--u) * 5);
+  --pad: calc(var(--u) * 3); /* narrow side margins: the content runs nearly edge to edge */
   --radius: calc(var(--u) * 2.6);
   --touch: max(48px, calc(var(--u) * 5.6)); /* minimum height of anything you tap */
   --fs-h1: calc(var(--u) * 8.2);
-  --fs-h2: calc(var(--u) * 4.6);
+  --fs-h2: calc(var(--u) * 5.2);
   --fs-h3: calc(var(--u) * 2.9);
   --fs-lead: calc(var(--u) * 2.6);
   --fs-body: calc(var(--u) * 2.25);
@@ -74,8 +74,8 @@ html[dir="rtl"] .rg {
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 7);
-  width: calc(var(--u) * 100);
-  max-width: 100%;
+  width: 100%;
+  max-width: calc(var(--u) * 190); /* was 100u: the page now fills the screen up to very wide displays */
   margin-inline: auto;
   padding: 0 var(--pad) calc(var(--fh, 0px) + var(--u) * 2);
 }
@@ -180,7 +180,23 @@ html[lang="en"] .rg-title { font-size: calc(var(--fs-h1) * 0.88); }
 
 /* sections --------------------------------------------------------------------------- */
 .rg-sec { display: grid; gap: calc(var(--u) * 2.6); }
-.rg-sec__head { display: grid; gap: calc(var(--u) * 0.6); }
+/* the sections under the video slider are narrower than the page column and centred; the slider itself stays full bleed */
+.rg-sec,
+.rg-band {
+  width: 100%;
+  max-width: calc(var(--u) * 140);
+  margin-inline: auto;
+}
+/* section heads: small gold label · big title · one line of intro */
+.rg-sec__head { display: grid; gap: calc(var(--u) * 1.2); }
+.rg-sec__titles { display: grid; gap: calc(var(--u) * 0.8); }
+.rg-sec__head--center { justify-items: center; text-align: center; }
+.rg-sec__head--center .rg-sub { max-width: 52ch; }
+.rg-sec__head--split { display: grid; gap: calc(var(--u) * 1.2); } /* label, title and intro sit one under the other */
+.rg-sec__head--split .rg-sub { max-width: 60ch; }
+.rg-eyebrow { margin: 0; font: 800 var(--fs-small) / 1.3 var(--font); color: var(--ink-gold); }
+html[lang="en"] .rg-eyebrow { letter-spacing: 0.12em; text-transform: uppercase; } /* never on Arabic: it breaks the joined letters */
+.rg-eyebrow--on-dark { color: var(--gold2); }
 .rg-h2 { margin: 0; font: 800 var(--fs-h2) / 1.25 var(--font); text-wrap: balance; }
 .rg-h3 { margin: 0; font: 800 var(--fs-h3) / 1.3 var(--font); }
 .rg-sub { margin: 0; font: 500 var(--fs-lead) / 1.5 var(--font); color: var(--ink-gold); text-wrap: pretty; }
@@ -196,6 +212,7 @@ html[lang="en"] .rg-title { font-size: calc(var(--fs-h1) * 0.88); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: calc(var(--u) * 1.2);
   align-self: start;
   min-height: var(--touch);
   padding: 0 calc(var(--u) * 4);
@@ -232,24 +249,30 @@ html[lang="en"] .rg-title { font-size: calc(var(--fs-h1) * 0.88); }
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
-.rg-end { display: flex; justify-content: center; }
+.rg-end { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); text-align: center; }
+.rg-end .rg-btn { align-self: center; width: auto; }
+.rg-end__lotus { width: calc(var(--u) * 6); } /* same lotus as beside the title, upright (no turn) */
+.rg-end__lead { margin: 0; font: 800 var(--fs-h3) / 1.35 var(--font); color: var(--navy); text-wrap: balance; }
 
 .rg-tabs { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4); }
+.rg-tabs--center { justify-content: center; }
 .rg-pill {
-  min-height: var(--touch);
-  padding: 0 calc(var(--u) * 3);
-  border: max(2px, calc(var(--u) * 0.3)) solid var(--gold);
-  border-radius: calc(var(--u) * 1.5);
+  min-width: calc(var(--u) * 17);
+  min-height: max(var(--touch), calc(var(--u) * 6.4));
+  padding: 0 calc(var(--u) * 4);
+  border: max(1.5px, calc(var(--u) * 0.17)) solid var(--gold);
+  border-radius: calc(var(--u) * 1);
   background: rgba(255, 247, 234, 0.7);
   color: var(--ink-gold);
   font: 800 var(--fs-body) / 1 var(--font);
   transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
 }
+/* the guide's tabs are the squarer, wider kind */
+.rg-tabs--square .rg-pill { min-width: calc(var(--u) * 23); min-height: max(var(--touch), calc(var(--u) * 7.2)); border-radius: calc(var(--u) * 1.4); }
 .rg-pill.is-on {
   border-color: var(--navy);
   background: var(--navy);
   color: var(--cream);
-  box-shadow: 0 0 0 calc(var(--u) * 0.3) var(--cream), 0 0 0 calc(var(--u) * 0.52) var(--gold);
 }
 .rg-pill:active { transform: scale(0.97); }
 
@@ -448,7 +471,15 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.rg-cap--slim { inset: 0 0 auto; padding: calc(var(--u) * 1.6); background: none; }
+.rg-cap--slim {
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: calc(var(--u) * 1.6);
+  background: none;
+}
+.rg-cap__n { font: 800 var(--fs-body) / 1.2 var(--font); color: var(--cream); text-shadow: 0 1px calc(var(--u) * 0.8) rgba(8, 33, 52, 0.7); }
 
 .rg-player__bar {
   position: absolute;
@@ -495,72 +526,189 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
   text-align: center;
 }
 /* 2 · the craft (tabs) ------------------------------------------------------------------ */
-.rg-panel { display: grid; gap: calc(var(--u) * 2.2); padding: calc(var(--u) * 3.2); }
-.rg-lead { max-width: 62ch; margin: 0; font: 500 var(--fs-lead) / 1.7 var(--font); text-wrap: pretty; }
-.rg-note { margin: 0; font: 500 var(--fs-body) / 1.6 var(--font); color: var(--ink-gold); }
+/* the guide card: the same soft, rounded, paper-coloured card as the rest of the page (no grid, no corner brackets) */
+.rg-panel {
+  display: grid;
+  gap: calc(var(--u) * 3.6);
+  padding: calc(var(--u) * 5) calc(var(--u) * 5.2);
+}
+/* the opening paragraph: easy, airy reading, with a gold rule on the starting edge */
+.rg-intro {
+  display: grid;
+  gap: calc(var(--u) * 1.6);
+}
+.rg-lead { max-width: 64ch; margin: 0; font: 500 var(--fs-lead) / 1.9 var(--font); text-wrap: pretty; }
+.rg-note { margin: 0; font: 500 var(--fs-body) / 1.7 var(--font); color: var(--ink-gold); }
+/* "the two kinds": a title with a short gold dash, then one soft card per kind: the woven swatch beside its text */
+.rg-kinds__title { margin: 0; font: 700 var(--fs-lead) / 1.3 var(--font); }
 .rg-kinds {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--u) * 2.4);
+  gap: calc(var(--u) * 2.2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.rg-kind { display: grid; grid-template-columns: calc(var(--u) * 12) 1fr; gap: calc(var(--u) * 2); align-items: center; }
+.rg-kind {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--u) * 2.6);
+  padding: calc(var(--u) * 2.4);
+  border: max(1.5px, calc(var(--u) * 0.17)) solid rgba(200, 144, 47, 0.28);
+  border-radius: calc(var(--u) * 2.2);
+  background: rgba(200, 144, 47, 0.08);
+  transition: background 0.25s, border-color 0.25s;
+}
+.rg-kind:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .rg-kind__art {
   display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
+  grid-row: 1 / span 2;
+  width: calc(var(--u) * 11);
+  aspect-ratio: 4 / 5; /* the swatch is a small portrait kilim, like the one in the design */
   border: max(2px, calc(var(--u) * 0.35)) solid var(--navy);
-  border-radius: calc(var(--u) * 1.4);
+  border-radius: calc(var(--u) * 1.6);
+  box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 1.8) calc(var(--u) * -0.8) rgba(15, 65, 99, 0.45);
+  transition: transform 0.35s var(--out);
 }
-.rg-kind strong { font: 800 var(--fs-lead) / 1.3 var(--font); }
-.rg-kind p { margin: calc(var(--u) * 0.4) 0 0; font: 500 var(--fs-body) / 1.6 var(--font); }
+.rg-kind strong { align-self: end; font: 700 calc(var(--fs-body) * 1.12) / 1.3 var(--font); }
+.rg-kind p { align-self: start; margin: calc(var(--u) * 0.6) 0 0; font: 500 calc(var(--fs-small) * 1.1) / 1.75 var(--font); color: rgba(15, 65, 99, 0.8); }
+@media (hover: hover) {
+  .rg-kind:hover { background: rgba(200, 144, 47, 0.14); border-color: rgba(200, 144, 47, 0.5); }
+  .rg-kind:hover .rg-kind__art { transform: rotate(-3deg) scale(1.04); }
+}
 
-.rg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 4); }
-.rg-list { margin: 0; padding: 0; list-style: none; }
+/* materials & tools: two matching soft cards side by side, each with a dashed-divided list.
+   Both cards share the same sand title band and gold border. The only difference is the title text:
+   navy for the materials, golden copper for the tools. Item headers are copper in both, with navy bullets. */
+.rg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 2.4); align-items: start; }
+.rg-group-card {
+  --tint-line: rgba(200, 144, 47, 0.4);   /* same gold border on both cards */
+  --band: #f7e8ce;                         /* same sand title band on both */
+  --band-ink: var(--navy);                 /* Materials: blue title text */
+  --dot: var(--gold);                      /* Materials: golden bullet dots */
+  --item-ink: var(--navy);                 /* Materials: blue item headers */
+  overflow: hidden;
+  border: max(1.5px, calc(var(--u) * 0.17)) solid var(--tint-line);
+  border-radius: calc(var(--u) * 2.2);
+  background: var(--paper);
+}
+.rg-group-card:nth-child(2) {
+  --band-ink: var(--ink-gold);             /* Tools: golden copper title text */
+  --item-ink: var(--ink-gold);             /* Tools: golden copper item headers (descriptions stay blue) */
+  --dot: var(--navy);                      /* Tools: blue bullet dots */
+}
+/* the title: a calm solid band with a gold lotus-dot on the start side */
+.rg-group {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+  margin: 0;
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 3);
+  background: var(--band);
+  color: var(--band-ink);
+  font: 700 var(--fs-lead) / 1.3 var(--font);
+}
+.rg-group::before {
+  content: "";
+  flex: none;
+  width: calc(var(--u) * 1.2);
+  height: calc(var(--u) * 1.2);
+  border-radius: 50%;
+  background: var(--gold2, #ecc468);
+  box-shadow: 0 0 0 calc(var(--u) * 0.35) rgba(200, 144, 47, 0.3); /* soft gold ring, shared by both cards */
+}
+.rg-list { margin: 0; padding: calc(var(--u) * 0.6) calc(var(--u) * 3) calc(var(--u) * 0.8); list-style: none; }
 .rg-list li {
   display: grid;
-  gap: calc(var(--u) * 0.3);
-  padding: calc(var(--u) * 1.6) 0;
-  border-bottom: max(1.5px, calc(var(--u) * 0.2)) dashed var(--line);
+  row-gap: calc(var(--u) * 0.5);
+  padding: calc(var(--u) * 1.8) 0 calc(var(--u) * 1.9);
+  border-top: max(1.5px, calc(var(--u) * 0.15)) dashed var(--tint-line);
 }
-.rg-list li:last-child { border-bottom: 0; }
-.rg-list strong { font: 800 var(--fs-lead) / 1.3 var(--font); }
-.rg-list span { font: 500 var(--fs-body) / 1.55 var(--font); }
+.rg-list li:first-child { border-top: 0; }
+.rg-list strong {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.1);
+  color: var(--item-ink);
+  font: 800 calc(var(--fs-body) * 1.12) / 1.3 var(--font); /* 800 keeps the copper crisp at small sizes */
+}
+.rg-list strong::before {
+  content: "";
+  flex: none;
+  width: calc(var(--u) * 1);
+  height: calc(var(--u) * 1);
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 calc(var(--u) * 0.3) rgba(15, 65, 99, 0.14); /* soft blue halo */
+}
+.rg-list__t {
+  padding-inline-start: calc(var(--u) * 2);
+  font: 500 calc(var(--fs-small) * 1.1) / 1.75 var(--font);
+  color: rgba(15, 65, 99, 0.82); /* a touch darker so descriptions stay readable under the copper headers */
+}
 
-/* the stages are a real sequence: numbered, joined by a dotted thread */
-.rg-steps { display: grid; gap: calc(var(--u) * 3.4); margin: 0; padding: 0; list-style: none; }
-.rg-step { position: relative; display: grid; grid-template-columns: auto 1fr; gap: calc(var(--u) * 2.4); align-items: start; }
+/* the stages: a timeline. Navy numbered discs with a gold ring, joined by a dashed gold line; each stage in a soft card.
+   Phones and many stages: top to bottom. Wide screens with five stages or fewer: left to right. */
+.rg-steps { --disc: calc(var(--u) * 7.4); --gapx: calc(var(--u) * 2.6); display: grid; gap: calc(var(--u) * 2.6); margin: 0; padding: 0; list-style: none; }
+.rg-step { position: relative; display: grid; grid-template-columns: var(--disc) minmax(0, 1fr); column-gap: var(--gapx); align-items: start; }
 .rg-step__n {
   display: grid;
   place-items: center;
-  width: calc(var(--u) * 5.6);
-  height: calc(var(--u) * 5.6);
+  width: var(--disc);
+  height: var(--disc);
   border-radius: 50%;
   background: var(--navy);
   color: var(--cream);
-  font: 800 var(--fs-lead) / 1 var(--font);
-  box-shadow: 0 0 0 calc(var(--u) * 0.3) var(--paper), 0 0 0 calc(var(--u) * 0.52) var(--gold);
+  font: 700 calc(var(--u) * 3) / 1 var(--font);
+  box-shadow: 0 0 0 calc(var(--u) * 0.3) var(--paper), 0 0 0 calc(var(--u) * 0.55) var(--gold);
 }
-.rg-step:not(:last-child)::before {
+.rg-step__body {
+  display: grid;
+  gap: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 2.6);
+  border: max(1.5px, calc(var(--u) * 0.17)) solid rgba(200, 144, 47, 0.3);
+  border-radius: calc(var(--u) * 2.2);
+  background: rgba(200, 144, 47, 0.08);
+  transition: background 0.25s, border-color 0.25s;
+}
+.rg-step strong { font: 700 calc(var(--fs-body) * 1.12) / 1.35 var(--font); text-wrap: balance; }
+.rg-step p { margin: 0; font: 500 calc(var(--fs-small) * 1.1) / 1.75 var(--font); color: rgba(15, 65, 99, 0.8); }
+@media (hover: hover) {
+  .rg-step:hover .rg-step__body { background: rgba(200, 144, 47, 0.14); border-color: rgba(200, 144, 47, 0.5); }
+}
+/* the dashed line from one disc down to the next */
+.rg-step:not(:last-child)::after {
   content: "";
   position: absolute;
-  inset-inline-start: calc(var(--u) * 2.8 - 1px);
-  top: calc(var(--u) * 6.4);
-  bottom: calc(var(--u) * -2.6);
-  width: 2px;
-  background: repeating-linear-gradient(to bottom, var(--gold) 0 calc(var(--u) * 0.8), transparent calc(var(--u) * 0.8) calc(var(--u) * 1.6));
+  inset-inline-start: calc(var(--disc) / 2 - 1px);
+  top: calc(var(--disc) + var(--u) * 0.9);
+  height: calc(100% - var(--disc) - var(--u) * 1.8 + var(--u) * 2.6);
+  border-inline-start: max(2px, calc(var(--u) * 0.25)) dashed var(--gold);
 }
-.rg-step strong { display: block; font: 800 var(--fs-lead) / 1.3 var(--font); }
-.rg-step p { margin: calc(var(--u) * 0.3) 0 0; font: 500 var(--fs-body) / 1.6 var(--font); }
+@media (min-width: 1200px) {
+  .rg-steps:not(.rg-steps--rows) { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); column-gap: calc(var(--u) * 2.6); }
+  .rg-steps:not(.rg-steps--rows) .rg-step { display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
+  .rg-steps:not(.rg-steps--rows) .rg-step__body { flex: 1; align-self: stretch; }
+  /* the dashed line runs sideways, from this disc to the next one */
+  .rg-steps:not(.rg-steps--rows) .rg-step:not(:last-child)::after {
+    inset-inline-start: calc(var(--disc) + var(--u) * 1.1);
+    top: calc(var(--disc) / 2 - 1px);
+    width: calc(100% + var(--u) * 2.6 - var(--disc) - var(--u) * 2.2);
+    height: 0;
+    border-inline-start: 0;
+    border-top: max(2px, calc(var(--u) * 0.25)) dashed var(--gold);
+  }
+}
 
 /* 3 · startups ------------------------------------------------------------------------- */
 .rg-startups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(var(--u) * 3);
-  margin: 0;
+  width: 100%;
+  max-width: calc(var(--u) * 100); /* narrower cards, centred under the heading */
+  margin: 0 auto;
   padding: 0;
   list-style: none;
 }
@@ -568,7 +716,7 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
 .rg-st .rg-player { border-width: max(2px, calc(var(--u) * 0.4)); border-radius: calc(var(--u) * 2); box-shadow: none; }
 .rg-st__head { display: flex; align-items: center; gap: calc(var(--u) * 1.8); }
 .rg-st__name { margin: 0; font: 800 var(--fs-lead) / 1.25 var(--font); }
-.rg-st__about { margin: 0; font: 500 var(--fs-body) / 1.65 var(--font); text-wrap: pretty; }
+.rg-st__about { margin: 0; font: 500 var(--fs-body) / 1.65 var(--font); text-wrap: pretty; color: rgba(15, 65, 99, 0.78); }
 .rg-handle { display: inline-block; font: 500 var(--fs-small) / 1.4 var(--font); color: var(--ink-gold); unicode-bidi: isolate; }
 .rg-mark {
   display: grid;
@@ -578,8 +726,8 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
   width: calc(var(--u) * 6.4);
   height: calc(var(--u) * 6.4);
   border-radius: 50%;
-  background: var(--navy);
-  color: var(--gold2);
+  background: var(--cream);
+  color: var(--navy);
   font: 800 var(--fs-h3) / 1 var(--font);
   box-shadow: 0 0 0 calc(var(--u) * 0.3) var(--paper), 0 0 0 calc(var(--u) * 0.52) var(--gold);
 }
@@ -587,19 +735,22 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
 .rg-chips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1); margin: 0; padding: 0; list-style: none; }
 .rg-chips li {
   padding: calc(var(--u) * 0.6) calc(var(--u) * 1.5);
-  border-radius: calc(var(--u) * 1);
-  background: rgba(200, 144, 47, 0.16);
+  border: 1px solid rgba(200, 144, 47, 0.35);
+  border-radius: calc(var(--u) * 1.1);
+  background: rgba(200, 144, 47, 0.12);
   color: #6b4510;
   font: 800 var(--fs-small) / 1.3 var(--font);
 }
 .rg-st__follow {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: calc(var(--u) * 2);
   margin-top: auto;
   padding-top: calc(var(--u) * 2);
   border-top: max(1.5px, calc(var(--u) * 0.2)) dashed var(--line);
 }
+html[dir="rtl"] .rg-st__follow { flex-direction: row-reverse; } /* RTL starts on the right, so flip it: the QR stays on the right in both languages */
 .rg-st__follow p { margin: 0; font: 500 var(--fs-small) / 1.55 var(--font); color: var(--ink-gold); }
 .rg-qr {
   flex: none;
@@ -611,26 +762,42 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
   object-fit: contain;
 }
 
-.rg-compare { padding: calc(var(--u) * 2.6) calc(var(--u) * 3); overflow-x: auto; }
+/* "how do they differ": a navy panel with the question, the answers in rows beside it */
+.rg-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.2fr);
+  padding: 0;
+  overflow: hidden;
+}
+.rg-compare__intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 4) calc(var(--u) * 3.4);
+  background: var(--navy);
+  color: var(--cream);
+}
+.rg-compare__title { margin: 0; font: 800 calc(var(--fs-h2) * 0.78) / 1.25 var(--font); text-wrap: balance; }
+.rg-compare__scroll { overflow-x: auto; padding: calc(var(--u) * 1) calc(var(--u) * 3); }
 .rg-compare table { width: 100%; border-collapse: collapse; }
-.rg-compare caption { margin-bottom: calc(var(--u) * 1.4); text-align: start; }
 .rg-compare th,
 .rg-compare td {
-  padding: calc(var(--u) * 1.5) calc(var(--u) * 1.2);
-  border-bottom: max(1.5px, calc(var(--u) * 0.2)) dashed var(--line);
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 1.4);
+  border-bottom: max(1.5px, calc(var(--u) * 0.2)) solid var(--line);
   text-align: start;
   vertical-align: top;
 }
 .rg-compare tbody tr:last-child > * { border-bottom: 0; }
-.rg-compare thead th { font: 800 var(--fs-lead) / 1.3 var(--font); }
-.rg-compare tbody th { width: 17%; font: 800 var(--fs-small) / 1.5 var(--font); color: var(--ink-gold); }
+.rg-compare thead th { font: 800 var(--fs-body) / 1.3 var(--font); }
+.rg-compare tbody th { width: 22%; min-width: calc(var(--u) * 11); font: 800 var(--fs-small) / 1.5 var(--font); color: var(--ink-gold); }
 .rg-compare td { font: 500 var(--fs-body) / 1.55 var(--font); }
 
 /* 4 · pieces ----------------------------------------------------------------------------- */
 .rg-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--u) * 2.4);
+  gap: calc(var(--u) * 2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -642,8 +809,8 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
   height: 100%;
   padding: 0;
   overflow: hidden;
-  border: max(2px, calc(var(--u) * 0.28)) solid var(--line);
-  border-radius: var(--radius);
+  border: max(1.5px, calc(var(--u) * 0.17)) solid var(--line);
+  border-radius: calc(var(--u) * 2);
   background: var(--paper);
   color: inherit;
   text-align: start;
@@ -667,9 +834,46 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
   color: var(--gold2);
   font: 800 var(--fs-small) / 1.2 var(--font);
 }
-.rg-item__body { display: grid; gap: calc(var(--u) * 0.3); padding: calc(var(--u) * 1.8) calc(var(--u) * 2) calc(var(--u) * 2); }
-.rg-item__name { font: 800 var(--fs-body) / 1.35 var(--font); text-wrap: balance; }
-.rg-item__by { font: 500 var(--fs-small) / 1.4 var(--font); color: var(--ink-gold); }
+.rg-item__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 2.2) calc(var(--u) * 2);
+  border-top: max(1.5px, calc(var(--u) * 0.15)) solid var(--line);
+}
+/* every card reserves one line for the maker and two for the name, so all the text starts and ends at the same height */
+.rg-item__text { display: grid; flex: 1; align-content: start; gap: calc(var(--u) * 0.4); min-width: 0; }
+.rg-item__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font: 700 var(--fs-body) / 1.4 var(--font);
+  text-wrap: balance;
+  min-height: 2.8em;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.rg-item__by { min-height: 1.4em; font: 500 var(--fs-small) / 1.4 var(--font); color: var(--ink-gold); }
+.rg-item__go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: max(32px, calc(var(--u) * 4.4));
+  height: max(32px, calc(var(--u) * 4.4));
+  border: max(1.5px, calc(var(--u) * 0.2)) solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-gold);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.rg-item__go svg,
+.rg-btn__arrow { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rg-btn__arrow { width: 1.1em; height: 1.1em; }
+/* the chevron is drawn pointing right; in RTL "forward" is left */
+html[dir="rtl"] .rg-item__go svg,
+html[dir="rtl"] .rg-btn__arrow { transform: scaleX(-1); }
+@media (hover: hover) {
+  .rg-item:hover .rg-item__go { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+}
 
 /* detail dialog (native <dialog>: lives in the top layer, focus stays inside) -------------- */
 .rg-dialog {
@@ -843,14 +1047,27 @@ html[lang="ar"] .rg-order__steps { list-style-type: arabic-indic; }
   .rg-player { border-radius: calc(var(--u) * 4.4); }
   .rg-cap { padding: calc(var(--u) * 10) calc(var(--u) * 4) calc(var(--u) * 3.6); }
   .rg-kinds, .rg-two, .rg-startups { grid-template-columns: minmax(0, 1fr); }
-  .rg-kind { grid-template-columns: calc(var(--u) * 24) 1fr; }
-  .rg-panel { padding: calc(var(--u) * 4.4); }
+  .rg-sec__head--split .rg-sub { max-width: none; margin-inline-start: 0; }
+  .rg-pill, .rg-tabs--square .rg-pill { min-width: 0; padding: 0 calc(var(--u) * 4); }
+  .rg-item__name { font-size: var(--fs-body); }
+  .rg-end__lotus { width: calc(var(--u) * 14); }
+  .rg-item__go { width: calc(var(--u) * 7.6); height: calc(var(--u) * 7.6); }
+  .rg-item__name { -webkit-line-clamp: 3; min-height: 4.2em; }
+  .rg-compare { grid-template-columns: minmax(0, 1fr); }
+  .rg-panel { padding: calc(var(--u) * 6) calc(var(--u) * 5); gap: calc(var(--u) * 6); }
+  .rg-kind { padding: calc(var(--u) * 4); column-gap: calc(var(--u) * 4); }
+  .rg-kind__art { width: calc(var(--u) * 19); }
+  .rg-compare__intro { padding: calc(var(--u) * 5) calc(var(--u) * 4.4); }
+  .rg-compare__scroll { padding: calc(var(--u) * 2) calc(var(--u) * 4.4) calc(var(--u) * 3); }
   .rg-qr { width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
   .rg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 3.4); }
   .rg-item__body { padding: calc(var(--u) * 2.6); }
-  .rg-step { gap: calc(var(--u) * 3.4); }
-  .rg-step__n { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
-  .rg-step:not(:last-child)::before { inset-inline-start: calc(var(--u) * 5 - 1px); top: calc(var(--u) * 11); bottom: calc(var(--u) * -3); }
+  .rg-steps { --disc: calc(var(--u) * 14); --gapx: calc(var(--u) * 3.6); gap: calc(var(--u) * 4); }
+  .rg-step__n { font-size: calc(var(--u) * 6.4); }
+  .rg-step__body { padding: calc(var(--u) * 3.4) calc(var(--u) * 4); }
+  .rg-step:not(:last-child)::after { height: calc(100% - var(--disc) - var(--u) * 1.8 + var(--u) * 4); }
+  .rg-group { padding: calc(var(--u) * 3.2) calc(var(--u) * 4.4); }
+  .rg-list { padding: calc(var(--u) * 1.2) calc(var(--u) * 4.4) calc(var(--u) * 1.6); }
   .rg-mark { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
   .rg-dialog__by .rg-mark { width: calc(var(--u) * 9); height: calc(var(--u) * 9); }
   .rg-dialog { width: 94vw; }
@@ -862,8 +1079,6 @@ html[lang="ar"] .rg-order__steps { list-style-type: arabic-indic; }
   .rg-only-phone { display: inline-flex; }
   .rg-btn { width: 100%; }
   .rg-btn, .rg-btn--ghost { align-self: stretch; }
-  .rg-compare { padding: calc(var(--u) * 3.4); }
-  .rg-compare caption { display: block; }
   .rg-compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .rg-compare table, .rg-compare tbody, .rg-compare tr, .rg-compare th, .rg-compare td { display: block; width: auto; }
   .rg-compare tbody th { width: auto; padding-bottom: 0; border-bottom: 0; }
@@ -907,4 +1122,35 @@ html[dir="rtl"] .rg-scope {
 .rg-band {
   content-visibility: auto;
   contain-intrinsic-size: auto 700px;
+}
+
+/* polish: keyboard focus, gentle hover feedback, calmer reading ------------------------------ */
+.rg-pill:focus-visible,
+.rg-item:focus-visible,
+.rg-arrow:focus-visible,
+.rg-dot:focus-visible,
+.rg-close:focus-visible,
+.rg-seg__btn:focus-visible {
+  outline: max(2px, calc(var(--u) * 0.3)) solid var(--navy);
+  outline-offset: calc(var(--u) * 0.5);
+}
+.rg-item:focus-visible .rg-item__go { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+/* piece photos ease in closer on hover, the card edge stays put (the media box clips it) */
+.rg-photo { transition: transform 0.5s var(--out); }
+@media (hover: hover) {
+  .rg-item:hover .rg-photo { transform: scale(1.04); }
+  .rg-st { transition: transform 0.25s var(--out), box-shadow 0.25s; }
+  .rg-st:hover { transform: translateY(calc(var(--u) * -0.5)); }
+}
+/* inactive guide tabs: a light hint that they can be pressed */
+@media (hover: hover) {
+  .rg-pill:not(.is-on):hover { background: rgba(200, 144, 47, 0.16); }
+}
+/* the guide's long paragraphs and the startup blurbs read better with a capped line length */
+.rg-st__about { max-width: 62ch; }
+/* a section jumped to (or focused) is not hidden under the screen edge */
+.rg-sec { scroll-margin-block: calc(var(--u) * 4); }
+@media (prefers-reduced-motion: reduce) {
+  .rg-photo, .rg-st { transition: none; }
+  .rg-item:hover .rg-photo, .rg-st:hover { transform: none; }
 }

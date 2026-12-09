@@ -87,6 +87,7 @@ function CraftContent({ craft }) {
         key="guide"
         guide={craft.guide}
         title={pick(copy.guideTitle, lang)}
+        sub={pick(copy.guideSub, lang)}
         kindsTitle={pick(copy.kindsTitle, lang)}
       />
     ),
@@ -186,8 +187,22 @@ function CraftContent({ craft }) {
           ))}
 
           <footer className="rg-end">
+            {/* the same lotus that flanks the title, standing upright above the closing line */}
+            <img
+              className="rg-orn-lotus rg-end__lotus"
+              src={CROWN.src}
+              width={CROWN.w}
+              height={CROWN.h}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+            />
+            <p className="rg-end__lead">{r.moreCraftsLead}</p>
             <Link href="/hraf" className="rg-btn" prefetch>
               {r.moreCrafts}
+              <svg className="rg-btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
             </Link>
           </footer>
         </div>

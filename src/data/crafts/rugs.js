@@ -39,6 +39,10 @@ export const rugs = {
       ar: "اكتشف حرفة صناعة السجاد",
       en: "Discover the craft of rug-making",
     },
+    guideSub: {
+      ar: "حكاية تبدأ بخيط، وتكتمل قطعةً تحمل ذاكرة المكان.",
+      en: "A story that begins with a thread and ends as a piece that holds the memory of a place.",
+    },
     kindsTitle: {
       ar: "نوعان من السجاد اليدوي",
       en: "Two kinds of handmade rug",

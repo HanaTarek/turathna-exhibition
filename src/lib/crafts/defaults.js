@@ -9,6 +9,7 @@ export const DEFAULT_COPY = {
   tag: { ar: "", en: "" },
   videosAria: { ar: "فيديوهات عن الحرفة", en: "Videos about this craft" },
   guideTitle: { ar: "اكتشف الحرفة", en: "Discover the craft" },
+  guideSub: { ar: "", en: "" },
   kindsTitle: { ar: "أنواع الحرفة", en: "Kinds" },
   startupsTitle: { ar: "الورش العاملة اليوم", en: "Workshops working today" },
   startupsSub: { ar: "", en: "" },

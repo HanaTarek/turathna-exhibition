@@ -1,10 +1,11 @@
-// PLACE AT: src/components/craft/CraftGuide.jsx  (NEW FILE)
+// PLACE AT: src/components/craft/CraftGuide.jsx  (EDITED FILE – replace the existing one)
 "use client";
 import { useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cx } from "@/lib/cx";
 import { pick } from "@/lib/pick";
 import { guideTabs } from "./guideTabs";
+import { SectionHead } from "./SectionHead";
 import { WovenArt } from "./WovenArt";
 
 /**
@@ -13,15 +14,22 @@ import { WovenArt } from "./WovenArt";
  * Real tab semantics (arrow keys move between tabs, direction-aware); the stages are a numbered list
  * because they really are a sequence.
  */
-export function CraftGuide({ guide, title, kindsTitle }) {
+export function CraftGuide({ guide, title, sub, kindsTitle }) {
   const { t, lang } = useLanguage();
   const r = t.craft;
   const tabs = guideTabs(guide);
   const [chosen, setChosen] = useState(null);
   const tab = tabs.includes(chosen) ? chosen : tabs[0];
   const tabRefs = useRef({});
-  const num = useMemo(() => new Intl.NumberFormat(lang === "en" ? "en" : "ar-EG"), [lang]);
-  const label = { about: r.tabAbout, materials: r.tabMaterials, stages: r.tabStages };
+  const num = useMemo(
+    () => new Intl.NumberFormat(lang === "en" ? "en" : "ar-EG"),
+    [lang],
+  );
+  const label = {
+    about: r.tabAbout,
+    materials: r.tabMaterials,
+    stages: r.tabStages,
+  };
 
   if (!tabs.length) return null;
 
@@ -41,6 +49,8 @@ export function CraftGuide({ guide, title, kindsTitle }) {
     tabRefs.current[next]?.focus();
   };
 
+  const lead = guide.about ? pick(guide.about.lead, lang) : "";
+  const local = guide.about ? pick(guide.about.local, lang) : "";
   const groups = [
     [r.materials, guide.materials],
     [r.tools, guide.tools],
@@ -48,12 +58,20 @@ export function CraftGuide({ guide, title, kindsTitle }) {
 
   return (
     <section className="rg-sec" aria-labelledby="rg-guide-h">
-      <h2 id="rg-guide-h" className="rg-h2">
-        {title}
-      </h2>
+      <SectionHead
+        id="rg-guide-h"
+        eyebrow={r.eyebrowGuide}
+        title={title}
+        sub={sub}
+      />
 
       {tabs.length > 1 && (
-        <div className="rg-tabs" role="tablist" aria-label={title} onKeyDown={onKeyDown}>
+        <div
+          className="rg-tabs rg-tabs--center rg-tabs--square"
+          role="tablist"
+          aria-label={title}
+          onKeyDown={onKeyDown}
+        >
           {tabs.map((id) => (
             <button
               key={id}
@@ -84,23 +102,25 @@ export function CraftGuide({ guide, title, kindsTitle }) {
       >
         {tab === "about" && (
           <>
-            {pick(guide.about.lead, lang) && <p className="rg-lead">{pick(guide.about.lead, lang)}</p>}
-            {pick(guide.about.local, lang) && <p className="rg-note">{pick(guide.about.local, lang)}</p>}
+            {(lead || local) && (
+              <div className="rg-intro">
+                {lead && <p className="rg-lead">{lead}</p>}
+                {local && <p className="rg-note">{local}</p>}
+              </div>
+            )}
+            {guide.about.kinds.length > 0 && kindsTitle && (
+              <h3 className="rg-kinds__title">{kindsTitle}</h3>
+            )}
             {guide.about.kinds.length > 0 && (
-              <>
-                <h3 className="rg-h3">{kindsTitle}</h3>
-                <ul className="rg-kinds">
-                  {guide.about.kinds.map((k) => (
-                    <li key={k.id} className="rg-kind">
-                      <WovenArt seed={k.art} className="rg-kind__art" />
-                      <div>
-                        <strong>{pick(k.name, lang)}</strong>
-                        <p>{pick(k.text, lang)}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <ul className="rg-kinds" aria-label={kindsTitle}>
+                {guide.about.kinds.map((k) => (
+                  <li key={k.id} className="rg-kind">
+                    <WovenArt seed={k.art} className="rg-kind__art" />
+                    <strong>{pick(k.name, lang)}</strong>
+                    <p>{pick(k.text, lang)}</p>
+                  </li>
+                ))}
+              </ul>
             )}
           </>
         )}
@@ -108,13 +128,17 @@ export function CraftGuide({ guide, title, kindsTitle }) {
         {tab === "materials" && (
           <div className="rg-two">
             {groups.map(([heading, items]) => (
-              <div key={heading}>
-                <h3 className="rg-h3">{heading}</h3>
+              <div key={heading} className="rg-group-card">
+                <h3 className="rg-group">{heading}</h3>
                 <ul className="rg-list">
                   {items.map((it, i) => (
                     <li key={i}>
                       <strong>{pick(it.name, lang)}</strong>
-                      <span>{pick(it.text, lang)}</span>
+                      {pick(it.text, lang) && (
+                        <span className="rg-list__t">
+                          {pick(it.text, lang)}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -124,13 +148,19 @@ export function CraftGuide({ guide, title, kindsTitle }) {
         )}
 
         {tab === "stages" && (
-          <ol className="rg-steps">
+          <ol
+            className={cx(
+              "rg-steps",
+              guide.stages.length > 5 && "rg-steps--rows",
+            )}
+            style={{ "--n": guide.stages.length }}
+          >
             {guide.stages.map((s, i) => (
               <li key={i} className="rg-step">
                 <span className="rg-step__n" aria-hidden="true">
                   {num.format(i + 1)}
                 </span>
-                <div>
+                <div className="rg-step__body">
                   <strong>{pick(s.name, lang)}</strong>
                   <p>{pick(s.text, lang)}</p>
                 </div>
