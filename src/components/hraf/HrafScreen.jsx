@@ -107,6 +107,7 @@ function HrafContent({ crafts, announcements }) {
         : BETWEEN_WAIT_MS
       : MAX_CLIP_MS;
     const timer = setTimeout(() => {
+      if (!idle) console.warn(`[hraf] clip "${seqRef.current}" did not finish within ${MAX_CLIP_MS / 1000}s: moving on`);
       seqRef.current = idle ? takeNext() : null; // not idle = the safety net: the clip never ended → drop it
       setSeqId(seqRef.current);
     }, wait);

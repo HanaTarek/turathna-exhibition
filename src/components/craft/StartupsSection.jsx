@@ -2,25 +2,47 @@
 "use client";
 import { useMemo } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { cx } from "@/lib/cx";
 import { pick } from "@/lib/pick";
+import { useImgReady } from "@/lib/useImgReady";
 import { SectionHead } from "./SectionHead";
 import { VideoPlayer } from "./VideoPlayer";
 
 /** Round badge: the startup's logo if there is one, otherwise its first letter. */
 export function StartupMark({ startup, lang }) {
+  const { ready, imgProps } = useImgReady(startup.logo);
   return (
     <span className="rg-mark" aria-hidden="true">
-      {startup.logo ? <img src={startup.logo} alt="" width={200} height={200} draggable={false} loading="lazy" decoding="async" /> : pick(startup.mark, lang)}
+      {startup.logo ? (
+        <>
+          <span className={cx("rg-skel", ready && "is-done")} />
+          <img
+            className={cx("rg-fade", ready && "is-ready")}
+            src={startup.logo}
+            alt=""
+            width={200}
+            height={200}
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+            {...imgProps}
+          />
+        </>
+      ) : (
+        pick(startup.mark, lang)
+      )}
     </span>
   );
 }
 
 /** The Instagram QR code on a white tile (white = scans reliably whatever the page colour). */
 export function StartupQr({ startup, lang }) {
+  const { ready, imgProps } = useImgReady(startup.qr);
   if (!startup.qr) return null;
   return (
     <img
-      className="rg-qr"
+      className={cx("rg-qr", "rg-fade", ready && "is-ready")}
+      {...imgProps}
       src={startup.qr}
       alt={`QR · ${startup.handle ? `@${startup.handle} · ` : ""}${pick(startup.name, lang)}`}
       width={164}
@@ -35,14 +57,32 @@ export function StartupQr({ startup, lang }) {
  * "how are they different?" row by row.
  * Each card: workshop clip · what it makes · QR to follow it. The clip is the same one the slideshow shows.
  */
-export function StartupsSection({ startups, videos, title, sub, compareTitle }) {
+export function StartupsSection({
+  startups,
+  videos,
+  title,
+  sub,
+  compareTitle,
+}) {
   const { t, lang } = useLanguage();
   const r = t.craft;
   const comparable = startups.filter((s) => s.compare);
-  const pad = useMemo(() => new Intl.NumberFormat(lang === "en" ? "en" : "ar-EG", { minimumIntegerDigits: 2 }), [lang]);
+  const pad = useMemo(
+    () =>
+      new Intl.NumberFormat(lang === "en" ? "en" : "ar-EG", {
+        minimumIntegerDigits: 2,
+      }),
+    [lang],
+  );
   return (
     <section className="rg-sec" aria-labelledby="rg-startups-h">
-      <SectionHead id="rg-startups-h" eyebrow={r.eyebrowStartups} title={title} sub={sub} align="split" />
+      <SectionHead
+        id="rg-startups-h"
+        eyebrow={r.eyebrowStartups}
+        title={title}
+        sub={sub}
+        align="split"
+      />
 
       <ul className="rg-startups">
         {startups.map((s, i) => {
@@ -51,7 +91,13 @@ export function StartupsSection({ startups, videos, title, sub, compareTitle }) 
           return (
             <li key={s.id} className="rg-card rg-st">
               {clip && (
-                <VideoPlayer src={clip.src} fallbackSrc={clip.fallback} poster={clip.poster} art={clip.art} label={pick(clip.title, lang)}>
+                <VideoPlayer
+                  src={clip.src}
+                  fallbackSrc={clip.fallback}
+                  poster={clip.poster}
+                  art={clip.art}
+                  label={pick(clip.title, lang)}
+                >
                   <div className="rg-cap rg-cap--slim">
                     <span className="rg-cap__kind">{r.kindStartup}</span>
                     <span className="rg-cap__n" aria-hidden="true">

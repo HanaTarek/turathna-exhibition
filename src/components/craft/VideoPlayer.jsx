@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cx } from "@/lib/cx";
 import { attachHls, isHlsSource } from "@/lib/hlsAttach";
+import { useImgReady } from "@/lib/useImgReady";
 import { WovenArt } from "./WovenArt";
 
 const PLAY_EVENT = "craft:videoplay";
@@ -16,11 +17,26 @@ const PLAY_EVENT = "craft:videoplay";
  * - Nothing is downloaded until the first tap, so the page stays light on a kiosk.
  * - `fallbackSrc` (optional): a plain .mp4 of the same clip. If the HLS stream cannot be played (blocked, deleted, broken
  *   address, unsupported), the player switches to this mp4 by itself instead of showing "video not available".
+ * - Loading indicator: a spinner appears the moment the viewer taps play (until the first picture), and again whenever the
+ *   video runs out of buffered data while playing (`waiting`). During playback it only shows after a short delay, so a tiny
+ *   hiccup does not flash it. It never blocks touches: tapping still pauses.
  * - `src` can be a plain .mp4 or an HLS stream (.m3u8): HLS starts after the first 2-second piece and adapts its quality
  *   to the connection (see src/lib/hlsAttach.js).
  * `children` is an overlay drawn over the poster (the caption); it never blocks touches.
  */
-export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, label, active = true, posterEager = false, onActivate, onEnded, className, children }) {
+export function VideoPlayer({
+  src: streamSrc,
+  fallbackSrc,
+  poster,
+  art = 0,
+  label,
+  active = true,
+  posterEager = false,
+  onActivate,
+  onEnded,
+  className,
+  children,
+}) {
   const { t } = useLanguage();
   const r = t.craft;
   const ref = useRef(null);
@@ -33,8 +49,10 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
   const [status, setStatus] = useState("idle"); // idle | playing | paused | error
   const [started, setStarted] = useState(false); // true from the first frame until the clip ends
   const [muted, setMuted] = useState(false);
+  const { ready: posterReady, imgProps: posterImg } = useImgReady(poster); // shimmer until the poster arrives, then fade it in
+  const [buffering, setBuffering] = useState(false); // waiting for data: at the start (after the tap) or in the middle of playback
+  const [showSpinner, setShowSpinner] = useState(false); // `buffering`, but delayed while playing so short stalls do not flash it
 
-    
   useEffect(() => {
     if (!isHls) return;
     const warm = () => import("hls.js"); // only fetches the library; nothing plays yet
@@ -47,6 +65,16 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
         ? cancelIdleCallback(id)
         : clearTimeout(id);
   }, [isHls]);
+
+  // the spinner: at once before the first picture, after a short delay once the clip is running
+  useEffect(() => {
+    if (!buffering) {
+      setShowSpinner(false);
+      return;
+    }
+    const id = setTimeout(() => setShowSpinner(true), started ? 450 : 0);
+    return () => clearTimeout(id);
+  }, [buffering, started]);
 
   // one clip at a time
   useEffect(() => {
@@ -74,17 +102,19 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
 
   /** The stream failed: close it and, when there is an mp4, switch to it (and keep playing if the viewer had pressed play). */
   const failStream = useCallback(() => {
+    console.warn(`[video] the stream failed${fallbackSrc && !fellBack ? ", switching to the mp4" : " and there is no mp4 to fall back to"}: ${streamSrc}`);
     const connection = hlsRef.current;
     hlsRef.current = null;
     connection?.then((h) => h.destroy()).catch(() => {});
     if (fallbackSrc && !fellBack) {
       wantPlay.current = true;
       setStatus("idle");
-      setFellBack(true);
+      setFellBack(true); // still loading: the spinner stays on while the mp4 takes over
     } else {
+      setBuffering(false);
       setStatus("error");
     }
-  }, [fallbackSrc, fellBack]);
+  }, [fallbackSrc, fellBack, streamSrc]);
 
   // the mp4 has taken over: load it and start playing
   useEffect(() => {
@@ -93,7 +123,9 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
     wantPlay.current = false;
     v.load();
     v.play().catch((err) => {
-      if (err?.name !== "AbortError") setStatus("error");
+      if (err?.name === "AbortError") return;
+      setBuffering(false);
+      setStatus("error");
     });
   }, [fellBack]);
 
@@ -107,6 +139,7 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
       v.pause();
       return;
     }
+    setBuffering(true); // instant feedback on the tap: loading the player library and the first piece can take a moment
     if (isHlsSource(src)) {
       // first tap: load the player library and connect the stream (a second tap meanwhile reuses the same promise)
       if (!hlsRef.current) {
@@ -126,6 +159,7 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
       await v.play();
     } catch (err) {
       if (err?.name === "AbortError") return; // we paused it ourselves while it was starting
+      setBuffering(false);
       setStatus("error");
     }
   }, [src, failStream]);
@@ -137,7 +171,16 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
 
   const playing = status === "playing";
   return (
-    <div className={cx("rg-player", playing && "is-playing", started && "is-started", status === "error" && "is-error", className)}>
+    <div
+      className={cx(
+        "rg-player",
+        playing && "is-playing",
+        started && "is-started",
+        status === "error" && "is-error",
+        showSpinner && "is-loading",
+        className,
+      )}
+    >
       {src && (
         <video
           ref={ref}
@@ -150,29 +193,75 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
           tabIndex={-1}
           onPlay={(e) => {
             setStatus("playing");
-            window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: e.currentTarget }));
+            window.dispatchEvent(
+              new CustomEvent(PLAY_EVENT, { detail: e.currentTarget }),
+            );
           }}
           // the poster stays until a real picture is playing (an HLS stream needs a moment for its first piece)
-          onPlaying={() => setStarted(true)}
+          onPlaying={() => {
+            setStarted(true);
+            setBuffering(false);
+          }}
+          // ran out of data (slow connection, seeking, a quality switch): show the spinner until it can play again
+          onWaiting={(e) => {
+            if (!e.currentTarget.paused) setBuffering(true);
+          }}
+          onCanPlay={(e) => {
+            if (!e.currentTarget.paused) setBuffering(false);
+          }}
           onPause={(e) => {
+            setBuffering(false);
             if (!e.currentTarget.ended) setStatus("paused");
           }}
           onTimeUpdate={(e) => {
             const v = e.currentTarget;
-            if (v.duration && barRef.current) barRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+            if (v.duration && barRef.current)
+              barRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
           }}
-          onEnded={() => {
+          onEnded={(e) => {
+            const v = e.currentTarget;
+            // An `ended` long before the real end is a flaky stream, not a finished clip: never advance the carousel on it.
+            if (v.duration > 1 && v.currentTime < v.duration - 0.5) {
+              console.warn(`[video] "${label}" said "ended" at ${v.currentTime.toFixed(1)}s of ${v.duration.toFixed(1)}s: resuming`);
+              v.play().catch(() => {});
+              return;
+            }
+            setBuffering(false);
             setStatus("idle");
             setStarted(false);
             if (barRef.current) barRef.current.style.transform = "scaleX(0)";
             onEnded?.();
           }}
-          onError={() => (isHls ? failStream() : setStatus("error"))}
+          onError={() => {
+            if (isHls) failStream();
+            else {
+              setBuffering(false);
+              setStatus("error");
+            }
+          }}
         />
       )}
 
       <div className="rg-player__poster" aria-hidden="true">
-        {poster ? <img src={poster} alt="" width={1000} height={556} draggable={false} loading={posterEager ? "eager" : "lazy"} fetchPriority={posterEager ? "high" : undefined} decoding="async" /> : <WovenArt seed={art} />}
+        {poster ? (
+          <>
+            <span className={cx("rg-skel", posterReady && "is-done")} />
+            <img
+              className={cx("rg-fade", posterReady && "is-ready")}
+              src={poster}
+              alt=""
+              width={1000}
+              height={556}
+              draggable={false}
+              loading={posterEager ? "eager" : "lazy"}
+              fetchPriority={posterEager ? "high" : undefined}
+              decoding="async"
+              {...posterImg}
+            />
+          </>
+        ) : (
+          <WovenArt seed={art} />
+        )}
       </div>
 
       <button
@@ -189,6 +278,16 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
       </button>
 
       {children}
+
+      {showSpinner && (
+        <div
+          className="rg-player__loading"
+          role="status"
+          aria-label={r.loading}
+        >
+          <span className="rg-spinner" aria-hidden="true" />
+        </div>
+      )}
 
       {status === "error" && (
         <p className="rg-player__error" role="status">
@@ -209,7 +308,14 @@ export function VideoPlayer({ src: streamSrc, fallbackSrc, poster, art = 0, labe
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
-              {muted ? <path d="m15.5 9.5 5 5m0-5-5 5" fill="none" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" />}
+              {muted ? (
+                <path d="m15.5 9.5 5 5m0-5-5 5" fill="none" />
+              ) : (
+                <path
+                  d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"
+                  fill="none"
+                />
+              )}
             </svg>
           </button>
         </>

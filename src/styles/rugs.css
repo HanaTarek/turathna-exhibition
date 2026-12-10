@@ -1154,3 +1154,102 @@ html[dir="rtl"] .rg-scope {
   .rg-photo, .rg-st { transition: none; }
   .rg-item:hover .rg-photo, .rg-st:hover { transform: none; }
 }
+/* APPEND TO THE END OF: src/styles/rugs.css ------------------------------------------------------
+   Video loading indicator: same family as the slideshow arrows and the mute button
+   (navy disc, gold ring, gold-light icon), with one thin arc turning inside. */
+.rg-player__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none; /* a tap still reaches the play / pause button underneath */
+  animation: rg-load-in 0.25s var(--out) backwards;
+}
+.rg-spinner {
+  position: relative;
+  width: max(48px, calc(var(--u) * 7.4));
+  height: max(48px, calc(var(--u) * 7.4));
+  border: calc(var(--u) * 0.4) solid var(--gold);
+  border-radius: 50%;
+  background: var(--navy);
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(15, 65, 99, 0.35);
+}
+.rg-spinner::before {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  border: max(2.5px, calc(var(--u) * 0.45)) solid rgba(236, 196, 104, 0.22);
+  border-top-color: var(--gold2);
+  border-radius: 50%;
+  animation: rg-spin 0.85s linear infinite;
+}
+/* the big play button steps aside while the spinner is up */
+.rg-player.is-loading .rg-player__play { opacity: 0; transform: scale(0.8); }
+/* a neighbour slide is only a preview: it never shows a spinner */
+.rg-slide:not(.is-active) .rg-player__loading { display: none; }
+@keyframes rg-spin { to { transform: rotate(360deg); } }
+@keyframes rg-load-in { from { opacity: 0; } }
+@keyframes rg-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  .rg-player__loading { animation: none; }
+  .rg-spinner::before { animation: rg-pulse 1.4s ease-in-out infinite; }
+}
+
+
+/* APPEND TO THE END OF: src/styles/rugs.css ------------------------------------------------------
+   Picture loading: a brushed-gold shimmer with a very light lotus drawn in the middle fills the box until the photo arrives,
+   then the photo fades in from a blur. Used by the piece photos, the video posters, the startup logos and the QR codes. */
+.rg-skel {
+  --lotus-size: 30%;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* brushed-gold metal: sand to cream, with a bright band that sweeps across and a soft glow around it */
+  background: linear-gradient(110deg, #e9cf9f 0%, #f1dcb4 30%, #fff6df 50%, #f1dcb4 70%, #e9cf9f 100%) 100% 0 / 250% 100%;
+  box-shadow: inset 0 0 calc(var(--u) * 4) rgba(255, 247, 224, 0.55);
+  animation: rg-shimmer 1.6s linear infinite;
+  pointer-events: none;
+  transition: opacity 0.5s var(--out);
+}
+/* the lotus from the loading screen, drawn very lightly and breathing slowly, so the shimmer passes over it */
+.rg-skel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 506 480'%3E%3Cpath fill='none' stroke='%23c8902f' stroke-width='6' stroke-linejoin='round' d='M255.94 424.519C243.44 317.55 371.94 134.049 483.94 272.519C483.94 272.519 306.94 186.552 255.94 424.519ZM242.94 454.552L249.44 444.052C249.44 444.052 249.44 258.052 277.44 248.552C320.94 213.552 358.94 114.552 415.44 96.5518C415.44 96.5518 322.44 60.0518 277.44 161.552C277.44 161.552 273.94 70.0547 242.44 31.5547C242.44 31.5547 205.44 93.0547 207.94 161.552C207.94 161.552 177.94 64.0547 68.4399 96.5518C127.44 117.055 181.44 238.055 207.94 248.552C207.94 248.552 242.94 293.055 236.44 444.052L242.94 454.552ZM197.44 120.555C197.44 120.555 166.44 58.0547 137.44 55.0547C137.44 55.0547 165.94 30.0547 201.44 37.0547C214.94 16.0547 216.44 31.5547 242.44 3.55469C263.44 23.5547 278.94 21.0547 281.94 37.0547C281.94 37.0547 326.94 31.5547 345.44 55.5547C345.44 55.5547 304.44 80.5547 286.94 120.555C286.94 120.555 278.44 55.5547 242.44 13.0547C242.44 13.0547 204.44 56.5547 197.44 120.555ZM230.94 424.519C249.44 314.555 110.44 139.055 1.93988 272.519C16.9399 261.555 188.94 198.555 230.94 424.519Z'/%3E%3C/svg%3E") center / var(--lotus-size) auto no-repeat;
+  opacity: 0.26;
+  animation: rg-breathe 3s ease-in-out infinite;
+}
+.rg-skel.is-done { opacity: 0; animation: none; }
+.rg-skel.is-done::before { animation: none; }
+.rg-mark .rg-skel { --lotus-size: 58%; } /* the small round logo badge needs a bigger lotus to read */
+@keyframes rg-shimmer { to { background-position: 0 0; } }
+@keyframes rg-breathe { 50% { opacity: 0.12; transform: scale(0.95); } }
+
+.rg-fade {
+  opacity: 0;
+  filter: blur(14px);
+  transform: scale(1.04);
+}
+.rg-fade.is-ready {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+/* the piece photo already has a transform transition for its hover zoom: keep it and add the fade */
+.rg-photo.rg-fade { transition: transform 0.5s var(--out), opacity 0.6s var(--out), filter 0.6s var(--out); }
+.rg-mark img.rg-fade,
+.rg-player__poster img.rg-fade,
+.rg-qr.rg-fade { transition: opacity 0.6s var(--out), filter 0.6s var(--out), transform 0.6s var(--out); }
+.rg-mark { position: relative; } /* the shimmer inside the round logo badge */
+
+/* no JavaScript: show the pictures straight away, no shimmer */
+@media (scripting: none) {
+  .rg-fade { opacity: 1; filter: none; transform: none; }
+  .rg-skel { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-skel, .rg-skel::before { animation: none; }
+  .rg-fade { filter: none; transform: none; }
+}

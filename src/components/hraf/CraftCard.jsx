@@ -6,6 +6,7 @@ import { CROWN } from "@/config/crafts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cssVars } from "@/lib/cssVars";
 import { cx } from "@/lib/cx";
+import { useImgReady } from "@/lib/useImgReady";
 
 /** Only the first cards are above the fold on every screen: those load right away, the rest wait. */
 const EAGER_COUNT = 3;
@@ -18,6 +19,8 @@ const HOLD_MS = 300;
  * `craft` is a hub summary (see toSummary in lib/crafts/normalize.js): slug, href, comingSoon, cardImage, cardVideo.
  * Video: the parent (HrafScreen) decides WHEN this card's clip plays (`play`) and whether it loops (`loop`, hover only).
  * The photo stays underneath the whole time; the clip only fades in once it is really playing.
+ * Loading: the photo shows a brushed-gold shimmer with a light lotus until it arrives and then fades in from a blur; while a clip that should be playing
+ * has not started yet (or stalls half way) a small spinner sits on the card, after a short delay so a quick start never flashes it.
  */
 export function CraftCard({
   craft,
@@ -36,8 +39,14 @@ export function CraftCard({
   const rootRef = useRef(null);
   const [shown, setShown] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [stalled, setStalled] = useState(false); // the clip ran out of data while playing
+  const { ready: photoReady, imgProps: photoImg } = useImgReady(
+    craft.cardImage,
+  );
   const canVideo = Boolean(craft.cardVideo) && !reduced && !failed;
   const eager = index < EAGER_COUNT;
+  // wanted but not on screen yet (still loading), or stalled half way
+  const loading = canVideo && ((play && !shown) || stalled);
 
   // pause the card's infinite animations (float, gold sweep) while it is scrolled out of view
   useEffect(() => {
@@ -60,14 +69,19 @@ export function CraftCard({
       return;
     }
     if (!v.paused && !v.ended) return; // already running (e.g. the sequence was playing it when the pointer arrived): keep going, do not restart
-    try {
-      v.currentTime = 0;
-    } catch {
-      /* metadata not there yet: it starts from 0 anyway */
+    // Rewind only a clip that is not already at its start. Setting currentTime on a clip that has just its metadata
+    // loaded forces a seek that throws away whatever was preloaded, so the FIRST play had to wait for the network again.
+    if (v.currentTime > 0.05) {
+      try {
+        v.currentTime = 0;
+      } catch {
+        /* metadata not there yet: it starts from 0 anyway */
+      }
     }
     v.play()?.catch((err) => {
       // pause() / a new play() while this one is still starting rejects with AbortError: that is us, not a broken clip
       if (err?.name === "AbortError") return;
+      console.warn(`[hraf] clip "${craft.slug}" refused to play (${err?.name}): ${err?.message}`);
       setFailed(true); // codec / autoplay refused → stay on the photo, tell the parent to move on
       onVideoDone(craft.slug, true);
     });
@@ -95,12 +109,25 @@ export function CraftCard({
     onOpen(craft.href);
   }, [onOpen, craft.href]);
 
-  const handleEnded = useCallback(() => {
-    setShown(false);
-    onVideoDone(craft.slug, false);
-  }, [craft.slug, onVideoDone]);
-
+  const handleEnded = useCallback(
+    (e) => {
+      const v = e?.currentTarget;
+      // An `ended` that arrives long before the real end is a flaky load, not a finished clip: do not move on, carry on.
+      if (v && v.duration > 1 && v.currentTime < v.duration - 0.5) {
+        console.warn(`[hraf] clip "${craft.slug}" said "ended" at ${v.currentTime.toFixed(1)}s of ${v.duration.toFixed(1)}s: resuming`);
+        v.play()?.catch(() => {});
+        return;
+      }
+      setShown(false);
+      setStalled(false);
+      onVideoDone(craft.slug, false);
+    },
+    [craft.slug, onVideoDone],
+  );
   const handleError = useCallback(() => {
+    const err = vref.current?.error;
+    console.warn(`[hraf] clip "${craft.slug}" failed to load (media error ${err?.code ?? "?"}): ${err?.message || "no details"}`);
+    setStalled(false);
     setFailed(true);
     onVideoDone(craft.slug, true);
   }, [craft.slug, onVideoDone]);
@@ -136,15 +163,23 @@ export function CraftCard({
         <span className="craft__photo">
           {craft.cardImage ? (
             // `fill`: the frame (.craft__photo) sets the shape, so a Sanity image of any size just gets cropped to it
-            <Image
-              src={craft.cardImage}
-              fill
-              alt=""
-              sizes="(max-width: 640px) 80vw, (orientation: portrait) 40vw, 28vw"
-              loading={eager ? "eager" : "lazy"}
-              fetchPriority={eager ? "high" : "auto"}
-              draggable={false}
-            />
+            <>
+              <span
+                className={cx("craft__skel", photoReady && "is-done")}
+                aria-hidden="true"
+              />
+              <Image
+                className={cx("craft__fade", photoReady && "is-ready")}
+                {...photoImg}
+                src={craft.cardImage}
+                fill
+                alt=""
+                sizes="(max-width: 640px) 80vw, (orientation: portrait) 40vw, 28vw"
+                loading={eager ? "eager" : "lazy"}
+                fetchPriority={eager ? "high" : "auto"}
+                draggable={false}
+              />
+            </>
           ) : (
             <WovenArt seed={index} /> // no photo yet: a drawn kilim instead of a broken image
           )}
@@ -160,11 +195,26 @@ export function CraftCard({
               disablePictureInPicture
               aria-hidden="true"
               tabIndex={-1}
-              onPlaying={() => setShown(true)}
-              onPause={() => setShown(false)}
+              onPlaying={() => {
+                setShown(true);
+                setStalled(false);
+              }}
+              onWaiting={(e) => {
+                if (!e.currentTarget.paused) setStalled(true);
+              }}
+              onCanPlay={() => setStalled(false)}
+              onPause={() => {
+                setShown(false);
+                setStalled(false);
+              }}
               onEnded={handleEnded}
               onError={handleError}
             />
+          )}
+          {loading && (
+            <span className="craft__loading" role="status" aria-hidden="true">
+              <span className="craft__spinner" />
+            </span>
           )}
         </span>
         <span className="craft__crown" aria-hidden="true">

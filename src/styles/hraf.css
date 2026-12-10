@@ -555,3 +555,83 @@ html.nocur * { cursor: none !important; }
 .craft[data-off] *::after {
   animation-play-state: paused;
 }
+
+
+/* APPEND TO THE END OF: src/styles/hraf.css ------------------------------------------------------
+   Crafts hub: the card photo shows a brushed-gold shimmer with a very light lotus until it arrives, then fades in from a blur; a small spinner (same look as the
+   craft pages: navy disc, gold ring, one gold arc) sits on the card while its clip is loading or stalls. */
+.craft__skel {
+  --lotus-size: 30%;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* brushed-gold metal: sand to cream, with a bright band that sweeps across and a soft glow around it */
+  background: linear-gradient(110deg, #e9cf9f 0%, #f1dcb4 30%, #fff6df 50%, #f1dcb4 70%, #e9cf9f 100%) 100% 0 / 250% 100%;
+  box-shadow: inset 0 0 calc(var(--u) * 4) rgba(255, 247, 224, 0.55);
+  animation: craft-shimmer 1.6s linear infinite;
+  pointer-events: none;
+  transition: opacity 0.5s var(--out);
+}
+/* the lotus from the loading screen, drawn very lightly and breathing slowly, so the shimmer passes over it */
+.craft__skel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 506 480'%3E%3Cpath fill='none' stroke='%23c8902f' stroke-width='6' stroke-linejoin='round' d='M255.94 424.519C243.44 317.55 371.94 134.049 483.94 272.519C483.94 272.519 306.94 186.552 255.94 424.519ZM242.94 454.552L249.44 444.052C249.44 444.052 249.44 258.052 277.44 248.552C320.94 213.552 358.94 114.552 415.44 96.5518C415.44 96.5518 322.44 60.0518 277.44 161.552C277.44 161.552 273.94 70.0547 242.44 31.5547C242.44 31.5547 205.44 93.0547 207.94 161.552C207.94 161.552 177.94 64.0547 68.4399 96.5518C127.44 117.055 181.44 238.055 207.94 248.552C207.94 248.552 242.94 293.055 236.44 444.052L242.94 454.552ZM197.44 120.555C197.44 120.555 166.44 58.0547 137.44 55.0547C137.44 55.0547 165.94 30.0547 201.44 37.0547C214.94 16.0547 216.44 31.5547 242.44 3.55469C263.44 23.5547 278.94 21.0547 281.94 37.0547C281.94 37.0547 326.94 31.5547 345.44 55.5547C345.44 55.5547 304.44 80.5547 286.94 120.555C286.94 120.555 278.44 55.5547 242.44 13.0547C242.44 13.0547 204.44 56.5547 197.44 120.555ZM230.94 424.519C249.44 314.555 110.44 139.055 1.93988 272.519C16.9399 261.555 188.94 198.555 230.94 424.519Z'/%3E%3C/svg%3E") center / var(--lotus-size) auto no-repeat;
+  opacity: 0.26;
+  animation: craft-breathe 3s ease-in-out infinite;
+}
+.craft__skel.is-done { opacity: 0; animation: none; }
+.craft__skel.is-done::before { animation: none; }
+@keyframes craft-shimmer { to { background-position: 0 0; } }
+@keyframes craft-breathe { 50% { opacity: 0.12; transform: scale(0.95); } }
+
+.craft__photo img.craft__fade {
+  opacity: 0;
+  filter: blur(14px);
+  transform: scale(1.04);
+  transition: opacity 0.6s var(--out), filter 0.6s var(--out), transform 0.6s var(--out);
+}
+.craft__photo img.craft__fade.is-ready { opacity: 1; filter: none; transform: none; }
+
+.craft__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* above the clip and the gold sweep */
+  display: grid;
+  place-items: center;
+  pointer-events: none; /* the card is one big button: a tap must still open the craft */
+  animation: craft-load-in 0.25s var(--out) 0.35s backwards; /* appears only if loading takes longer than ~0.35 s */
+}
+.craft__spinner {
+  position: relative;
+  width: max(48px, calc(var(--u) * 7.4));
+  height: max(48px, calc(var(--u) * 7.4));
+  border: calc(var(--u) * 0.4) solid var(--gold);
+  border-radius: 50%;
+  background: var(--navy);
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(15, 65, 99, 0.35);
+}
+.craft__spinner::before {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  border: max(2.5px, calc(var(--u) * 0.45)) solid rgba(236, 196, 104, 0.22);
+  border-top-color: var(--gold2);
+  border-radius: 50%;
+  animation: craft-spin 0.85s linear infinite;
+}
+@keyframes craft-spin { to { transform: rotate(360deg); } }
+@keyframes craft-load-in { from { opacity: 0; } }
+@keyframes craft-pulse { 50% { opacity: 0.45; } }
+
+@media (scripting: none) {
+  .craft__skel { display: none; }
+  .craft__photo img.craft__fade { opacity: 1; filter: none; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .craft__skel, .craft__skel::before { animation: none; }
+  .craft__photo img.craft__fade { filter: none; transform: none; }
+  .craft__loading { animation: none; }
+  .craft__spinner::before { animation: craft-pulse 1.4s ease-in-out infinite; }
+}
