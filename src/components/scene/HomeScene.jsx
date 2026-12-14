@@ -21,7 +21,7 @@ import { Pillow } from "./Pillow";
  */
 export function HomeScene() {
   const layout = useReadyLayout();
-  const { phase, reportHallReady } = useKiosk();
+  const { phase } = useKiosk();
   const { t } = useLanguage();
   const { show } = useInfoCard();
   const reducedMotion = useReducedMotion();
@@ -30,10 +30,8 @@ export function HomeScene() {
   /* the hall photo fades in when it is ready (cream shows meanwhile); handles an already-cached image too */
   const [hallLoaded, setHallLoaded] = useState(false);
   const stage = useRef(null);
-  /* The hall may only open when EVERY image in it is there: the photo AND the carpet, cabinet and cushions
-     (otherwise the furniture would show on an empty cream wall). decode() waits for the download and the decode of
-     each element's own image; an already cached one resolves at once. Success or failure, the kiosk is told:
-     it must never wait for an image that cannot come (cream shows instead). */
+  /* The hall photo is revealed once every image in the scene is decoded, so the furniture never shows on an empty wall.
+     (Holding the hall CLOSED until then is KioskContext's job: see goHome.) A failed image never blocks. */
   useEffect(() => {
     const root = stage.current;
     if (!root) return;
@@ -42,12 +40,11 @@ export function HomeScene() {
     Promise.all(images.map((img) => img.decode().catch(() => undefined))).then(() => {
       if (cancelled) return;
       setHallLoaded(true);
-      reportHallReady();
     });
     return () => {
       cancelled = true;
     };
-  }, [reportHallReady]);
+  }, []);
   /* the entrance animation starts a moment after the splash lifts */
   const [startedAt, setStartedAt] = useState(null);
   useEffect(() => {

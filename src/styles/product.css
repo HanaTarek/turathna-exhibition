@@ -1,0 +1,425 @@
+/* /products/[productId] — additions to rugs.css for the product pop-up and its standalone page.
+   Nothing here touches the craft page itself. */
+
+/* the pop-up sits outside <main class="rg">: the wrapper passes on that class's tokens without drawing a box */
+.rg.rg-modal-host { display: contents; }
+/* the page behind the pop-up must not scroll */
+body:has(.rg-modal-host .rg-dialog[open]) main.rg { overflow: hidden; }
+
+/* a card is a real link now (its own address); it must look exactly like the button it replaced */
+a.rg-item { text-decoration: none; cursor: pointer; }
+
+/* loading + missing / error */
+.rg-line {
+  display: block;
+  height: calc(var(--u) * 2.2);
+  border-radius: 999px;
+  background: #efd9b5;
+  animation: rg-pulse 1.4s ease-in-out infinite;
+}
+.rg-notice {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2.4);
+  min-height: calc(var(--u) * 34);
+  justify-content: center;
+  padding: calc(var(--u) * 9) calc(var(--u) * 4) calc(var(--u) * 5);
+  text-align: center;
+}
+.rg-notice .rg-dialog__title { padding: 0; }
+
+/* standalone page: the same panel, in the page instead of on top of it */
+.rg-page--product { padding-bottom: calc(var(--u) * 6); }
+.rg-solo { width: min(100%, calc(var(--u) * 100)); margin-inline: auto; }
+.rg-solo .rg-dialog__panel { max-height: none; overflow: hidden; }
+.rg-solo a.rg-close { text-decoration: none; }
+
+/* side-by-side layout: the preview column runs the full height of the panel, and the whole photo is shown
+   (not cropped) on the sand-coloured backdrop. The stacked layout (phones, portrait) keeps rugs.css as it is. */
+@media (min-width: 901px) and (orientation: landscape) {
+  .rg-dialog__media { position: relative; align-self: stretch; aspect-ratio: auto; min-height: calc(var(--u) * 50); }
+  .rg-dialog__media img.rg-photo { object-fit: contain; }
+}
+
+/* 3D turns smoothly only if nothing else has to be redrawn with every frame: no live blur behind the pop-up, and the
+   gold dust of the page underneath takes a rest. Pop-ups that show a photo keep the soft blur. */
+.rg-modal-host .rg-dialog:has(.rg-3d)::backdrop { background: rgba(8, 33, 52, 0.78); backdrop-filter: none; }
+body:has(.rg-modal-host .rg-3d) main.rg .gold-dust { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-line { animation: none; }
+}
+
+/* Camera try-on on the product's own page (.rg-solo): the card grows to the height of the screen. The pop-up does NOT do
+ * this any more: it keeps the same size and layout as Photo and 3D (see the end of this file). */
+.rg-solo .rg-dialog__panel:has(.rg-try) { height: 96dvh; grid-auto-rows: max-content; align-content: start; overflow: auto; }
+.rg-solo .rg-dialog__panel:has(.rg-try) > .rg-dialog__media.has-tabs { position: relative; height: calc(96dvh - var(--u) * 1.4); min-height: 0; aspect-ratio: auto; }
+.rg-solo .rg-dialog__panel:has(.rg-try) .rg-dialog__media .rg-stage { flex: 1 1 0; min-height: 0; max-height: none; aspect-ratio: auto; }
+.rg-solo .rg-dialog__panel:has(.rg-try) .rg-seg { margin-block-end: 8px; }
+@media (min-width: 901px) and (orientation: landscape) {
+  .rg-solo .rg-dialog__panel:has(.rg-try) { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; align-content: stretch; overflow: hidden; }
+  .rg-solo .rg-dialog__panel:has(.rg-try) > .rg-dialog__media.has-tabs { height: auto; align-self: stretch; }
+  .rg-solo .rg-dialog__panel:has(.rg-try) > .rg-dialog__body { min-height: 0; overflow: auto; }
+}
+
+/* the four-corners button inside the camera picture */
+.rg-try__full { position: absolute; z-index: 2; right: 12px; bottom: 12px; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 2px solid rgba(252, 231, 205, 0.9); border-radius: 12px; background: rgba(8, 33, 52, 0.7); color: #fff; cursor: pointer; }
+.rg-try__full svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* full screen: the camera and its buttons only */
+.rg-dialog:has(.rg-try.is-full) { width: 100vw; height: 100vh; height: 100dvh; max-height: none; margin: 0; }
+.rg-dialog .rg-dialog__panel:has(.rg-try.is-full) { display: flex; flex-direction: column; height: 100%; max-height: none; overflow: hidden; border: 0; border-radius: 0; box-shadow: none; }
+.rg-solo .rg-dialog__panel:has(.rg-try.is-full) { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; height: auto; max-height: none; overflow: hidden; border: 0; border-radius: 0; }
+.rg-dialog__panel:has(.rg-try.is-full) > .rg-dialog__body { display: none; }
+.rg-dialog__panel:has(.rg-try.is-full) > .rg-dialog__media.has-tabs { flex: 1; align-self: stretch; height: auto; min-height: 0; }
+
+/* buttons under the camera */
+.rg-try .rg-try__actions { display: flex; gap: 10px; padding-block: 4px; }
+.rg-try .rg-try__actions button { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 8px 12px; border: 2px solid var(--navy); border-radius: 999px; background: #fffaf0; color: var(--navy); box-shadow: 0 3px 0 var(--navy); font: 800 var(--fs-small) / 1.2 var(--font); text-decoration: none; cursor: pointer; }
+.rg-try .rg-try__actions button[aria-pressed="true"] { background: var(--navy); color: var(--cream); }
+.rg-try .rg-try__actions button:active { transform: translateY(3px); box-shadow: none; }
+.rg-try .rg-try__actions button:focus-visible, .rg-try__full:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ======================================================================================================================
+   Product pop-up — refined skin, in the website's own colours (navy · cream · gold, Tajawal).
+   Look only; nothing here changes how the pop-up works. Fine gold hairlines, one thin double frame, calm spacing,
+   small radii, no glow and no pressed-down shadows. Scoped to the pop-up / product page; loaded last so it wins.
+   ====================================================================================================================== */
+.rg-dialog__panel {
+  --lx-paper: var(--paper);
+  --lx-sand: #fbebd4; /* the preview's wall: a lighter cousin of the page's cream */
+  --lx-line: rgba(200, 144, 47, 0.5); /* the gold, as a hairline */
+  --lx-ink: var(--navy);
+  --lx-ink2: rgba(15, 65, 99, 0.84);
+  --lx-mute: rgba(15, 65, 99, 0.7);
+  --lx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  border: max(1.5px, calc(var(--u) * 0.2)) solid var(--navy);
+  border-radius: calc(var(--u) * 1.2);
+  background: var(--lx-paper);
+  color: var(--lx-ink);
+  /* the site's double frame, made fine: a cream gap, then a gold hairline */
+  box-shadow: 0 0 0 calc(var(--u) * 0.45) var(--cream), 0 0 0 calc(var(--u) * 0.6) var(--gold), 0 calc(var(--u) * 4) calc(var(--u) * 10) rgba(8, 33, 52, 0.4);
+}
+.rg-dialog::backdrop { background: rgba(8, 33, 52, 0.66); backdrop-filter: blur(5px); }
+.rg-modal-host .rg-dialog:has(.rg-3d)::backdrop { background: rgba(8, 33, 52, 0.78); backdrop-filter: none; }
+@keyframes lx-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 2.2)); } }
+.rg-dialog[open] { animation: lx-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* close: a cream circle with a gold hairline; it turns navy on hover */
+.rg-close {
+  inset-block-start: calc(var(--u) * 2);
+  inset-inline-end: calc(var(--u) * 2);
+  width: max(48px, calc(var(--u) * 5));
+  height: max(48px, calc(var(--u) * 5));
+  border: max(1.5px, calc(var(--u) * 0.2)) solid var(--gold);
+  background: var(--cream);
+  color: var(--navy);
+  box-shadow: none;
+  transition: background 0.3s var(--lx-ease), color 0.3s var(--lx-ease), transform 0.2s var(--lx-ease);
+}
+.rg-close svg { width: 38%; height: 38%; stroke-width: 2; }
+.rg-close:active { transform: scale(0.94); }
+@media (hover: hover) {
+  .rg-close:hover { background: var(--navy); color: var(--cream); }
+}
+
+/* preview column: the piece stands on the page's cream */
+.rg-dialog__media { background: var(--lx-sand); }
+.rg-3d model-viewer {
+  background: linear-gradient(180deg, #fff3df, #f6e2c0);
+  --progress-bar-color: var(--gold);
+}
+.rg-3d__status,
+.rg-3d__hint,
+.rg-dialog__warn {
+  border: 1px solid var(--lx-line);
+  background: rgba(255, 247, 234, 0.95);
+  color: var(--navy);
+  font: 800 var(--fs-small) / 1.4 var(--font);
+}
+.rg-dialog__warn { border-radius: calc(var(--u) * 0.8); }
+
+/* Photo / 3D / Try it on: slim tabs above the picture, a gold line slides under the active one */
+.rg-seg { gap: calc(var(--u) * 3.4); padding: 0; border: 0; border-radius: 0; background: transparent; }
+.rg-seg__btn {
+  position: relative;
+  min-height: max(44px, calc(var(--u) * 4.6));
+  padding: 0 calc(var(--u) * 0.4);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--lx-mute);
+  font: 800 var(--fs-body) / 1 var(--font);
+  transition: color 0.3s var(--lx-ease);
+}
+.rg-seg__btn::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--u) * 0.6);
+  height: max(2px, calc(var(--u) * 0.26));
+  border-radius: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform 0.4s var(--lx-ease);
+}
+.rg-seg__btn.is-on { background: none; color: var(--navy); }
+.rg-seg__btn.is-on::after { transform: scaleX(1); }
+@media (hover: hover) {
+  .rg-seg__btn:hover { color: var(--navy); }
+}
+
+/* information column */
+.rg-dialog__body {
+  gap: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 5.2) calc(var(--u) * 4.4) calc(var(--u) * 4.4);
+  background: var(--lx-paper);
+}
+@media (min-width: 901px) and (orientation: landscape) {
+  .rg-dialog__body { border-inline-start: 1px solid var(--lx-line); }
+}
+@media (max-width: 900px), (orientation: portrait) {
+  .rg-dialog__body { border-top: 1px solid var(--lx-line); }
+}
+.rg-dialog__title { font: 800 calc(var(--u) * 3.6) / 1.3 var(--font); color: var(--navy); }
+/* a short gold rule under the name */
+.rg-dialog__title::after {
+  content: "";
+  display: block;
+  width: calc(var(--u) * 4.6);
+  height: max(2px, calc(var(--u) * 0.26));
+  margin-top: calc(var(--u) * 1.8);
+  border-radius: 2px;
+  background: var(--gold);
+}
+.rg-notice .rg-dialog__title::after { margin-inline: auto; }
+.rg-dialog__by { gap: calc(var(--u) * 1.4); color: var(--lx-mute); font: 500 var(--fs-body) / 1.4 var(--font); }
+.rg-dialog__by strong { color: var(--navy); font-weight: 800; }
+.rg-dialog__by .rg-mark { width: calc(var(--u) * 4.6); height: calc(var(--u) * 4.6); box-shadow: 0 0 0 max(1.5px, calc(var(--u) * 0.2)) var(--gold); }
+.rg-dialog__desc { color: var(--lx-ink2); font: 500 var(--fs-body) / 1.8 var(--font); }
+
+/* the facts: fine gold rules, gold labels, navy values */
+.rg-specs { border-block: 0; border-top: 1px solid var(--lx-line); border-bottom: 1px solid var(--lx-line); }
+.rg-specs div { align-items: baseline; padding: calc(var(--u) * 1.6) 0; }
+.rg-specs div + div { border-top: 1px solid var(--lx-line); }
+.rg-specs dt { color: var(--ink-gold); font: 800 var(--fs-small) / 1.4 var(--font); }
+.rg-specs dd { color: var(--navy); font: 500 var(--fs-body) / 1.4 var(--font); }
+
+/* buttons: the site's navy with its gold edge, kept flat (no gradient, no glow) */
+.rg-dialog__panel .rg-btn {
+  min-height: var(--touch);
+  padding: 0 calc(var(--u) * 4.4);
+  border: max(1.5px, calc(var(--u) * 0.2)) solid var(--gold);
+  border-radius: calc(var(--u) * 0.9);
+  background: var(--navy);
+  color: var(--cream);
+  box-shadow: none;
+  font: 800 var(--fs-small) / 1.2 var(--font);
+  transition: background 0.3s var(--lx-ease), color 0.3s var(--lx-ease), border-color 0.3s var(--lx-ease), transform 0.2s var(--lx-ease);
+}
+.rg-dialog__panel .rg-btn:hover,
+.rg-dialog__panel .rg-btn:focus-visible { border-color: var(--gold2); background: var(--navy2); box-shadow: none; }
+.rg-dialog__panel .rg-btn:active { transform: translateY(1px); }
+.rg-dialog__panel .rg-btn--ghost { background: transparent; color: var(--navy); border-color: var(--navy); }
+.rg-dialog__panel .rg-btn--ghost:hover,
+.rg-dialog__panel .rg-btn--ghost:focus-visible { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+.rg-dialog__panel .rg-link { color: var(--ink-gold); font: 800 var(--fs-small) / 1.2 var(--font); text-underline-offset: 0.35em; }
+.rg-dialog__panel :is(.rg-close, .rg-seg__btn, .rg-btn, .rg-link):focus-visible { outline: max(2px, calc(var(--u) * 0.3)) solid var(--navy); outline-offset: calc(var(--u) * 0.5); }
+
+/* "how to order": a cream panel with a gold hairline, the QR framed like a small print */
+.rg-order { gap: calc(var(--u) * 2); padding: calc(var(--u) * 2.8); border: 1px solid var(--lx-line); border-radius: calc(var(--u) * 1); background: var(--lx-sand); }
+.rg-order__title { font: 800 var(--fs-body) / 1.4 var(--font); color: var(--navy); }
+.rg-order .rg-qr { padding: calc(var(--u) * 0.8); border: 1px solid var(--lx-line); border-radius: calc(var(--u) * 0.6); background: #fff; }
+.rg-order__steps { color: var(--lx-ink2); font: 500 var(--fs-small) / 1.7 var(--font); }
+
+/* loading */
+.rg-dialog__panel .rg-line { background: #f1dcb8; }
+
+/* camera try-on: same family (the behaviour is untouched) */
+.rg-try__hint { border: 1px solid var(--lx-line); background: rgba(255, 247, 234, 0.95); }
+.rg-try__controls { color: var(--navy); }
+.rg-try .rg-try__actions button {
+  border: max(1.5px, calc(var(--u) * 0.2)) solid var(--navy);
+  border-radius: calc(var(--u) * 0.9);
+  background: transparent;
+  color: var(--navy);
+  box-shadow: none;
+  transition: background 0.3s var(--lx-ease), color 0.3s var(--lx-ease);
+}
+.rg-try .rg-try__actions button[aria-pressed="true"] { background: var(--navy); color: var(--cream); }
+.rg-try .rg-try__actions button:active { transform: translateY(1px); box-shadow: none; }
+.rg-try .rg-try__actions button:focus-visible,
+.rg-try__full:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
+.rg-try__full { border: 1px solid rgba(252, 231, 205, 0.8); border-radius: calc(var(--u) * 0.9); background: rgba(8, 33, 52, 0.62); }
+
+/* phones: the same type scale, sized to the width (--u is 1vw there) */
+@media (max-width: 640px) {
+  .rg-dialog__body { gap: calc(var(--u) * 3.2); padding: calc(var(--u) * 6) calc(var(--u) * 5.4) calc(var(--u) * 6); }
+  .rg-dialog__title { font-size: calc(var(--u) * 6); }
+  .rg-dialog__by .rg-mark { width: calc(var(--u) * 8.4); height: calc(var(--u) * 8.4); }
+  .rg-seg { gap: calc(var(--u) * 5.4); }
+  .rg-order { padding: calc(var(--u) * 4.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-dialog[open] { animation: none; }
+  .rg-close, .rg-seg__btn, .rg-seg__btn::after, .rg-dialog__panel .rg-btn { transition: none; }
+}
+
+/* ---- wider pop-up for Photo and 3D (the camera view already has its own, wide layout) ------------------------------
+   Before: about 56% of a landscape screen, the picture square, the text squeezed beside it.
+   Now: nearly the full width like the camera view, a picture column that fills the pop-up's height, and a text column
+   that is about 40% of it. Long text scrolls inside its own column; the picture never moves. */
+.rg-dialog { width: min(96vw, calc(var(--u) * 165)); }
+@media (min-width: 901px) and (orientation: landscape) {
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 90vh;
+    height: 90dvh;
+    overflow: hidden;
+  }
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) > .rg-dialog__media { display: flex; flex-direction: column; min-height: 0; aspect-ratio: auto; }
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) .rg-stage { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) > .rg-dialog__body { min-height: 0; overflow: auto; }
+}
+@media (min-width: 901px) and (orientation: landscape) {
+  /* the text column is wider now, so its type grows with it */
+  .rg-dialog__body { --fs-body: calc(var(--u) * 2.6); --fs-small: calc(var(--u) * 2.15); gap: calc(var(--u) * 2.8); }
+  .rg-dialog__title { font-size: calc(var(--u) * 4.4); }
+  .rg-dialog__by .rg-mark { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); }
+}
+
+/* ---- Photo and 3D: the picture never scrolls, the text does (portrait screens, tablets, narrow windows) ---------------
+   The picture area is a fixed share of the pop-up, the photo fills all of it edge to edge, and only
+   the text below scrolls. (The side-by-side layout above already works this way.) */
+@media (max-width: 900px), (orientation: portrait) {
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) {
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 92vh;
+    height: 92dvh;
+    overflow: hidden;
+  }
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) > .rg-dialog__media {
+    display: flex;
+    flex-direction: column;
+    height: 52vh;
+    height: 52dvh;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) .rg-stage { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) .rg-dialog__media img.rg-photo { object-fit: cover; }
+  .rg-dialog .rg-dialog__panel:not(:has(.rg-try.is-full)) > .rg-dialog__body { min-height: 0; overflow: auto; }
+}
+
+/* ---- Photo, 3D and Try it on: ONE fixed pop-up, and the picture fills its column edge to edge ---------------------------
+   - Size: every pop-up is the same size, whichever tab is open. Width: `.rg-dialog` above. Height: the panel rules above
+     (90dvh side by side, 92dvh stacked, the picture 52dvh of it). To resize them all, change those numbers, nothing else.
+   - The Photo / 3D / camera view is laid over the WHOLE picture column: no bands, the photo is scaled to cover it
+     (object-fit: cover) and touches the pop-up's border.
+   - The Photo | 3D | Try it on tabs float over the bottom of the picture instead of taking a strip of the column, so every
+     piece has exactly the same picture area. (Full-screen camera keeps its own layout, above.) */
+.rg-dialog .rg-dialog__panel > .rg-dialog__media {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+.rg-dialog .rg-dialog__panel .rg-dialog__media .rg-stage {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  max-height: none;
+  aspect-ratio: auto;
+}
+.rg-dialog .rg-dialog__panel .rg-dialog__media img.rg-photo {
+  object-fit: cover;
+  object-position: center;
+}
+.rg-dialog .rg-dialog__panel > .rg-dialog__media.has-tabs .rg-seg {
+  position: absolute;
+  z-index: 4;
+  inset-block-end: calc(var(--u) * 2);
+  inset-inline: 0;
+  width: max-content;
+  max-width: calc(100% - var(--u) * 4);
+  margin: 0 auto;
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 2.2);
+  gap: calc(var(--u) * 2.6);
+  border: 1px solid var(--lx-line);
+  border-radius: 999px;
+  background: rgba(252, 231, 205, 0.94);
+}
+
+/* ---- Camera try-on, in the same family: cream glass with a gold hairline, like the tabs and the pop-up's own close button.
+   Laid out like a phone camera: X in the corner, the other buttons in a column at the side, the sliders in a small panel
+   above the tabs. Nothing takes space from the picture. ---------------------------------------------------------------- */
+.rg-try {
+  --try-edge: calc(var(--u) * 2);
+  --try-btn: calc(max(44px, calc(var(--u) * 4.6)) + var(--u) * 0.8 + 2px); /* as tall as the tabs */
+}
+.rg-try__btn {
+  display: grid;
+  place-items: center;
+  width: var(--try-btn);
+  height: var(--try-btn);
+  padding: 0;
+  border: 1px solid var(--lx-line);
+  border-radius: 50%;
+  background: rgba(252, 231, 205, 0.94);
+  color: var(--navy);
+  cursor: pointer;
+  transition: background 0.3s var(--lx-ease), color 0.3s var(--lx-ease), transform 0.2s var(--lx-ease);
+}
+.rg-try__btn svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rg-try__btn:active { transform: scale(0.94); }
+.rg-try__btn[aria-pressed="true"] { background: var(--navy); border-color: var(--gold); color: var(--cream); }
+@media (hover: hover) {
+  .rg-try__btn:hover { background: var(--navy); color: var(--cream); }
+}
+.rg-try__btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+.rg-try__close { position: absolute; z-index: 3; inset-block-start: var(--try-edge); inset-inline-start: var(--try-edge); }
+.rg-try__side {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: var(--try-edge);
+  inset-block-start: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.2);
+  transform: translateY(-50%);
+}
+.rg-try__side .rg-try__full { position: static; inset: auto; }
+
+/* the hint: a pill as tall as the buttons, between them */
+.rg-try__hint {
+  inset-block-start: var(--try-edge);
+  inset-inline: calc(var(--try-btn) + var(--try-edge) * 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--try-btn);
+  padding-block: 0;
+  border: 1px solid var(--lx-line);
+  text-wrap: balance;
+}
+.rg-try__note { padding-block: calc(var(--try-btn) + var(--try-edge) * 2); }
+.rg-try__detail { max-width: 90%; color: rgba(252, 231, 205, 0.7); font: 500 12px / 1.4 monospace; overflow-wrap: anywhere; }
+
+/* the sliders: a small panel above the tabs */
+.rg-try__view .rg-try__controls {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  inset-block-end: calc(var(--try-edge) + var(--try-btn) + var(--u) * 1.4);
+  width: min(calc(100% - var(--try-edge) * 2), calc(var(--u) * 52));
+  margin-inline: auto;
+  padding: calc(var(--u) * 1) calc(var(--u) * 2.4);
+  border: 1px solid var(--lx-line);
+  border-radius: calc(var(--u) * 1.6);
+  background: rgba(252, 231, 205, 0.94);
+  color: var(--navy);
+}
+.rg-try__view .rg-try__controls label { min-height: 40px; }

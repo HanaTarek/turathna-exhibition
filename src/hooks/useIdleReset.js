@@ -43,7 +43,8 @@ export function useIdleReset(onIdle, idleMs = TIMING.homeIdleMs, isBusy) {
     ); // capture: scroll does not bubble
     const id = setInterval(() => {
       const now = performance.now();
-      if (busyRef.current?.()) {
+      // a live camera try-on also counts: it closes itself after a while (TryOn.jsx)
+      if (busyRef.current?.() || document.querySelector("[data-tryon]")) {
         lastBusy = now;
         fired = false;
       }

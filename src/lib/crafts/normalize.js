@@ -11,7 +11,10 @@
  *   videos    – [{ id, kind: "report"|"startup", src, fallback, poster, art, title, message }]
  *   guide     – { about: { lead, local, kinds:[{ id, art, name, text }] } | null, materials:[{name,text}], tools:[…], stages:[…] }
  *   startups  – [{ id, name, mark, logo, handle, url, qr, videoId, about, makes:{ar:[],en:[]}, compare:{makes,style,bestFor}|null }]
- *   products  – [{ id, startup (a startups id or null), art, image, model, name, desc, specs:{ material, size, technique } }]
+ *   products  – [{ id, startup (a startups id or null), art, image, hasModel, name }]   ← CARD fields only
+ *
+ * The full product (desc, specs, 3D file, workshop contact) is NOT part of a craft. It is fetched one at a time by
+ * `getProduct(id)` and cleaned up by `normalizeProduct` below.
  */
 import { DEFAULT_COPY } from "./defaults";
 
@@ -43,6 +46,51 @@ function locList(value) {
 
 /** `{ name, text }` entries (materials, tools, stages); entries without a name are dropped. */
 const entries = (v) => list(v).map((it) => ({ name: loc(it?.name), text: loc(it?.text) })).filter((it) => !isEmpty(it.name));
+
+export function normalizeStartup(s) {
+  const name = loc(s.name);
+  const mark = loc(s.mark);
+  const compare = s.compare ? { makes: loc(s.compare.makes), style: loc(s.compare.style), bestFor: loc(s.compare.bestFor) } : null;
+  return {
+    id: s.id.trim(),
+    name,
+    mark: isEmpty(mark) ? { ar: [...name.ar][0] ?? "", en: [...name.en][0] ?? "" } : mark,
+    logo: str(s.logo),
+    handle: str(s.handle),
+    url: str(s.url),
+    qr: str(s.qr),
+    videoId: str(s.videoId),
+    about: loc(s.about),
+    makes: locList(s.makes),
+    compare: compare && Object.values(compare).some((l) => !isEmpty(l)) ? compare : null,
+  };
+}
+
+/**
+ * One product in full, for its own route. Raw shape: the product fields plus `startup` (a startup document or null)
+ * and `craft` ({ slug, label, title }). Returns null when it is unusable.
+ */
+export function normalizeProduct(raw) {
+  const id = str(raw?.id);
+  const slug = str(raw?.craft?.slug);
+  if (!id || !slug || !SLUG.test(slug)) return null;
+  const label = loc(raw.craft.label);
+  const title = loc(raw.craft.title);
+  return {
+    id,
+    art: num(raw.art, 0),
+    image: str(raw.image),
+    poster: str(raw.poster) ?? str(raw.image),
+    model: str(raw.model),
+    tryOn: str(raw.tryOn), // null = work it out (lib/tryon/types.js)
+    tryOnImage: str(raw.tryOnImage),
+    name: loc(raw.name),
+    desc: loc(raw.desc),
+    specs: { material: loc(raw.specs?.material), size: loc(raw.specs?.size), technique: loc(raw.specs?.technique) },
+    startup: str(raw.startup?.id) ? normalizeStartup(raw.startup) : null,
+    craft: { slug, label: isEmpty(label) ? title : label },
+  };
+}
 
 export function normalizeCraft(raw) {
   if (!raw || typeof raw !== "object") return null;
@@ -93,26 +141,7 @@ export function normalizeCraft(raw) {
     stages: entries(g.stages),
   };
 
-  const startups = list(raw.startups)
-    .filter((s) => str(s?.id))
-    .map((s) => {
-      const name = loc(s.name);
-      const mark = loc(s.mark);
-      const compare = s.compare ? { makes: loc(s.compare.makes), style: loc(s.compare.style), bestFor: loc(s.compare.bestFor) } : null;
-      return {
-        id: s.id.trim(),
-        name,
-        mark: isEmpty(mark) ? { ar: [...name.ar][0] ?? "", en: [...name.en][0] ?? "" } : mark,
-        logo: str(s.logo),
-        handle: str(s.handle),
-        url: str(s.url),
-        qr: str(s.qr),
-        videoId: str(s.videoId),
-        about: loc(s.about),
-        makes: locList(s.makes),
-        compare: compare && Object.values(compare).some((l) => !isEmpty(l)) ? compare : null,
-      };
-    });
+  const startups = list(raw.startups).filter((s) => str(s?.id)).map(normalizeStartup);
   const startupIds = new Set(startups.map((s) => s.id));
 
   const products = list(raw.products)
@@ -120,15 +149,14 @@ export function normalizeCraft(raw) {
     .map((p) => {
       const startup = str(p.startup);
       if (startup && !startupIds.has(startup)) warn(`craft "${slug}": product "${p.id}" points at unknown startup "${startup}"`);
+      // card fields only: everything listed here is sent to the browser for EVERY product on the craft page
       return {
         id: p.id.trim(),
         startup: startup && startupIds.has(startup) ? startup : null,
         art: num(p.art, 0),
         image: str(p.image),
-        model: str(p.model),
+        hasModel: Boolean(p.hasModel ?? str(p.model)),
         name: loc(p.name),
-        desc: loc(p.desc),
-        specs: { material: loc(p.specs?.material), size: loc(p.specs?.size), technique: loc(p.specs?.technique) },
       };
     });
 

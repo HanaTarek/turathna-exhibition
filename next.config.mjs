@@ -23,7 +23,7 @@ try {
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob:${sanityCdn}`,
   `connect-src 'self' blob: data:${sanityCdn}${r2Origin}`, // blob:/data: → <model-viewer> textures; the CDN → .glb models
@@ -44,7 +44,7 @@ const securityHeaders = [
   {
     key: "Permissions-Policy",
     value:
-      "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   // only meaningful over HTTPS (ignored on http://localhost) – safe to leave on
@@ -53,6 +53,27 @@ const securityHeaders = [
     value: "max-age=63072000; includeSubDomains",
   },
 ];
+
+/* Sanity's file CDN does not let another site's script fetch() a file (CORS), and <model-viewer> loads .glb files with
+ * fetch. So 3D models are asked for on OUR address and passed through. Only .glb files of OUR project and dataset can
+ * come through here. Read at start-up: restart the server after changing .env.local. */
+const sanityProject = process.env.SANITY_PROJECT_ID;
+const sanityDataset = process.env.SANITY_DATASET ?? "production";
+const modelRewrites = sanityProject
+  ? [
+      {
+        source: "/sanity-models/:file([a-zA-Z0-9]+\\.glb)",
+        destination: `https://cdn.sanity.io/files/${sanityProject}/${sanityDataset}/:file`,
+      },
+    ]
+  : [];
+
+/* The try-on reads the pixels of the cut-out to fit it, which a browser only allows for pictures from our own address. */
+if (sanityProject)
+  modelRewrites.push({
+    source: "/sanity-images/:file",
+    destination: `https://cdn.sanity.io/images/${sanityProject}/${sanityDataset}/:file`,
+  });
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -65,6 +86,9 @@ const nextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.sanity.io", pathname: "/images/**" },
     ],
+  },
+  async rewrites() {
+    return modelRewrites;
   },
   async headers() {
     return [

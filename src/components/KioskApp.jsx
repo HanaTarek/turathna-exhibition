@@ -30,10 +30,10 @@ export function KioskApp() {
  */
 function KioskShell() {
   const { layout } = useLayout();
-  const { phase, assetsReady, progress, cursorHidden, waitingHall } = useKiosk();
+  const { phase, entering, assetsReady, progress, cursorHidden } = useKiosk();
   return (
     <div
-      className={cx("kiosk", phase === "home" && "is-home", layout && assetsReady && "ready", waitingHall && "is-waiting", cursorHidden && "nocur")}
+      className={cx("kiosk", phase === "home" && "is-home", layout && assetsReady && "ready", cursorHidden && "nocur", entering && "entering")}
       style={
         layout
           ? cssVars({
@@ -44,14 +44,14 @@ function KioskShell() {
       }
     >
       <Loader progress={progress} done={Boolean(layout) && assetsReady} />
+      {/* between splash and hall (mounted once the first loading screen is done) */}
+      {layout && assetsReady && <Loader className="loader-enter" done={!entering} />}
       {/* nothing is drawn before the first client measurement (kiosk screens, no SEO content to lose) */}
       {layout && (
         <>
           <GoldDust />
           <Splash />
-          {/* mounted only once the splash is ready: the hall images start downloading then, behind the splash,
-              instead of competing with the splash artwork during the first loading screen */}
-          {assetsReady && <HomeScene />}
+          <HomeScene />
           <LangToggle className="ui" />
           <Dock />
           <Logo />

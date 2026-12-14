@@ -1,0 +1,40 @@
+import { notFound } from "next/navigation";
+import { CraftScreen } from "@/components/craft/CraftScreen";
+import { ProductDetails } from "@/components/craft/ProductDetails";
+import { ProductDialog } from "@/components/craft/ProductDialog";
+import { ProductScreen } from "@/components/craft/ProductScreen";
+import { getCraft, getProduct } from "@/lib/crafts";
+
+/** Same freshness as the craft pages; the Sanity webhook (tag "crafts") refreshes both at once. */
+export const revalidate = 300;
+
+/** Nothing is built ahead of time: each product's page is rendered the first time someone asks for it, then cached. */
+export async function generateStaticParams() {
+  return [];
+}
+
+export async function generateMetadata({ params }) {
+  const { productId } = await params;
+  const product = await getProduct(productId);
+  return product ? { title: `${product.name.ar} | ${product.name.en}` } : {};
+}
+
+/**
+ * /products/[productId] — opened directly, shared or refreshed. It looks the same as when it is opened from the craft
+ * page: the piece's craft page behind, the pop-up on top. (Only if that craft cannot be loaded does the piece get a page of its own.)
+ */
+export default async function ProductPage({ params }) {
+  const { productId } = await params;
+  const product = await getProduct(productId); // same request as generateMetadata: React cache() runs it once
+  if (!product) notFound();
+  const craft = await getCraft(product.craft.slug);
+  if (!craft) return <ProductScreen product={product} />;
+  return (
+    <>
+      <CraftScreen key={craft.slug} craft={craft} />
+      <ProductDialog closeTo={`/hraf/${craft.slug}`}>
+        <ProductDetails key={product.id} product={product} />
+      </ProductDialog>
+    </>
+  );
+}

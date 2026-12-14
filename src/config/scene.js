@@ -27,19 +27,14 @@ export const FRAME_ASSETS = {
   side: { l: "/images/frame/side-l.webp", r: "/images/frame/side-r.webp" },
 };
 /** Splash artwork. */
-const SPLASH_ASSETS = [
+export const SPLASH_ASSETS = [
   ASSETS.logo,
   ...Object.values(FRAME_ASSETS.corner),
   FRAME_ASSETS.cap,
   ...Object.values(FRAME_ASSETS.side),
 ];
-/**
- * What the FIRST loading screen waits for: the splash artwork only, so the attract screen opens fast.
- * The hall (photo, carpet, cabinet, cushions) is NOT in this list: <HomeScene/> starts loading it as soon as the
- * splash is up, and the kiosk only opens the hall once every one of those images is downloaded and decoded
- * (if the visitor touches earlier, the "touch to begin" prompt turns into a loading indicator meanwhile).
- */
-export const PRELOAD_ASSETS = SPLASH_ASSETS;
+/** Hall artwork: the loading screen between splash and hall waits for these. */
+export const HALL_ASSETS = [ASSETS.hall, ASSETS.carpet, ASSETS.cabinet, ...ASSETS.pillows];
 /** Geometry copied from the original HTML (`G`). Boxes are % of the hall image. */
 export const G = {
   W0: 1366, // hall image size (px)
@@ -87,6 +82,8 @@ export const TIMING = {
   fontsMaxWaitMs: 2_500,
   /** the loading screen never stays longer than this */
   loaderMaxWaitMs: 12_000,
-  /** after a touch, the splash waits for the hall photo at most this long (a kiosk must never hang), then opens anyway */
-  hallMaxWaitMs: 30_000,
+  /** splash → hall: the loading screen shows at least this long… */
+  enterMinMs: 800,
+  /** …and stays this long after the switch, while the hall fades in behind it */
+  enterCoverMs: 1_300,
 };

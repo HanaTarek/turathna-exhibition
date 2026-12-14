@@ -1,11 +1,18 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { PRELOAD_ASSETS, TIMING } from "@/config/scene";
+import { HALL_ASSETS, SPLASH_ASSETS, TIMING } from "@/config/scene";
 import { useInfoCard } from "@/context/InfoCardContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePreloadAssets } from "@/hooks/usePreloadAssets";
 import { useWakeLock } from "@/hooks/useWakeLock";
 const KioskContext = createContext(null);
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const decodeImage = (src) => {
+  const img = new Image();
+  img.src = src;
+  return img.decode().catch(() => undefined); // a broken image never blocks
+};
 /**
  * Owns the kiosk state machine:
  *   splash ──touch/key──▶ home ──idle──▶ splash ──idle──▶ home …
@@ -20,18 +27,11 @@ export function KioskProvider({ children }) {
   const lastActivity = useRef(0);
   const viaKeyRef = useRef(false);
   const { ready: assetsReady, progress } = usePreloadAssets(
-    PRELOAD_ASSETS,
+    SPLASH_ASSETS,
     TIMING.fontsMaxWaitMs,
     TIMING.loaderMaxWaitMs,
   );
   const readyRef = useRef(false);
-  /* <HomeScene/> reports here once ALL the hall's images (photo, carpet, cabinet, cushions) are loaded AND decoded.
-     A touch before that does NOT open a half-empty hall: the splash stays, its "touch to begin" prompt turns into a
-     loading indicator (`waitingHall`), and the hall opens the moment the last image is ready. */
-  const hallReadyRef = useRef(false);
-  const waitingRef = useRef(false);
-  const waitTimer = useRef(null);
-  const [waitingHall, setWaitingHall] = useState(false);
   useWakeLock();
   const markActivity = useCallback(() => {
     lastActivity.current = performance.now();
@@ -41,30 +41,22 @@ export function KioskProvider({ children }) {
     phaseRef.current = next;
     setPhase(next);
   }, []);
-  const finishWait = useCallback(() => {
-    clearTimeout(waitTimer.current);
-    waitingRef.current = false;
-    setWaitingHall(false);
+  /* ---- splash → loading screen (until the hall images are ready) → hall ---- */
+  const [entering, setEntering] = useState(false);
+  const enteringRef = useRef(false);
+  const goHome = useCallback(async () => {
     markActivity();
+    if (enteringRef.current || phaseRef.current === "home") return;
+    enteringRef.current = true;
+    setEntering(true);
+    const images = Promise.all(HALL_ASSETS.map(decodeImage));
+    await Promise.all([Promise.race([images, wait(TIMING.loaderMaxWaitMs)]), wait(TIMING.enterMinMs)]);
     changePhase("home");
-  }, [changePhase, markActivity]);
-  const goHome = useCallback(() => {
+    await wait(TIMING.enterCoverMs);
     markActivity();
-    if (hallReadyRef.current) {
-      changePhase("home");
-      return;
-    }
-    if (waitingRef.current) return; // already waiting: more touches change nothing
-    waitingRef.current = true;
-    setWaitingHall(true);
-    // safety net: a stuck download must never leave the kiosk on the splash for ever
-    waitTimer.current = setTimeout(finishWait, TIMING.hallMaxWaitMs);
-  }, [changePhase, finishWait, markActivity]);
-  const reportHallReady = useCallback(() => {
-    hallReadyRef.current = true;
-    if (waitingRef.current) finishWait();
-  }, [finishWait]);
-  useEffect(() => () => clearTimeout(waitTimer.current), []);
+    enteringRef.current = false;
+    setEntering(false);
+  }, [changePhase, markActivity]);
   /* ---- loading finished: start counting idle time from now ---- */
   useEffect(() => {
     readyRef.current = assetsReady;
@@ -102,8 +94,7 @@ export function KioskProvider({ children }) {
   /* ---- idle timer: hide cursor, auto-switch phases ---- */
   useEffect(() => {
     const id = setInterval(() => {
-      if (!readyRef.current) return;
-      if (waitingRef.current) return; // loading the hall: the idle clock does not run
+      if (!readyRef.current || enteringRef.current) return;
       const idle = performance.now() - lastActivity.current;
       setCursorHidden(idle > TIMING.cursorHideMs);
       const limit = phaseRef.current === "splash" ? TIMING.splashAutoMs : TIMING.homeIdleMs;
@@ -124,18 +115,8 @@ export function KioskProvider({ children }) {
     if (active?.closest(".dock, .lang-toggle")) active.blur();
   }, [phase, hideInfo, setLang]);
   const value = useMemo(
-    () => ({
-      phase,
-      assetsReady,
-      progress,
-      cursorHidden,
-      waitingHall,
-      viaKeyRef,
-      goHome,
-      reportHallReady,
-      markActivity,
-    }),
-    [phase, assetsReady, progress, cursorHidden, waitingHall, goHome, reportHallReady, markActivity],
+    () => ({ phase, entering, assetsReady, progress, cursorHidden, viaKeyRef, goHome, markActivity }),
+    [phase, entering, assetsReady, progress, cursorHidden, goHome, markActivity],
   );
   return <KioskContext.Provider value={value}>{children}</KioskContext.Provider>;
 }

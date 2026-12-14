@@ -1,26 +1,27 @@
-// PLACE AT: src/components/craft/ProductsSection.jsx  (EDITED FILE – replace the existing one)
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProgressiveList } from "@/hooks/useProgressiveList";
 import { cx } from "@/lib/cx";
 import { buzz } from "@/lib/haptics";
 import { pick } from "@/lib/pick";
-import { ProductDialog } from "./ProductDialog";
 import { ProductPhoto } from "./ProductPhoto";
 import { SectionHead } from "./SectionHead";
 
 /**
  * Pieces from all the startups. "All" is the default so nobody has to tap to see anything;
- * with two or more workshops that have pieces, one filter pill per workshop narrows it. Tapping a piece opens its dialog.
+ * with two or more workshops that have pieces, one filter pill per workshop narrows it.
+ * Each piece links to /products/[id]; from here Next shows it as a pop-up and fetches only that piece.
  */
 export function ProductsSection({ products, startups, title, sub }) {
   const { t, lang } = useLanguage();
   const r = t.craft;
   const [filter, setFilter] = useState("all");
-  const [selected, setSelected] = useState(null);
   const startupOf = (id) => startups.find((s) => s.id === id);
   const filters = startups.filter((s) => products.some((p) => p.startup === s.id));
   const list = filter === "all" ? products : products.filter((p) => p.startup === filter);
+  const { count, hasMore, markerRef, reset } = useProgressiveList(list.length);
 
   return (
     <section className="rg-sec" aria-labelledby="rg-products-h">
@@ -37,6 +38,7 @@ export function ProductsSection({ products, startups, title, sub }) {
             onClick={() => {
               buzz(10);
               setFilter(f.id);
+              reset();
             }}
           >
             {f.name}
@@ -46,19 +48,20 @@ export function ProductsSection({ products, startups, title, sub }) {
       )}
 
       <ul className="rg-grid">
-        {list.map((p) => (
+        {list.slice(0, count).map((p) => (
           <li key={p.id}>
-            <button
-              type="button"
+            <Link
+              href={`/products/${encodeURIComponent(p.id)}`}
               className="rg-item"
-              onClick={() => {
-                buzz(15);
-                setSelected(p);
-              }}
+              prefetch={false} // nothing about a product is fetched until it is tapped
+              scroll={false}
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()} // kiosk: no "open in new tab" menu on a long press
+              onClick={() => buzz(15)}
             >
               <span className="rg-item__media">
                 <ProductPhoto product={p} sizes="(max-width: 640px) 45vw, 30vw" />
-                {p.model && <span className="rg-badge">{r.badge3d}</span>}
+                {p.hasModel && <span className="rg-badge">{r.badge3d}</span>}
               </span>
               <span className="rg-item__body">
                 <span className="rg-item__text">
@@ -71,12 +74,11 @@ export function ProductsSection({ products, startups, title, sub }) {
                   </svg>
                 </span>
               </span>
-            </button>
+            </Link>
           </li>
         ))}
       </ul>
-{/* i will add the dialog hereeeeee */}
-      {false && <ProductDialog key={selected.id} product={selected} startup={startupOf(selected.startup)} onClose={() => setSelected(null)} />}
+      {hasMore && <div ref={markerRef} aria-hidden="true" />}
     </section>
   );
 }

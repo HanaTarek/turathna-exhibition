@@ -51,11 +51,8 @@ export function ModelViewer({ src, poster, alt, dragHint, loadingLabel, onError 
           alt={alt}
           camera-controls
           auto-rotate
-          auto-rotate-delay="2500"
-          rotation-per-second="18deg"
           shadow-intensity="1"
-          exposure="1.05"
-          environment-image="neutral"
+          environment-image="/models/room.hdr"
           interaction-prompt="none"
           loading="eager"
         />

@@ -6,12 +6,13 @@
  *   getCraftSummaries()  → every craft, sorted, in the light shape the /hraf hub needs (published AND coming-soon)
  *   getCraft(slug)       → one PUBLISHED craft in full, or null (→ the route answers 404)
  *   getCraftSlugs()      → slugs of published crafts (for generateStaticParams)
+ *   getProduct(id)       → ONE product of a published craft, with everything its preview shows, or null (→ 404)
  *
  * Server-side only: call them from server components / route files, never from a "use client" file.
  * Pick the source with CRAFTS_SOURCE=static (default) | sanity.
  */
 import { cache } from "react";
-import { normalizeCraft, toSummary } from "./normalize";
+import { normalizeCraft, normalizeProduct, toSummary } from "./normalize";
 import { sanitySource } from "./sources/sanity";
 import { staticSource } from "./sources/static";
 
@@ -30,6 +31,14 @@ export const getCraft = cache(async (slug) => {
   if (typeof slug !== "string" || !/^[a-z0-9-]{1,80}$/.test(slug)) return null;
   const craft = normalizeCraft(await source.get(slug));
   return craft && craft.status === "published" && craft.slug === slug ? craft : null;
+});
+
+/** One product by id, or null (unknown, malformed, deleted, unpublished, or its craft is not published). */
+export const getProduct = cache(async (id) => {
+  // no dots: "drafts.x" and "versions.r.x" can never be asked for from the address bar
+  if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(id)) return null;
+  const product = normalizeProduct(await source.getProduct(id));
+  return product && product.id === id ? product : null;
 });
 
 export async function getCraftSlugs() {

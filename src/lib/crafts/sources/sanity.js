@@ -39,8 +39,18 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
       "qr": qr.asset->url + "?w=600&auto=format", about, makes, compare,
       "videoId": select(defined(video.file) => _id + "-video") },
   "products": *[_type=="product" && ${NOT_DRAFT} && startup->craft._ref==^._id]|order(_createdAt asc){
-      "id": _id, "startup": startup._ref, "image": image.asset->url, "model": model.asset->url, name, desc,
-      "specs": { "material": material, "size": size, "technique": technique } }
+      "id": _id, "startup": startup._ref, "image": image.asset->url, "hasModel": defined(model.asset), name }
+}`;
+
+// ONE product with everything its preview shows. The craft must still be published, like the craft page itself.
+export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startup->craft->status=="published"][0]{
+  "id": _id, name, desc, "image": image.asset->url,
+  "poster": image.asset->url + "?w=1000&auto=format", "model": model.asset->url,
+  "tryOn": tryOnType, "tryOnImage": tryOnImage.asset->url + "?w=1000",
+  "specs": { "material": material, "size": size, "technique": technique },
+  "startup": startup->{ "id": _id, name, mark, "logo": logo.asset->url + "?w=400&auto=format", handle, url,
+      "qr": qr.asset->url + "?w=600&auto=format" },
+  "craft": startup->craft->{ "slug": slug.current, label, title }
 }`;
 
 /** Exported so lib/announcements.js can reuse the same project / token / caching rules. */
@@ -62,11 +72,22 @@ export async function query(groq, params = {}, cache = { revalidate: 300, tags: 
   return (await res.json()).result;
 }
 
+/** A model's CDN address → the same file through this site (see the rewrite in next.config.mjs). */
+const FILES = `https://cdn.sanity.io/files/${projectId}/${dataset}/`;
+const viaSite = (url) => (url?.startsWith(FILES) ? `/sanity-models/${url.slice(FILES.length)}` : url);
+/** Same for the try-on cut-out: the necklace fitting reads its pixels, which needs a picture from our own address. */
+const IMAGES = `https://cdn.sanity.io/images/${projectId}/${dataset}/`;
+const imageViaSite = (url) => (url?.startsWith(IMAGES) ? `/sanity-images/${url.slice(IMAGES.length)}` : url);
+
 export const sanitySource = {
   async list() {
     return (await query(LIST)) ?? []; // already sorted by the "order" number set in the Studio
   },
   async get(slug) {
     return (await query(ONE, { slug })) ?? null;
+  },
+  async getProduct(id) {
+    const product = await query(PRODUCT, { id }); // same 5-minute cache + "crafts" tag as the craft pages
+    return product ? { ...product, model: viaSite(product.model), tryOnImage: imageViaSite(product.tryOnImage) } : null;
   },
 };

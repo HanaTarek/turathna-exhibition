@@ -11,17 +11,19 @@ export function LoaderShape({ className }) {
  * Loading screen. It is part of the server-rendered HTML, so it is visible before JavaScript has loaded.
  * It fades out when the `.kiosk` wrapper gets the `ready` class. Animations use CSS transforms only.
  */
-export function Loader({ progress, done }) {
+export function Loader({ progress, done, className = "" }) {
   return (
-    <div className="loader" role="status" aria-hidden={done}>
+    <div className={`loader ${className}`} role="status" aria-hidden={done}>
       <LoaderShape className="loader-shape" />
       <b>جارٍ التحميل…</b>
       <span lang="en" dir="ltr">
         Loading
       </span>
-      <div className="loader-bar" aria-hidden="true">
-        <i style={{ transform: `scaleX(${progress})` }} />
-      </div>
+      {progress !== undefined && (
+        <div className="loader-bar" aria-hidden="true">
+          <i style={{ transform: `scaleX(${progress})` }} />
+        </div>
+      )}
     </div>
   );
 }
