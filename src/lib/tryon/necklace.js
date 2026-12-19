@@ -15,6 +15,9 @@
  *  7. PERSON PROFILE: in the first second the neck length and shoulder width of THIS visitor are measured in cm
  *     (profile.js). With the shoulders out of view the neck line comes from that measured neck, not from a fixed share
  *     of the face height;
+ *  8. REALISM: the edges of the cut-out are softened, the piece is darkened / tinted to the light of the room (a cached,
+ *     pre-shadowed sprite, so it costs one drawImage per frame), it carries a contact shadow, and it narrows when the
+ *     head turns.
  */
 import { createProfile, headPose, irisPxPerMm } from "./profile";
 
@@ -54,6 +57,126 @@ function measure(face) {
   };
 }
 
+/**
+ * Softens the hard edge a background remover leaves: the alpha channel is blurred by one pixel (3 × 3 box, in two
+ * passes). One pixel only, so thin chain links keep their body. The colours are not touched.
+ */
+function softenEdges(data, W, H) {
+  const n = W * H;
+  const a = new Uint8ClampedArray(n);
+  for (let i = 0; i < n; i++) a[i] = data[i * 4 + 3];
+  const tmp = new Uint8ClampedArray(n);
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      const l = a[row + (x ? x - 1 : x)];
+      const r = a[row + (x < W - 1 ? x + 1 : x)];
+      tmp[row + x] = (l + a[row + x] + r) / 3;
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    const up = (y ? y - 1 : y) * W;
+    const down = (y < H - 1 ? y + 1 : y) * W;
+    const row = y * W;
+    for (let x = 0; x < W; x++)
+      data[(row + x) * 4 + 3] =
+        (tmp[up + x] + tmp[row + x] + tmp[down + x]) / 3;
+  }
+}
+
+// A canvas shadow can be had without its object: draw the object far outside the canvas and shift its shadow back.
+const FAR = 4000;
+
+/**
+ * The shadow of the piece on the skin, drawn once: a tight dark one where it touches, and a wide soft one below it.
+ * Returns a canvas with a margin of `pad` pixels around the piece, so the shadow is not cut off.
+ */
+function makeShadow(art, span, pad) {
+  const c = document.createElement("canvas");
+  c.width = art.width + 2 * pad;
+  c.height = art.height + 2 * pad;
+  const g = c.getContext("2d");
+  for (const [dy, blur, alpha] of [
+    [0.03, 0.06, 0.24], // soft, spread: the piece hangs a little above the skin
+    [0.008, 0.012, 0.38], // tight: where it touches the skin
+  ]) {
+    g.shadowColor = `rgba(25, 12, 8, ${alpha})`;
+    g.shadowBlur = span * blur;
+    g.shadowOffsetX = FAR;
+    g.shadowOffsetY = span * dy;
+    g.drawImage(art, pad - FAR, pad);
+  }
+  return c;
+}
+
+/**
+ * The piece as it is drawn: its shadow, then the piece itself, darkened and tinted to the room's light.
+ * `source-atop` is used (not multiply): it changes colours only where the piece is, and leaves the soft alpha edge alone,
+ * so no light fringe appears around the chain.
+ */
+function makeSprite(piece, [gain, tr, tg, tb, ta]) {
+  const { art, shadow, pad } = piece;
+  const c = document.createElement("canvas");
+  c.width = shadow.width;
+  c.height = shadow.height;
+  const g = c.getContext("2d");
+  g.drawImage(shadow, 0, 0);
+  if (gain >= 1 && ta <= 0) {
+    g.drawImage(art, pad, pad);
+    return c;
+  }
+  const lit = document.createElement("canvas");
+  lit.width = art.width;
+  lit.height = art.height;
+  const l = lit.getContext("2d");
+  l.drawImage(art, 0, 0);
+  l.globalCompositeOperation = "source-atop";
+  if (ta > 0) {
+    l.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${ta})`; // a little of the room's colour …
+    l.fillRect(0, 0, lit.width, lit.height);
+  }
+  if (gain < 1) {
+    l.fillStyle = `rgba(0, 0, 0, ${1 - gain})`; // … and less of its brightness
+    l.fillRect(0, 0, lit.width, lit.height);
+  }
+  g.drawImage(lit, pad, pad);
+  return c;
+}
+
+/**
+ * From the average colour of the camera picture: [gain, r, g, b, alpha] = how much to darken the piece, and the colour
+ * (and strength, at most 12%) of the tint to lay over it.
+ */
+function lightOf([r, g, b]) {
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  // a product photo is lit for a bright room: darker rooms darken the piece, bright rooms leave it as it is
+  const gain = clamp(0.6 + lum * 0.8, 0.62, 1);
+  const mean = (r + g + b) / 3 || 1;
+  const cast = Math.max(
+    Math.abs(r / mean - 1),
+    Math.abs(g / mean - 1),
+    Math.abs(b / mean - 1),
+  );
+  const k = 128 / (lum * 255 || 1); // the room's colour at a middle brightness, so the tint changes hue, not lightness
+  const [tr, tg, tb] = [r, g, b].map((v) => clamp(v * k, 0, 255));
+  return [gain, tr, tg, tb, clamp(cast * 0.5, 0, 0.12)];
+}
+
+/** A piece whose pixels cannot be measured (picture from another site, or empty): sized by guesses, still shadowed. */
+function plain(art, W, H) {
+  const pad = Math.round(Math.max(W, H) * 0.1);
+  return {
+    art,
+    shadow: makeShadow(art, W * 0.9, pad),
+    pad,
+    cx: W / 2,
+    sideY: H * 0.12,
+    span: W * 0.9,
+    bottom: H,
+    bboxW: W * 0.9,
+  };
+}
+
 export function prepareNecklace(picture) {
   const k = Math.min(
     1,
@@ -64,20 +187,17 @@ export function prepareNecklace(picture) {
   const H = (art.height = Math.round(picture.naturalHeight * k));
   const g = art.getContext("2d", { willReadFrequently: true });
   g.drawImage(picture, 0, 0, W, H);
+  let image;
   let data;
   try {
-    data = g.getImageData(0, 0, W, H).data;
+    image = g.getImageData(0, 0, W, H);
+    data = image.data;
   } catch {
     // picture from another site: cannot measure
-    return {
-      art,
-      cx: W / 2,
-      sideY: H * 0.12,
-      span: W * 0.9,
-      bottom: H,
-      bboxW: W * 0.9,
-    };
+    return plain(art, W, H);
   }
+  softenEdges(data, W, H);
+  g.putImageData(image, 0, 0);
   const solid = (x, y) => data[(y * W + x) * 4 + 3] > 60;
   let top = H;
   let bottom = 0;
@@ -91,15 +211,7 @@ export function prepareNecklace(picture) {
         minX = Math.min(minX, x);
         maxX = Math.max(maxX, x);
       }
-  if (bottom <= top)
-    return {
-      art,
-      cx: W / 2,
-      sideY: H * 0.12,
-      span: W * 0.9,
-      bottom: H,
-      bboxW: W * 0.9,
-    };
+  if (bottom <= top) return plain(art, W, H);
 
   const rows = [];
   for (let y = top; y <= top + (bottom - top) * 0.4; y++) {
@@ -132,8 +244,12 @@ export function prepareNecklace(picture) {
   g.fillStyle = fade;
   g.fillRect(0, 0, W, H);
   // bboxW = the whole cut-out from its leftmost to its rightmost point: the width the Studio's "width (cm)" talks about
+  const pad = Math.round(Math.max(W, H) * 0.1);
+  const shadow = makeShadow(art, span, pad);
   return {
     art,
+    shadow,
+    pad,
     cx: (left + right) / 2,
     sideY,
     span,
@@ -186,6 +302,27 @@ export function createNecklace(picture, { widthCm = null } = {}) {
   let lock = null; // the person we follow: { x, y, size, at } (nose position and eye distance, in pixels)
   let shown = 0; // 0..1, how visible the piece is (fades in on arrival and out on loss)
   let lastNow = null;
+  let yaw = 0; // degrees the head is turned (smoothed): the piece narrows with it
+  let light = null; // smoothed [gain, r, g, b, alpha] of the room's light (see lightOf)
+  const sprites = new Map(); // the piece for each quantised light, so a frame costs one drawImage
+  const spriteFor = (l) => {
+    // quantised, so small changes in the room's light reuse the same sprite
+    const q = [
+      Math.round(l[0] * 25) / 25,
+      Math.round(l[1] / 8) * 8,
+      Math.round(l[2] / 8) * 8,
+      Math.round(l[3] / 8) * 8,
+      Math.round(l[4] * 50) / 50,
+    ];
+    const key = q.join("|");
+    let sprite = sprites.get(key);
+    if (!sprite) {
+      if (sprites.size > 40) sprites.clear();
+      sprite = makeSprite(piece, q);
+      sprites.set(key, sprite);
+    }
+    return sprite;
+  };
 
   /** Picks the one face to dress. Closest wins, and we stay with that person unless someone else is clearly closer. */
   function choose(faces, W, H, now) {
@@ -286,6 +423,7 @@ export function createNecklace(picture, { widthCm = null } = {}) {
     if (picked && !picked.same) {
       // somebody new in front of the camera: forget the last person's measurements
       profile.reset();
+      yaw = 0;
     }
     const fresh = picked ? picked.f.map(px) : null;
     const m = fresh ? measure(fresh) : null;
@@ -294,6 +432,7 @@ export function createNecklace(picture, { widthCm = null } = {}) {
     let frontal = false;
     if (fresh) {
       const turn = headPose(aux.matrices?.[picked.i]?.data);
+      if (turn) yaw = mix(yaw, turn.yaw, 0.3);
       frontal =
         !turn ||
         (Math.abs(turn.yaw) < FRONTAL.yaw &&
@@ -394,11 +533,26 @@ export function createNecklace(picture, { widthCm = null } = {}) {
       oy = s.y - faceShoulders.y;
     }
 
-    const art = piece.art;
+    // the room's light: measured a few times a second by the screen (aux.ambient), eased in so it never flickers
+    const room = aux.ambient?.(now);
+    if (room) {
+      const target = lightOf(room);
+      const k = 1 - Math.exp(-dt / 500);
+      light = light ? light.map((v, i) => mix(v, target[i], k)) : target;
+    }
+    const sprite = spriteFor(light ?? [1, 128, 128, 128, 0]);
     const scale = (at.w / piece.span) * (fit.size / 100);
     const y = at.y - (fit.up / 100) * H;
+    // a head turned away makes the piece narrower, like a real one seen from the side (45° turn → about 3/4 as wide)
+    const squeeze = clamp(
+      Math.cos((Math.abs(yaw) * 0.9 * Math.PI) / 180),
+      0.6,
+      1,
+    );
     ctx.save();
     ctx.globalAlpha = shown;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.beginPath(); // everything except the face, so the chin stays in front
     ctx.rect(0, 0, W, H);
     OVAL.forEach((i, n) =>
@@ -410,15 +564,13 @@ export function createNecklace(picture, { widthCm = null } = {}) {
     ctx.clip("evenodd");
     ctx.translate(at.x, y);
     ctx.rotate(at.a);
-    ctx.shadowColor = "rgba(0,0,0,0.38)";
-    ctx.shadowBlur = at.w * 0.04;
-    ctx.shadowOffsetY = at.w * 0.025;
+    ctx.scale(squeeze, 1);
     ctx.drawImage(
-      art,
-      -piece.cx * scale,
-      -piece.sideY * scale,
-      art.width * scale,
-      art.height * scale,
+      sprite,
+      -(piece.cx + piece.pad) * scale,
+      -(piece.sideY + piece.pad) * scale,
+      sprite.width * scale,
+      sprite.height * scale,
     );
     ctx.restore();
     return y + (piece.bottom - piece.sideY) * scale > H ? "back" : "ok";

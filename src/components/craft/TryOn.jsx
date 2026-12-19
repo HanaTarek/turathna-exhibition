@@ -144,7 +144,29 @@ export function TryOn({ config, alt, labels, onClose }) {
       const ctx = canvas.getContext("2d");
       let lastTime = -1;
       let count = 0;
-      const aux = { matrices: undefined };
+      // the average colour of the camera picture, a few times a second: the necklace is darkened / tinted to match it
+      const tiny = document.createElement("canvas");
+      tiny.width = 32;
+      tiny.height = 18;
+      const tinyCtx = tiny.getContext("2d", { willReadFrequently: true });
+      let ambient = null;
+      let ambientAt = -Infinity;
+      const getAmbient = (now) => {
+        if (now - ambientAt < 300) return ambient;
+        ambientAt = now;
+        try {
+          tinyCtx.drawImage(video, 0, 0, tiny.width, tiny.height);
+          const { data } = tinyCtx.getImageData(0, 0, tiny.width, tiny.height);
+          const sum = [0, 0, 0];
+          for (let i = 0; i < data.length; i += 4)
+            for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+          ambient = sum.map((v) => v / (data.length / 4));
+        } catch {
+          ambient = null;
+        }
+        return ambient;
+      };
+      const aux = { matrices: undefined, ambient: getAmbient };
       const frame = () => {
         raf = requestAnimationFrame(frame);
         if (video.readyState < 2 || video.currentTime === lastTime) return;
