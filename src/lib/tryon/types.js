@@ -82,5 +82,6 @@ export function resolveTryOn(product) {
   if (!type) return null;
   // worn items need a transparent cut-out: a normal photo would paste its background over the visitor
   const image = product.tryOnImage ?? (type.cutout ? null : product.poster);
-  return image ? { ...type, id, image } : null;
+  // widthCm = the real width of the cut-out (Studio field): lets the necklace be drawn at its true size
+  return image ? { ...type, id, image, widthCm: product.tryOnWidthCm ?? null } : null;
 }

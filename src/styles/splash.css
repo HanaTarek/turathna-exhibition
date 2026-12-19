@@ -76,7 +76,7 @@
   height: 34vh;
   margin: -17vh 0 0 -17vh;
   border-radius: 50%;
-  border: 0.35vh solid rgba(200, 144, 47, 0.6);
+  border: 0.35vh solid rgba(199, 141, 45, 0.6);
   animation: rip 5.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
 }
 
@@ -97,7 +97,7 @@
 .hint span {
   font: 500 max(1.9vh, 13px) var(--font);
   letter-spacing: 0.14em;
-  color: #8a5a12;
+  color: var(--ink-accent);
 }
 .hand {
   position: relative;
@@ -147,21 +147,40 @@
   pointer-events: none;
 }
 .loader-shape {
-  width: 140px;
+  width: 168px;
   height: auto;
   margin-bottom: 24px;
   overflow: visible;
   fill: none;
-  stroke: var(--gold);
-  stroke-width: 11;
-  animation: loader-pulse 2s ease-in-out infinite;
+  stroke: var(--gold); /* the gold-tone version (the waiting hint); the duo-tone version colours its own paths */
+  stroke-width: 46;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: loader-pulse 3.2s ease-in-out infinite;
+}
+/* the lotus draws itself line by line (outer petals first, the crown last), holds, fades and starts again */
+.loader-shape path {
+  stroke-dasharray: 1 2;
+  animation: lotus-draw 3.2s ease-in-out infinite both;
+}
+.loader-shape path:nth-child(2) { animation-delay: 0s; }
+.loader-shape path:nth-child(3),
+.loader-shape path:nth-child(5) { animation-delay: 0.15s; }
+.loader-shape path:nth-child(6),
+.loader-shape path:nth-child(7) { animation-delay: 0.3s; }
+.loader-shape path:nth-child(4) { animation-delay: 0.45s; }
+.loader-shape path:nth-child(1) { animation-delay: 0.6s; }
+@keyframes lotus-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  50%, 84% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
 }
 .loader b {
   font: 800 20px / 1.6 var(--font);
 }
 .loader span {
   font: 500 14px var(--font);
-  color: #8a5a12;
+  color: var(--ink-accent);
 }
 .loader-bar {
   width: min(220px, 60vw);
@@ -169,7 +188,7 @@
   margin-top: 20px;
   overflow: hidden;
   border-radius: 2px;
-  background: rgba(200, 144, 47, 0.25);
+  background: rgba(199, 141, 45, 0.25);
 }
 .loader-bar i {
   display: block;
@@ -180,14 +199,99 @@
 }
 @keyframes loader-pulse {
   50% {
-    transform: scale(1.07);
+    transform: scale(1.05);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .loader-shape {
+  .loader-shape,
+  .loader-shape path {
     animation: none;
   }
 }
+/* the loading screen after the touch: same cream background as the first one, a different design —
+   a gold ring that fills up around a breathing lotus (the ring is the progress) */
+.hall-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+  margin-bottom: 26px;
+}
+.hall-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(199, 141, 45, 0.45);
+  animation: hall-ripple 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.hall-ring__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+}
+.hall-ring__track {
+  stroke: rgba(199, 141, 45, 0.22);
+  stroke-width: 2.4;
+}
+.hall-ring__bar {
+  stroke: var(--gold);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 0.45s ease;
+}
+.hall-lotus {
+  width: 92px;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 64;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: hall-breathe 2.6s ease-in-out infinite;
+}
+.loader-pct {
+  margin-top: 12px;
+  font: 800 18px / 1 var(--font);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  color: var(--ink-accent);
+}
+@keyframes hall-breathe {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.8;
+  }
+}
+@keyframes hall-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hall-lotus,
+  .hall-ring::after {
+    animation: none;
+  }
+  .hall-ring::after {
+    display: none;
+  }
+  .hall-ring__bar {
+    transition: none;
+  }
+}
+
 /* splash → hall loading screen: same look, shown only while .entering */
 .ready.entering .loader-enter {
   opacity: 1;

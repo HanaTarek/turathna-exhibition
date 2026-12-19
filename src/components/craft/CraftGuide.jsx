@@ -115,7 +115,18 @@ export function CraftGuide({ guide, title, sub, kindsTitle }) {
               <ul className="rg-kinds" aria-label={kindsTitle}>
                 {guide.about.kinds.map((k) => (
                   <li key={k.id} className="rg-kind">
-                    <WovenArt seed={k.art} className="rg-kind__art" />
+                    {k.image ? (
+                      <img
+                        className="rg-kind__art rg-kind__art--photo"
+                        src={k.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    ) : (
+                      <WovenArt seed={k.art} className="rg-kind__art" />
+                    )}
                     <strong>{pick(k.name, lang)}</strong>
                     <p>{pick(k.text, lang)}</p>
                   </li>

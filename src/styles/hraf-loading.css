@@ -29,7 +29,7 @@
   overflow: hidden;
   direction: ltr;
   pointer-events: none;
-  background: rgba(200, 144, 47, 0.18);
+  background: rgba(199, 141, 45, 0.18);
 }
 .hl-topbar::before {
   content: "";
@@ -54,14 +54,14 @@
    paints over it, so loading → loaded is one continuous picture. */
 .craft__photo {
   isolation: isolate; /* own stacking context, so the lotus below can sit UNDER the photo but ABOVE the paper tone */
-  background: linear-gradient(160deg, #f7ddb8, #eed0a0);
+  background: linear-gradient(160deg, var(--sand), var(--sand-lo));
 }
 .craft__photo::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 506 480'%3E%3Cpath fill='none' stroke='%23c8902f' stroke-width='9' stroke-linejoin='round' d='M255.94 424.519C243.44 317.55 371.94 134.049 483.94 272.519C483.94 272.519 306.94 186.552 255.94 424.519ZM242.94 454.552L249.44 444.052C249.44 444.052 249.44 258.052 277.44 248.552C320.94 213.552 358.94 114.552 415.44 96.5518C415.44 96.5518 322.44 60.0518 277.44 161.552C277.44 161.552 273.94 70.0547 242.44 31.5547C242.44 31.5547 205.44 93.0547 207.94 161.552C207.94 161.552 177.94 64.0547 68.4399 96.5518C127.44 117.055 181.44 238.055 207.94 248.552C207.94 248.552 242.94 293.055 236.44 444.052L242.94 454.552ZM197.44 120.555C197.44 120.555 166.44 58.0547 137.44 55.0547C137.44 55.0547 165.94 30.0547 201.44 37.0547C214.94 16.0547 216.44 31.5547 242.44 3.55469C263.44 23.5547 278.94 21.0547 281.94 37.0547C281.94 37.0547 326.94 31.5547 345.44 55.5547C345.44 55.5547 304.44 80.5547 286.94 120.555C286.94 120.555 278.44 55.5547 242.44 13.0547C242.44 13.0547 204.44 56.5547 197.44 120.555ZM230.94 424.519C249.44 314.555 110.44 139.055 1.93988 272.519C16.9399 261.555 188.94 198.555 230.94 424.519Z'/%3E%3C/svg%3E") center / 30% auto no-repeat;
+  background: var(--lotus-line) center / 30% auto no-repeat;
   opacity: 0.4;
   animation: hl-breathe 2.6s ease-in-out calc(var(--i) * -0.5s) infinite;
 }
@@ -83,7 +83,7 @@
   display: block;
   max-width: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(200, 144, 47, 0.16), rgba(200, 144, 47, 0.32), rgba(200, 144, 47, 0.16));
+  background: linear-gradient(90deg, rgba(199, 141, 45, 0.16), rgba(199, 141, 45, 0.32), rgba(199, 141, 45, 0.16));
   background-size: 200% 100%;
   animation: hl-shimmer 1.8s linear infinite;
 }
@@ -125,12 +125,12 @@
   gap: calc(var(--u) * 1.6);
   margin: 0;
   padding: calc(var(--u) * 1) calc(var(--u) * 3);
-  border: max(calc(var(--u) * 0.3), 2px) solid var(--gold);
+  border: max(calc(var(--u) * 0.3), 2px) solid var(--gold-line);
   border-radius: 999px;
   background: rgba(252, 231, 205, 0.96);
-  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(15, 65, 99, 0.18);
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(3, 52, 75, 0.18);
   font: 700 max(var(--fs-hint), 14px) / 1.3 var(--font);
-  color: var(--ink-gold);
+  color: var(--ink-accent);
   /* waits a beat before appearing, so a fast load never flashes a message the visitor cannot even read */
   animation: hl-pop 0.45s var(--out) 0.4s backwards;
 }
@@ -145,32 +145,36 @@
   from { opacity: 0; }
 }
 /* the stuck message is the one that matters: navy, so it stands out from the calm gold */
-.hl-status[data-stage="2"] { color: var(--navy); border-color: var(--navy); }
+.hl-status[data-stage="2"] { color: var(--teal-deep); border-color: var(--teal); }
 
-/* the lotus draws its outline, fills with gold, then fades and starts again (the SVG path has pathLength="1") */
+/* the gold lotus draws its lines in, holds, then fades and starts again (every path has pathLength="1") */
 .hl-lotus {
   flex: none;
-  width: max(calc(var(--u) * 4.6), 24px);
+  width: max(calc(var(--u) * 6.4), 32px);
   height: auto;
-  fill: var(--gold);
-  fill-opacity: 0;
+  fill: none;
   stroke: var(--gold);
-  stroke-width: 14;
+  stroke-width: 100;
   stroke-linejoin: round;
   stroke-linecap: round;
   overflow: visible;
 }
 .hl-lotus path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: hl-draw 2.6s ease-in-out infinite;
+  stroke-dasharray: 1 2;
+  animation: hl-draw 2.6s ease-in-out infinite both;
 }
+.hl-lotus path:nth-child(2) { animation-delay: 0s; }
+.hl-lotus path:nth-child(3),
+.hl-lotus path:nth-child(5) { animation-delay: 0.12s; }
+.hl-lotus path:nth-child(6),
+.hl-lotus path:nth-child(7) { animation-delay: 0.24s; }
+.hl-lotus path:nth-child(4) { animation-delay: 0.36s; }
+.hl-lotus path:nth-child(1) { animation-delay: 0.48s; }
 @keyframes hl-draw {
-  0%   { stroke-dashoffset: 1; fill-opacity: 0; stroke-opacity: 1; }
-  55%  { stroke-dashoffset: 0; fill-opacity: 0; stroke-opacity: 1; }
-  75%  { stroke-dashoffset: 0; fill-opacity: 0.9; stroke-opacity: 1; }
-  92%  { stroke-dashoffset: 0; fill-opacity: 0.9; stroke-opacity: 1; }
-  100% { stroke-dashoffset: 0; fill-opacity: 0; stroke-opacity: 0; }
+  0%   { stroke-dashoffset: 1; opacity: 1; }
+  55%  { stroke-dashoffset: 0; opacity: 1; }
+  90%  { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
 }
 
 .hl-retry {
@@ -222,6 +226,5 @@ html[data-hl] .hraf:not(.hl) .hraf__hint {
   .hl-lotus path {
     animation: none;
     stroke-dashoffset: 0;
-    fill-opacity: 0.9;
   }
 }

@@ -32,7 +32,7 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
       + *[_type=="startup" && ${NOT_DRAFT} && craft._ref==^._id && defined(video.file)]|order(_createdAt asc){
           "id": _id + "-video", "kind": "startup", "src": ${VID}, "fallback": ${MP4}, "poster": ${POSTER}, "title": name, "message": about },
   "guide": { "about": { "lead": guide.aboutLead, "local": guide.aboutLocal,
-                        "kinds": guide.kinds[]{ "id": _key, name, text } },
+                        "kinds": guide.kinds[]{ "id": _key, name, text, "image": image.asset->url + "?w=800&auto=format" } },
              "materials": guide.materials, "tools": guide.tools, "stages": guide.stages },
   "startups": *[_type=="startup" && ${NOT_DRAFT} && craft._ref==^._id]|order(_createdAt asc){
       "id": _id, name, mark, "logo": logo.asset->url + "?w=400&auto=format", handle, url,
@@ -46,7 +46,7 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
 export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startup->craft->status=="published"][0]{
   "id": _id, name, desc, "image": image.asset->url,
   "poster": image.asset->url + "?w=1000&auto=format", "model": model.asset->url,
-  "tryOn": tryOnType, "tryOnImage": tryOnImage.asset->url + "?w=1000",
+  "tryOn": tryOnType, "tryOnImage": tryOnImage.asset->url + "?w=1000", tryOnWidthCm,
   "specs": { "material": material, "size": size, "technique": technique },
   "startup": startup->{ "id": _id, name, mark, "logo": logo.asset->url + "?w=400&auto=format", handle, url,
       "qr": qr.asset->url + "?w=600&auto=format" },
@@ -54,7 +54,11 @@ export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startu
 }`;
 
 /** Exported so lib/announcements.js can reuse the same project / token / caching rules. */
-export async function query(groq, params = {}, cache = { revalidate: 300, tags: ["crafts"] }) {
+export async function query(
+  groq,
+  params = {},
+  cache = { revalidate: 300, tags: ["crafts"] },
+) {
   if (!projectId)
     throw new Error("CRAFTS_SOURCE=sanity needs SANITY_PROJECT_ID");
   const qs = new URLSearchParams({ query: groq });
@@ -74,10 +78,12 @@ export async function query(groq, params = {}, cache = { revalidate: 300, tags: 
 
 /** A model's CDN address → the same file through this site (see the rewrite in next.config.mjs). */
 const FILES = `https://cdn.sanity.io/files/${projectId}/${dataset}/`;
-const viaSite = (url) => (url?.startsWith(FILES) ? `/sanity-models/${url.slice(FILES.length)}` : url);
+const viaSite = (url) =>
+  url?.startsWith(FILES) ? `/sanity-models/${url.slice(FILES.length)}` : url;
 /** Same for the try-on cut-out: the necklace fitting reads its pixels, which needs a picture from our own address. */
 const IMAGES = `https://cdn.sanity.io/images/${projectId}/${dataset}/`;
-const imageViaSite = (url) => (url?.startsWith(IMAGES) ? `/sanity-images/${url.slice(IMAGES.length)}` : url);
+const imageViaSite = (url) =>
+  url?.startsWith(IMAGES) ? `/sanity-images/${url.slice(IMAGES.length)}` : url;
 
 export const sanitySource = {
   async list() {
@@ -88,6 +94,12 @@ export const sanitySource = {
   },
   async getProduct(id) {
     const product = await query(PRODUCT, { id }); // same 5-minute cache + "crafts" tag as the craft pages
-    return product ? { ...product, model: viaSite(product.model), tryOnImage: imageViaSite(product.tryOnImage) } : null;
+    return product
+      ? {
+          ...product,
+          model: viaSite(product.model),
+          tryOnImage: imageViaSite(product.tryOnImage),
+        }
+      : null;
   },
 };

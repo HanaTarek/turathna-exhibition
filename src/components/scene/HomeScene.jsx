@@ -21,7 +21,7 @@ import { Pillow } from "./Pillow";
  */
 export function HomeScene() {
   const layout = useReadyLayout();
-  const { phase } = useKiosk();
+  const { phase, reportHallReady } = useKiosk();
   const { t } = useLanguage();
   const { show } = useInfoCard();
   const reducedMotion = useReducedMotion();
@@ -40,11 +40,12 @@ export function HomeScene() {
     Promise.all(images.map((img) => img.decode().catch(() => undefined))).then(() => {
       if (cancelled) return;
       setHallLoaded(true);
+      reportHallReady(); // lets the loading screen after the touch finish
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reportHallReady]);
   /* the entrance animation starts a moment after the splash lifts */
   const [startedAt, setStartedAt] = useState(null);
   useEffect(() => {

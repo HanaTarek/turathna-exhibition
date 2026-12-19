@@ -7,7 +7,6 @@
 .hraf {
   /* viewport height unit: dynamic where supported (mobile browser bars), classic vh elsewhere */
   --vh: 1vh;
-  --ink-gold: #8a5a12; /* AA-contrast variant of the hall's gold, for small text */
   --fade-in: to right; /* direction of the tagline's rule fade (flipped for RTL below) */
   --fade-out: to left;
 
@@ -143,7 +142,7 @@ html[lang="en"] .hraf__title { font-size: calc(var(--fs-title) * 0.94); }
   gap: calc(var(--u) * 2.2);
   margin: calc(var(--u) * 0.4) 0 0;
   font: 500 var(--fs-tag) / 1.5 var(--font);
-  color: var(--ink-gold);
+  color: var(--ink-accent);
 }
 .hraf__tag::before,
 .hraf__tag::after {
@@ -174,7 +173,7 @@ html[lang="en"] .hraf__title { font-size: calc(var(--fs-title) * 0.94); }
   inset: -6% -12% -2%;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 55%, rgba(236, 196, 104, 0.34), rgba(236, 196, 104, 0) 68%);
+  background: radial-gradient(ellipse at 50% 55%, rgba(234, 186, 102, 0.34), rgba(234, 186, 102, 0) 68%);
 }
 .craft {
   display: flex;
@@ -202,13 +201,13 @@ html[lang="en"] .hraf__title { font-size: calc(var(--fs-title) * 0.94); }
   position: relative;
   aspect-ratio: var(--card-ar);
   overflow: hidden;
-  border: calc(var(--u) * 0.85) solid var(--navy);
+  border: calc(var(--u) * 0.85) solid var(--teal-deep);
   border-radius: calc(var(--u) * 4.4);
   /* cream gap + thin gold ring (as in the artwork), then one soft shadow */
   box-shadow:
     0 0 0 calc(var(--u) * 0.45) var(--cream),
     0 0 0 calc(var(--u) * 0.68) var(--gold),
-    0 calc(var(--u) * 2.2) calc(var(--u) * 4) calc(var(--u) * -1.4) rgba(15, 65, 99, 0.38);
+    0 calc(var(--u) * 2.2) calc(var(--u) * 4) calc(var(--u) * -1.4) rgba(3, 52, 75, 0.38);
   transition: transform 0.25s var(--out), box-shadow 0.3s;
 }
 .craft__photo img,
@@ -282,7 +281,7 @@ html[lang="en"] .hraf__title { font-size: calc(var(--fs-title) * 0.94); }
   border-radius: 999px;
   background: var(--cream);
   font: 800 calc(var(--u) * 2.3) / 1.3 var(--font);
-  color: var(--ink-gold);
+  color: var(--ink-accent);
   text-align: center;
   pointer-events: none;
 }
@@ -300,7 +299,7 @@ html[lang="en"] .hraf__title { font-size: calc(var(--fs-title) * 0.94); }
 html[lang="en"] .craft__label { font-size: calc(var(--fs-label) * 0.85); }
 .craft__teaser {
   font: 500 var(--fs-teaser) / 1.4 var(--font);
-  color: var(--ink-gold);
+  color: var(--ink-accent);
   text-wrap: balance;
 }
 .craft:active .craft__photo { transform: scale(0.975); }
@@ -309,7 +308,7 @@ html[lang="en"] .craft__label { font-size: calc(var(--fs-label) * 0.85); }
   box-shadow:
     0 0 0 calc(var(--u) * 0.45) var(--cream),
     0 0 0 calc(var(--u) * 1) var(--gold2),
-    0 0 calc(var(--u) * 4) rgba(236, 196, 104, 0.7);
+    0 0 calc(var(--u) * 4) rgba(234, 186, 102, 0.7);
 }
 @media (hover: hover) {
   .craft:hover .craft__photo { transform: translateY(calc(var(--u) * -0.7)); }
@@ -326,11 +325,11 @@ html[lang="en"] .craft__label { font-size: calc(var(--fs-label) * 0.85); }
   max-width: min(100%, calc(var(--u) * 124));
   margin: calc(var(--u) * 1) 0 0;
   padding: calc(var(--u) * 1) calc(var(--u) * 3);
-  border: calc(var(--u) * 0.3) solid var(--gold);
+  border: calc(var(--u) * 0.3) solid var(--gold-line);
   border-radius: calc(var(--u) * 3.2);
   background: rgba(252, 231, 205, 0.92);
   font: 700 var(--fs-hint) / 1.4 var(--font);
-  color: var(--ink-gold);
+  color: var(--ink-accent);
   text-align: center;
   text-wrap: balance;
 }
@@ -566,7 +565,7 @@ html.nocur * { cursor: none !important; }
   inset: 0;
   z-index: 0;
   /* brushed-gold metal: sand to cream, with a bright band that sweeps across and a soft glow around it */
-  background: linear-gradient(110deg, #e9cf9f 0%, #f1dcb4 30%, #fff6df 50%, #f1dcb4 70%, #e9cf9f 100%) 100% 0 / 250% 100%;
+  background: linear-gradient(110deg, var(--sand-lo) 0%, var(--sand) 30%, var(--sand-hi) 50%, var(--sand) 70%, var(--sand-lo) 100%) 100% 0 / 250% 100%;
   box-shadow: inset 0 0 calc(var(--u) * 4) rgba(255, 247, 224, 0.55);
   animation: craft-shimmer 1.6s linear infinite;
   pointer-events: none;
@@ -577,7 +576,7 @@ html.nocur * { cursor: none !important; }
   content: "";
   position: absolute;
   inset: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 506 480'%3E%3Cpath fill='none' stroke='%23c8902f' stroke-width='6' stroke-linejoin='round' d='M255.94 424.519C243.44 317.55 371.94 134.049 483.94 272.519C483.94 272.519 306.94 186.552 255.94 424.519ZM242.94 454.552L249.44 444.052C249.44 444.052 249.44 258.052 277.44 248.552C320.94 213.552 358.94 114.552 415.44 96.5518C415.44 96.5518 322.44 60.0518 277.44 161.552C277.44 161.552 273.94 70.0547 242.44 31.5547C242.44 31.5547 205.44 93.0547 207.94 161.552C207.94 161.552 177.94 64.0547 68.4399 96.5518C127.44 117.055 181.44 238.055 207.94 248.552C207.94 248.552 242.94 293.055 236.44 444.052L242.94 454.552ZM197.44 120.555C197.44 120.555 166.44 58.0547 137.44 55.0547C137.44 55.0547 165.94 30.0547 201.44 37.0547C214.94 16.0547 216.44 31.5547 242.44 3.55469C263.44 23.5547 278.94 21.0547 281.94 37.0547C281.94 37.0547 326.94 31.5547 345.44 55.5547C345.44 55.5547 304.44 80.5547 286.94 120.555C286.94 120.555 278.44 55.5547 242.44 13.0547C242.44 13.0547 204.44 56.5547 197.44 120.555ZM230.94 424.519C249.44 314.555 110.44 139.055 1.93988 272.519C16.9399 261.555 188.94 198.555 230.94 424.519Z'/%3E%3C/svg%3E") center / var(--lotus-size) auto no-repeat;
+  background: var(--lotus-line) center / var(--lotus-size) auto no-repeat;
   opacity: 0.26;
   animation: craft-breathe 3s ease-in-out infinite;
 }
@@ -609,14 +608,14 @@ html.nocur * { cursor: none !important; }
   height: max(48px, calc(var(--u) * 7.4));
   border: calc(var(--u) * 0.4) solid var(--gold);
   border-radius: 50%;
-  background: var(--navy);
-  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(15, 65, 99, 0.35);
+  background: var(--teal);
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(3, 52, 75, 0.35);
 }
 .craft__spinner::before {
   content: "";
   position: absolute;
   inset: 24%;
-  border: max(2.5px, calc(var(--u) * 0.45)) solid rgba(236, 196, 104, 0.22);
+  border: max(2.5px, calc(var(--u) * 0.45)) solid rgba(234, 186, 102, 0.22);
   border-top-color: var(--gold2);
   border-radius: 50%;
   animation: craft-spin 0.85s linear infinite;

@@ -15,7 +15,7 @@
   /* the top padding also clears a phone's notch / status bar (0 on a kiosk) */
   padding: calc(var(--ann-fs) * 0.55 + env(safe-area-inset-top, 0px)) calc(var(--u) * 4) calc(var(--ann-fs) * 0.55);
   overflow: hidden;
-  background: linear-gradient(90deg, var(--navy), var(--navy2)); /* what shows while the photo arrives, or when there is none */
+  background: linear-gradient(90deg, var(--teal), var(--teal3)); /* what shows while the photo arrives, or when there is none */
   color: #fff;
   text-align: center;
   animation: ann-in 0.5s ease backwards;
@@ -38,7 +38,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(15, 65, 99, 0.86), rgba(15, 65, 99, 0.72) 50%, rgba(15, 65, 99, 0.86));
+  background: linear-gradient(90deg, rgba(7, 86, 90, 0.86), rgba(7, 86, 90, 0.72) 50%, rgba(7, 86, 90, 0.86));
 }
 .ann__body {
   display: flex;
@@ -113,7 +113,7 @@
 
 /* loading placeholder: the same ribbon in the cards' paper tone, with two grey bars ------------------------------ */
 .ann--sk {
-  background: linear-gradient(160deg, #f7ddb8, #eed0a0);
+  background: linear-gradient(160deg, var(--sand), var(--sand-lo));
   pointer-events: none;
   grid-auto-flow: column;
   gap: calc(var(--ann-fs) * 0.9);

@@ -6,6 +6,11 @@ import { createNecklace } from "@/lib/tryon/necklace";
 
 const IDLE_CLOSE_MS = 3 * 60 * 1000; // kiosk: never leave the camera on for a visitor who walked away
 const START = { x: 50, y: 70, size: 70, turn: 0, tilt: 60 };
+// the necklace looks for up to 3 people (so it can pick the closest one and match shoulders to the right face) and accepts
+// weaker detections, which keeps it on during fast movement and with a hijab (see landmarker.js).
+// The face model also returns each head's pose, so the visitor is only measured while facing the camera (profile.js).
+const FACE_MANY = { max: 3, loose: true, matrix: true };
+const BODY_MANY = { max: 3, loose: true };
 
 /**
  * Live camera try-on. Mounted only after the visitor presses "Try it on", so the camera and the AI model are never
@@ -25,7 +30,11 @@ export function TryOn({ config, alt, labels, onClose }) {
   const [detail, setDetail] = useState(""); // the browser's own error, shown to developers only
   const [full, setFull] = useState(false);
   const [rug, setRug] = useState(START);
-  const [fit, setFit] = useState({ size: 100, up: 0 });
+  // covered = hijab / scarf: show the whole chain. null = decided by the engine from the colour under the chin (autoCovered),
+  // true / false = the visitor pressed the button
+  const [fit, setFit] = useState({ size: 100, up: 0, covered: null });
+  const [autoCovered, setAutoCovered] = useState(false);
+  const covered = fit.covered ?? autoCovered;
   const fitRef = useRef(fit);
   const pointers = useRef(new Map());
   const rootRef = useRef(null);
@@ -34,6 +43,21 @@ export function TryOn({ config, alt, labels, onClose }) {
     fitRef.current = fit;
     closeRef.current = onClose;
   });
+
+  // The pop-up around us can close BEFORE this component is removed: a tap outside it, Esc or the browser's Back button
+  // hide the native <dialog> at once, but React only removes us after the route change has finished (slow or interrupted:
+  // the camera would keep running behind a pop-up that is already gone). So the camera follows the dialog, not the router.
+  useEffect(() => {
+    const dialog = rootRef.current?.closest("dialog");
+    if (!dialog) return; // the standalone product page: no dialog, unmounting is enough
+    const release = () => closeRef.current();
+    dialog.addEventListener("close", release);
+    dialog.addEventListener("cancel", release);
+    return () => {
+      dialog.removeEventListener("close", release);
+      dialog.removeEventListener("cancel", release);
+    };
+  }, []);
 
   // on the product's own page there is a header above the card: bring the camera and its buttons into view
   useEffect(() => {
@@ -65,6 +89,8 @@ export function TryOn({ config, alt, labels, onClose }) {
     const video = videoRef.current;
     const stop = () => {
       cancelAnimationFrame(raf);
+      video.pause();
+      video.srcObject = null; // let go of the stream BEFORE its tracks are stopped
       stopStream(stream);
       stream = undefined;
     };
@@ -76,7 +102,8 @@ export function TryOn({ config, alt, labels, onClose }) {
       try {
         // one request at a time, waits for the previous stream to be released, retries a busy camera (see camera.js)
         stream = await openCamera(facing, () => !alive);
-        if (!stream || !alive) return;
+        if (!stream) return;
+        if (!alive) return stop(); // we were removed while the camera was starting: give it back
         const videoTrack = stream.getVideoTracks()[0];
         // another app took the camera while we were using it
         videoTrack.addEventListener("ended", () => {
@@ -89,18 +116,24 @@ export function TryOn({ config, alt, labels, onClose }) {
         await video.play();
         if (config.kind === "floor") return alive && setStatus("live");
 
+        const necklace = config.id === "necklace";
         const picture = new window.Image();
         picture.src = config.image;
-        const [landmarker] = await Promise.all([
-          loadLandmarker(config.model),
+        // everything the try-on needs is loaded BEFORE it goes live (the pose model used to load afterwards: blank video)
+        const [landmarker, body] = await Promise.all([
+          loadLandmarker(config.model, necklace ? FACE_MANY : undefined),
+          // the shoulders make the fit better, but the necklace works without them
+          necklace ? loadLandmarker("pose", BODY_MANY).catch(() => null) : null,
           picture.decode(),
         ]);
         if (!alive) return;
         setStatus("live");
-        if (config.id !== "necklace") return track(landmarker, picture);
-        // the shoulders make the fit better, but the necklace works without them
-        const body = await loadLandmarker("pose").catch(() => null);
-        if (alive) trackNecklace(landmarker, body, createNecklace(picture));
+        if (!necklace) return track(landmarker, picture);
+        trackNecklace(
+          landmarker,
+          body,
+          createNecklace(picture, { widthCm: config.widthCm }),
+        );
       } catch (e) {
         stop();
         if (!alive) return;
@@ -115,6 +148,47 @@ export function TryOn({ config, alt, labels, onClose }) {
       const ctx = canvas.getContext("2d");
       let lastTime = -1;
       let count = 0;
+      // the colour of a patch of the camera picture, for the "is the neck covered?" check: the picture is copied to a
+      // tiny canvas (at most once per camera frame, and only when the necklace asks, a few times a second)
+      const tiny = document.createElement("canvas");
+      const tinyCtx = tiny.getContext("2d", { willReadFrequently: true });
+      let tinyOf = -1;
+      const sample = (x, y, r) => {
+        const { videoWidth: vw, videoHeight: vh } = video;
+        if (!vw || !vh) return null;
+        if (tinyOf !== lastTime) {
+          tiny.width = 96;
+          tiny.height = Math.max(1, Math.round((96 * vh) / vw));
+          tinyCtx.drawImage(video, 0, 0, tiny.width, tiny.height);
+          tinyOf = lastTime;
+        }
+        const k = tiny.width / vw;
+        const cx = Math.round(x * k);
+        const cy = Math.round(y * k);
+        const rr = Math.max(1, Math.round(r * k));
+        if (
+          cx - rr < 0 ||
+          cy - rr < 0 ||
+          cx + rr >= tiny.width ||
+          cy + rr >= tiny.height
+        )
+          return null; // outside the picture
+        try {
+          const { data } = tinyCtx.getImageData(
+            cx - rr,
+            cy - rr,
+            2 * rr + 1,
+            2 * rr + 1,
+          );
+          const sum = [0, 0, 0];
+          for (let i = 0; i < data.length; i += 4)
+            for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+          return sum.map((v) => v / (data.length / 4));
+        } catch {
+          return null;
+        }
+      };
+      const aux = { matrices: undefined, sample };
       const frame = () => {
         raf = requestAnimationFrame(frame);
         if (video.readyState < 2 || video.currentTime === lastTime) return;
@@ -123,22 +197,17 @@ export function TryOn({ config, alt, labels, onClose }) {
         if (canvas.width !== W) canvas.width = W;
         if (canvas.height !== H) canvas.height = H;
         const now = performance.now();
-        const facePoints = face.detectForVideo(video, now).faceLandmarks?.[0];
-        // shoulders move slowly: every third frame is enough and keeps slower devices smooth
-        const bodyPoints =
-          body && count++ % 3 === 0
-            ? body.detectForVideo(video, now).landmarks?.[0]
+        const seen = face.detectForVideo(video, now); // everybody in view; necklace.js picks one
+        const faces = seen.faceLandmarks;
+        aux.matrices = seen.facialTransformationMatrixes;
+        // every second frame is enough for the bodies and keeps slower devices smooth
+        const bodies =
+          body && count++ % 2 === 0
+            ? body.detectForVideo(video, now).landmarks
             : undefined;
         ctx.clearRect(0, 0, W, H);
-        const state = draw(
-          ctx,
-          facePoints,
-          bodyPoints,
-          W,
-          H,
-          fitRef.current,
-          now,
-        );
+        const state = draw(ctx, faces, bodies, W, H, fitRef.current, now, aux);
+        setAutoCovered(draw.covered);
         setFound(state !== "lost");
         setTooClose(state === "back");
       };
@@ -205,7 +274,6 @@ export function TryOn({ config, alt, labels, onClose }) {
     return () => {
       alive = false;
       stop();
-      video.srcObject = null;
     };
   }, [config, facing, attempt]);
 
@@ -357,6 +425,23 @@ export function TryOn({ config, alt, labels, onClose }) {
               <path d="m6 2 3 3-3 3" />
             </svg>
           </button>
+          {live && config.id === "necklace" && (
+            <button
+              type="button"
+              className="rg-try__btn"
+              aria-label={labels.covered}
+              title={labels.covered}
+              aria-pressed={covered}
+              onClick={() =>
+                setFit((f) => ({ ...f, covered: !(f.covered ?? autoCovered) }))
+              }
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a6.5 6.5 0 0 0-6.5 6.5V14c0 2.6 2.2 4.6 6.5 7 4.3-2.4 6.5-4.4 6.5-7V9.5A6.5 6.5 0 0 0 12 3Z" />
+                <path d="M9 11a3 3 0 0 1 6 0v1.5a3 3 0 0 1-6 0Z" />
+              </svg>
+            </button>
+          )}
           {live && (
             <button
               type="button"

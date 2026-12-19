@@ -41,7 +41,36 @@ export function KioskProvider({ children }) {
     phaseRef.current = next;
     setPhase(next);
   }, []);
-  /* ---- splash → loading screen (until the hall images are ready) → hall ---- */
+  /* ---- hall images: start downloading as soon as the splash is on screen (never before, so the first loader only
+          waits for the logo + frame), and report progress for the loading screen shown after the touch ---- */
+  const [hallProgress, setHallProgress] = useState(0);
+  const hallRef = useRef(null);
+  const loadHall = useCallback(() => {
+    if (!hallRef.current) {
+      let done = 0;
+      hallRef.current = Promise.all(
+        HALL_ASSETS.map((src) =>
+          decodeImage(src).then(() => {
+            done += 1;
+            setHallProgress(done / HALL_ASSETS.length);
+          }),
+        ),
+      );
+    }
+    return hallRef.current;
+  }, []);
+  useEffect(() => {
+    if (assetsReady) loadHall();
+  }, [assetsReady, loadHall]);
+  /* <HomeScene/> reports here once every image it really shows (backdrop, carpet, cabinet, pillows) is decoded */
+  const hallDom = useRef(null);
+  if (!hallDom.current) {
+    let resolve;
+    const promise = new Promise((r) => (resolve = r));
+    hallDom.current = { promise, resolve };
+  }
+  const reportHallReady = useCallback(() => hallDom.current.resolve(), []);
+  /* ---- splash → loading screen (until ALL the hall images are ready) → hall ---- */
   const [entering, setEntering] = useState(false);
   const enteringRef = useRef(false);
   const goHome = useCallback(async () => {
@@ -49,14 +78,14 @@ export function KioskProvider({ children }) {
     if (enteringRef.current || phaseRef.current === "home") return;
     enteringRef.current = true;
     setEntering(true);
-    const images = Promise.all(HALL_ASSETS.map(decodeImage));
-    await Promise.all([Promise.race([images, wait(TIMING.loaderMaxWaitMs)]), wait(TIMING.enterMinMs)]);
+    const hall = Promise.all([loadHall(), hallDom.current.promise]);
+    await Promise.all([Promise.race([hall, wait(TIMING.hallMaxWaitMs)]), wait(TIMING.enterMinMs)]);
     changePhase("home");
     await wait(TIMING.enterCoverMs);
     markActivity();
     enteringRef.current = false;
     setEntering(false);
-  }, [changePhase, markActivity]);
+  }, [changePhase, loadHall, markActivity]);
   /* ---- loading finished: start counting idle time from now ---- */
   useEffect(() => {
     readyRef.current = assetsReady;
@@ -98,7 +127,7 @@ export function KioskProvider({ children }) {
       const idle = performance.now() - lastActivity.current;
       setCursorHidden(idle > TIMING.cursorHideMs);
       const limit = phaseRef.current === "splash" ? TIMING.splashAutoMs : TIMING.homeIdleMs;
-      if (idle > limit) {
+      if (limit && idle > limit) {
         markActivity();
         if (phaseRef.current === "splash") goHome();
         else changePhase("splash");
@@ -115,8 +144,8 @@ export function KioskProvider({ children }) {
     if (active?.closest(".dock, .lang-toggle")) active.blur();
   }, [phase, hideInfo, setLang]);
   const value = useMemo(
-    () => ({ phase, entering, assetsReady, progress, cursorHidden, viaKeyRef, goHome, markActivity }),
-    [phase, entering, assetsReady, progress, cursorHidden, goHome, markActivity],
+    () => ({ phase, entering, assetsReady, progress, hallProgress, cursorHidden, viaKeyRef, goHome, markActivity, reportHallReady }),
+    [phase, entering, assetsReady, progress, hallProgress, cursorHidden, goHome, markActivity, reportHallReady],
   );
   return <KioskContext.Provider value={value}>{children}</KioskContext.Provider>;
 }

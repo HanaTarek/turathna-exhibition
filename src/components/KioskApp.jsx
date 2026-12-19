@@ -7,6 +7,7 @@ import { cx } from "@/lib/cx";
 import { GoldDust } from "./layout/GoldDust";
 import { Logo } from "./layout/Logo";
 import { HomeScene } from "./scene/HomeScene";
+import { HallLoader } from "./splash/HallLoader";
 import { Loader } from "./splash/Loader";
 import { Splash } from "./splash/Splash";
 import { Dock } from "./ui/Dock";
@@ -30,7 +31,7 @@ export function KioskApp() {
  */
 function KioskShell() {
   const { layout } = useLayout();
-  const { phase, entering, assetsReady, progress, cursorHidden } = useKiosk();
+  const { phase, entering, assetsReady, progress, hallProgress, cursorHidden } = useKiosk();
   return (
     <div
       className={cx("kiosk", phase === "home" && "is-home", layout && assetsReady && "ready", cursorHidden && "nocur", entering && "entering")}
@@ -43,15 +44,18 @@ function KioskShell() {
           : undefined
       }
     >
+      {/* first loading screen: waits only for the logo + the frame, so "touch to begin" appears quickly */}
       <Loader progress={progress} done={Boolean(layout) && assetsReady} />
-      {/* between splash and hall (mounted once the first loading screen is done) */}
-      {layout && assetsReady && <Loader className="loader-enter" done={!entering} />}
+      {/* after the touch: stays until the whole hall (backdrop, carpet, cabinet, pillows) is ready */}
+      {layout && assetsReady && <HallLoader progress={hallProgress} done={!entering} />}
       {/* nothing is drawn before the first client measurement (kiosk screens, no SEO content to lose) */}
       {layout && (
         <>
           <GoldDust />
           <Splash />
-          <HomeScene />
+          {/* the hall is only mounted once the splash is ready: its images download behind "touch to begin",
+              not at the same time as the logo and the frame */}
+          {assetsReady && <HomeScene />}
           <LangToggle className="ui" />
           <Dock />
           <Logo />

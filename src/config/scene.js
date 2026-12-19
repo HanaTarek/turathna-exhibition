@@ -5,7 +5,7 @@
 /** Files must live in /public/images (see public/images/README.md). */
 export const ASSETS = {
   hall: "/images/hall-v2.webp", // your hall photo (converted from hall.png: 2.4 MB → ~0.2 MB)
-  logo: "/images/logo-v2.webp",
+  logo: "/images/logo.webp",
   carpet: "/images/carpet.webp",
   cabinet: "/images/cabinet.webp",
   pillows: [
@@ -68,8 +68,9 @@ export const PILLOWS = [
 ];
 /** Timings (ms). */
 export const TIMING = {
-  /** splash → home automatically after this much inactivity */
-  splashAutoMs: 18_000,
+  /** splash → home automatically after this much inactivity. 0 = never: the visitor has to touch "touch to begin"
+   *  (an automatic start made the loading screen appear by itself, e.g. while a slow network was still drawing the frame) */
+  splashAutoMs: 0,
   /** home → splash after this much inactivity */
   homeIdleMs: 50_000,
   /** hide the mouse cursor after this much inactivity */
@@ -80,8 +81,11 @@ export const TIMING = {
   toastMs: 2_200,
   keyboardFocusDelayMs: 2_700,
   fontsMaxWaitMs: 2_500,
-  /** the loading screen never stays longer than this */
-  loaderMaxWaitMs: 12_000,
+  /** the first loading screen (logo + frame) never stays longer than this; long enough for a slow 3G connection */
+  loaderMaxWaitMs: 40_000,
+  /** the loading screen after the touch waits for the whole hall (backdrop included) up to this long, so a slow
+   *  connection never opens the hall without its background; a broken image never blocks, only a very slow one */
+  hallMaxWaitMs: 60_000,
   /** splash → hall: the loading screen shows at least this long… */
   enterMinMs: 800,
   /** …and stays this long after the switch, while the hall fades in behind it */

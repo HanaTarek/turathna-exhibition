@@ -44,13 +44,14 @@
 .btn {
   min-height: max(calc(var(--Hu) * 0.056), 48px);
   padding: 0 max(calc(var(--Hu) * 0.022), 20px);
-  border: 0.12vh solid rgba(236, 196, 104, 0.5);
+  border: max(0.16vh, 1.5px) solid var(--frame-gold); /* the frame's gold */
   border-radius: max(calc(var(--Hu) * 0.0125), 12px);
-  background: linear-gradient(180deg, var(--navy2), var(--navy));
-  color: #fff;
+  background: linear-gradient(180deg, var(--teal2) 0%, var(--teal) 55%, var(--teal-deep) 100%); /* the frame's petrol teal */
+  color: var(--on-teal);
   font: 800 max(calc(var(--Hu) * 0.0235), 16px) / 1.2 var(--font);
   white-space: nowrap;
-  box-shadow: 0 0.6vh 1.6vh rgba(15, 65, 99, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  text-shadow: 0 1px 1px rgba(0, 24, 32, 0.45);
+  box-shadow: 0 0.6vh 1.6vh rgba(2, 46, 58, 0.35), inset 0 1px 0 rgba(234, 186, 102, 0.45);
   transition: transform 0.2s, box-shadow 0.3s, border-color 0.3s;
 }
 .is-home .btn {
@@ -71,15 +72,15 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  box-shadow: 0 0 0 0.5vh rgba(236, 196, 104, 0.45), 0 0 3.5vh rgba(236, 196, 104, 0.45);
+  box-shadow: 0 0 0 0.5vh rgba(234, 186, 102, 0.45), 0 0 3.5vh rgba(234, 186, 102, 0.45);
   animation: btnglow 3s ease-in-out 2.9s infinite;
 }
 .btn:hover,
 .btn:focus-visible {
   outline: 0;
   border-color: var(--gold2);
-  box-shadow: 0 0 0 0.5vh rgba(236, 196, 104, 0.5), 0 0 4vh rgba(236, 196, 104, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 0.5vh rgba(234, 186, 102, 0.5), 0 0 4vh rgba(234, 186, 102, 0.4),
+    inset 0 1px 0 rgba(234, 186, 102, 0.45);
 }
 .btn:active {
   transform: scale(0.97);
@@ -93,19 +94,19 @@
   inset-inline-end: max(3vw, 16px);
   min-height: 44px;
   padding: 0 max(2.2vh, 18px);
-  border: max(0.28vh, 2px) solid var(--gold);
+  border: max(0.28vh, 2px) solid var(--gold-line);
   border-radius: max(1.5vh, 12px);
   background: rgba(252, 231, 205, 0.6);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  color: #8f5d12; /* was #a8721a: contrast 3.43, now 4.66 on the cream paper */
+  color: var(--ink-accent); /* teal: 6.7:1 on the cream paper */
   font: 800 max(calc(var(--Hu) * 0.026), 16px) / 1 var(--font);
   transition: transform 0.2s, background 0.3s, box-shadow 0.3s;
 }
 .lang-toggle:hover,
 .lang-toggle:focus-visible {
   background: rgba(252, 231, 205, 0.95);
-  box-shadow: 0 0 3vh rgba(236, 196, 104, 0.5);
+  box-shadow: 0 0 3vh rgba(234, 186, 102, 0.5);
 }
 .lang-toggle:active {
   transform: scale(0.96);
@@ -123,7 +124,7 @@
   border-radius: 5vh;
   background: var(--cream);
   color: var(--navy);
-  border: 0.3vh solid var(--gold);
+  border: 0.3vh solid var(--gold-line);
   font: 800 max(2.6vh, 16px) var(--font);
   white-space: nowrap;
   opacity: 0;
@@ -143,12 +144,12 @@
   top: 0;
   width: min(calc(100vw - 24px), clamp(260px, 25vw, 350px));
   padding: max(1.9vh, 16px) max(2.2vh, 18px);
-  border: max(0.25vh, 2px) solid var(--gold);
+  border: max(0.25vh, 2px) solid var(--gold-line);
   border-radius: max(1.6vh, 14px);
   background: linear-gradient(180deg, rgba(255, 244, 228, 0.97), rgba(252, 231, 205, 0.97));
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  box-shadow: 0 1.2vh 3.4vh rgba(15, 65, 99, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1.2vh 3.4vh rgba(3, 52, 75, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   color: var(--navy);
   text-align: center;
   opacity: 0;
@@ -179,7 +180,7 @@
 .info-card p {
   margin: 0;
   font: 500 max(1.95vh, 14px) / 1.75 var(--font);
-  color: #5b4326;
+  color: rgba(3, 52, 75, 0.86);
 }
 .info-card__close {
   position: absolute;
@@ -189,7 +190,7 @@
   height: 44px;
   border: 0;
   background: none;
-  color: #a8721a;
+  color: var(--ink-accent);
   font: 800 26px / 1 var(--font);
 }
 
@@ -262,14 +263,21 @@
   height: 76%;
   fill: none;
   stroke: var(--gold2);
-  stroke-width: 22;
+  stroke-width: 90;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .btn-shape path {
-  stroke-dasharray: 1;
-  animation: btn-draw 1.4s ease-in-out infinite;
+  stroke-dasharray: 1 2;
+  animation: btn-draw 1.4s ease-in-out infinite both;
 }
+.btn-shape path:nth-child(2) { animation-delay: 0s; }
+.btn-shape path:nth-child(3),
+.btn-shape path:nth-child(5) { animation-delay: 0.06s; }
+.btn-shape path:nth-child(6),
+.btn-shape path:nth-child(7) { animation-delay: 0.12s; }
+.btn-shape path:nth-child(4) { animation-delay: 0.18s; }
+.btn-shape path:nth-child(1) { animation-delay: 0.24s; }
 @keyframes btn-draw {
   0% {
     stroke-dashoffset: 1;

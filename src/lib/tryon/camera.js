@@ -13,13 +13,18 @@
  * Errors that retrying cannot fix (permission denied, no camera) are thrown at once.
  * (5) If the browser's DEFAULT camera still won't start (laptops often list an infrared / virtual camera first), every
  *     other camera on the device is tried by its own id: real webcams first, IR / depth / virtual ones last.
+ *
+ * And the opposite problem, a camera that is never given back (the light stays on, other apps say "camera in use"):
+ * (6) every stream handed out is remembered here until it is stopped, so `stopAllCameras()` can always give back
+ *     whatever is left, and it runs by itself when the page is left (pagehide).
  */
 
-const RETRY_PAUSES = [0, 500, 1200]; // ms before attempt 1, 2, 3
-const SETTLE_MS = 350; // the driver needs a moment to let go of a stream we just stopped
+const RETRY_PAUSES = [0, 600, 1500, 3000]; // ms before attempt 1, 2, 3, 4
+const SETTLE_MS = 800; // the driver needs a moment to let go of a stream we just stopped
 
 let queue = Promise.resolve(); // requests wait for each other here
 let releasedAt = 0;
+const open = new Set(); // every stream handed out and not stopped yet
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -27,16 +32,27 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export function stopStream(stream) {
   if (!stream) return;
   stream.getTracks().forEach((track) => track.stop());
+  open.delete(stream);
   releasedAt = Date.now();
 }
 
+/** Safety net: give back every camera this module ever handed out and nobody stopped. */
+export function stopAllCameras() {
+  [...open].forEach(stopStream);
+}
+if (typeof window !== "undefined")
+  window.addEventListener("pagehide", stopAllCameras);
+
+/** Remember a stream until it is stopped. */
+const handOut = (stream) => {
+  open.add(stream);
+  return stream;
+};
+
 /** Errors a new attempt cannot fix: don't retry, tell the visitor. */
-const FINAL = new Set([
-  "NotAllowedError",
-  "SecurityError",
-  "NotFoundError",
-  "DevicesNotFoundError",
-]);
+// NotFoundError is NOT final: right after a stream was stopped, Chrome / Windows can report "Requested device not found"
+// for a moment, even though the camera is there. It is retried (see acquire) and only believed when it keeps happening.
+const FINAL = new Set(["NotAllowedError", "SecurityError"]);
 
 async function request(facing) {
   const attempts = [
@@ -54,7 +70,7 @@ async function request(facing) {
       return await navigator.mediaDevices.getUserMedia({ audio: false, video });
     } catch (e) {
       last = e;
-      if (FINAL.has(e?.name)) throw e;
+      if (FINAL.has(e?.name)) throw e; // NotFound falls through to the simpler constraints below
     }
   }
   throw last;
@@ -85,6 +101,7 @@ async function fromEachDevice() {
       });
     } catch (e) {
       if (FINAL.has(e?.name)) throw e;
+      // a stale / ghost device id (NotFoundError) or a busy one: try the next camera
     }
   }
   return null;
@@ -104,17 +121,17 @@ async function acquire(facing, cancelled) {
         stopStream(stream); // the visitor left while the camera was starting: give it straight back
         return null;
       }
-      return stream;
+      return handOut(stream);
     } catch (e) {
       if (FINAL.has(e?.name)) throw e;
-      if (i < RETRY_PAUSES.length - 1) continue;
+      if (i < RETRY_PAUSES.length - 1) continue; // busy OR "not found" right after a release: wait and ask again
       const stream = await fromEachDevice();
       if (!stream) throw e;
       if (cancelled()) {
         stopStream(stream);
         return null;
       }
-      return stream;
+      return handOut(stream);
     }
   }
   return null;

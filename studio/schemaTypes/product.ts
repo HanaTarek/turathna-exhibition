@@ -51,6 +51,14 @@ export const product = defineType({
       options: {accept: 'image/png,image/webp'},
       description: 'Front view on a TRANSPARENT background, cropped tight (rug: flat top view; earrings: one earring). Required for everything except rugs.',
     }),
+    defineField({
+      name: 'tryOnWidthCm',
+      title: 'Try-on: real width of the cut-out, in cm (necklaces)',
+      type: 'number',
+      description:
+        'Measure the piece as it appears in the cut-out, from its leftmost to its rightmost point, in centimetres (a necklace is usually 10-18 cm). The try-on then draws it at its real size on every visitor. A cut-out photographed as worn (on a neck bust) looks most natural. Leave empty to size it from the visitor\'s face instead.',
+      validation: (r: any) => r.min(3).max(80),
+    }),
     defineField({name: 'material', title: 'Material', type: 'localeString'}),
     defineField({name: 'size', title: 'Size', type: 'localeString'}),
     defineField({name: 'technique', title: 'Technique', type: 'localeString'}),

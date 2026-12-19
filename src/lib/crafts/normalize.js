@@ -9,7 +9,7 @@
  *   slug, status ("published" | "coming-soon"), order, label (hub card name), title (page heading), teaser, cardImage,
  *   copy      – page headings (see defaults.js for the keys)
  *   videos    – [{ id, kind: "report"|"startup", src, fallback, poster, art, title, message }]
- *   guide     – { about: { lead, local, kinds:[{ id, art, name, text }] } | null, materials:[{name,text}], tools:[…], stages:[…] }
+ *   guide     – { about: { lead, local, kinds:[{ id, art, image, name, text }] } | null, materials:[{name,text}], tools:[…], stages:[…] }
  *   startups  – [{ id, name, mark, logo, handle, url, qr, videoId, about, makes:{ar:[],en:[]}, compare:{makes,style,bestFor}|null }]
  *   products  – [{ id, startup (a startups id or null), art, image, hasModel, name }]   ← CARD fields only
  *
@@ -45,16 +45,27 @@ function locList(value) {
 }
 
 /** `{ name, text }` entries (materials, tools, stages); entries without a name are dropped. */
-const entries = (v) => list(v).map((it) => ({ name: loc(it?.name), text: loc(it?.text) })).filter((it) => !isEmpty(it.name));
+const entries = (v) =>
+  list(v)
+    .map((it) => ({ name: loc(it?.name), text: loc(it?.text) }))
+    .filter((it) => !isEmpty(it.name));
 
 export function normalizeStartup(s) {
   const name = loc(s.name);
   const mark = loc(s.mark);
-  const compare = s.compare ? { makes: loc(s.compare.makes), style: loc(s.compare.style), bestFor: loc(s.compare.bestFor) } : null;
+  const compare = s.compare
+    ? {
+        makes: loc(s.compare.makes),
+        style: loc(s.compare.style),
+        bestFor: loc(s.compare.bestFor),
+      }
+    : null;
   return {
     id: s.id.trim(),
     name,
-    mark: isEmpty(mark) ? { ar: [...name.ar][0] ?? "", en: [...name.en][0] ?? "" } : mark,
+    mark: isEmpty(mark)
+      ? { ar: [...name.ar][0] ?? "", en: [...name.en][0] ?? "" }
+      : mark,
     logo: str(s.logo),
     handle: str(s.handle),
     url: str(s.url),
@@ -62,8 +73,17 @@ export function normalizeStartup(s) {
     videoId: str(s.videoId),
     about: loc(s.about),
     makes: locList(s.makes),
-    compare: compare && Object.values(compare).some((l) => !isEmpty(l)) ? compare : null,
+    compare:
+      compare && Object.values(compare).some((l) => !isEmpty(l))
+        ? compare
+        : null,
   };
+}
+
+/** Real width of the try-on cut-out in cm. Anything that is not a believable size (empty, text, 0, 500) becomes null. */
+function widthCm(v) {
+  const n = Number(v);
+  return n >= 3 && n <= 80 ? n : null; // NaN compares false: null
 }
 
 /**
@@ -84,9 +104,14 @@ export function normalizeProduct(raw) {
     model: str(raw.model),
     tryOn: str(raw.tryOn), // null = work it out (lib/tryon/types.js)
     tryOnImage: str(raw.tryOnImage),
+    tryOnWidthCm: widthCm(raw.tryOnWidthCm),
     name: loc(raw.name),
     desc: loc(raw.desc),
-    specs: { material: loc(raw.specs?.material), size: loc(raw.specs?.size), technique: loc(raw.specs?.technique) },
+    specs: {
+      material: loc(raw.specs?.material),
+      size: loc(raw.specs?.size),
+      technique: loc(raw.specs?.technique),
+    },
     startup: str(raw.startup?.id) ? normalizeStartup(raw.startup) : null,
     craft: { slug, label: isEmpty(label) ? title : label },
   };
@@ -97,7 +122,9 @@ export function normalizeCraft(raw) {
 
   const slug = str(raw.slug);
   if (!slug || !SLUG.test(slug)) {
-    warn(`skipped a craft with an invalid slug: ${JSON.stringify(raw.slug)} (use lowercase letters, digits and hyphens)`);
+    warn(
+      `skipped a craft with an invalid slug: ${JSON.stringify(raw.slug)} (use lowercase letters, digits and hyphens)`,
+    );
     return null;
   }
   const title0 = loc(raw.title);
@@ -131,24 +158,38 @@ export function normalizeCraft(raw) {
     lead: loc(g.about?.lead),
     local: loc(g.about?.local),
     kinds: list(g.about?.kinds)
-      .map((k, i) => ({ id: str(k?.id) ?? `kind-${i + 1}`, art: num(k?.art, i), name: loc(k?.name), text: loc(k?.text) }))
+      .map((k, i) => ({
+        id: str(k?.id) ?? `kind-${i + 1}`,
+        art: num(k?.art, i),
+        name: loc(k?.name),
+        text: loc(k?.text),
+        image: str(k?.image),
+      }))
       .filter((k) => !isEmpty(k.name)),
   };
   const guide = {
-    about: !isEmpty(about.lead) || !isEmpty(about.local) || about.kinds.length ? about : null,
+    about:
+      !isEmpty(about.lead) || !isEmpty(about.local) || about.kinds.length
+        ? about
+        : null,
     materials: entries(g.materials),
     tools: entries(g.tools),
     stages: entries(g.stages),
   };
 
-  const startups = list(raw.startups).filter((s) => str(s?.id)).map(normalizeStartup);
+  const startups = list(raw.startups)
+    .filter((s) => str(s?.id))
+    .map(normalizeStartup);
   const startupIds = new Set(startups.map((s) => s.id));
 
   const products = list(raw.products)
     .filter((p) => str(p?.id))
     .map((p) => {
       const startup = str(p.startup);
-      if (startup && !startupIds.has(startup)) warn(`craft "${slug}": product "${p.id}" points at unknown startup "${startup}"`);
+      if (startup && !startupIds.has(startup))
+        warn(
+          `craft "${slug}": product "${p.id}" points at unknown startup "${startup}"`,
+        );
       // card fields only: everything listed here is sent to the browser for EVERY product on the craft page
       return {
         id: p.id.trim(),
@@ -188,6 +229,6 @@ export function toSummary(craft) {
     label: craft.label,
     teaser: craft.teaser,
     cardImage: craft.cardImage,
-    cardVideo: craft.cardVideo, 
+    cardVideo: craft.cardVideo,
   };
 }
