@@ -7,7 +7,7 @@ import { createNecklace } from "@/lib/tryon/necklace";
 const IDLE_CLOSE_MS = 3 * 60 * 1000; // kiosk: never leave the camera on for a visitor who walked away
 const START = { x: 50, y: 70, size: 70, turn: 0, tilt: 60 };
 // the necklace looks for up to 3 people (so it can pick the closest one and match shoulders to the right face) and accepts
-// weaker detections, which keeps it on during fast movement and with a hijab (see landmarker.js).
+// weaker detections, which keeps it on during fast movement.
 // The face model also returns each head's pose, so the visitor is only measured while facing the camera (profile.js).
 const FACE_MANY = { max: 3, loose: true, matrix: true };
 const BODY_MANY = { max: 3, loose: true };
@@ -30,11 +30,7 @@ export function TryOn({ config, alt, labels, onClose }) {
   const [detail, setDetail] = useState(""); // the browser's own error, shown to developers only
   const [full, setFull] = useState(false);
   const [rug, setRug] = useState(START);
-  // covered = hijab / scarf: show the whole chain. null = decided by the engine from the colour under the chin (autoCovered),
-  // true / false = the visitor pressed the button
-  const [fit, setFit] = useState({ size: 100, up: 0, covered: null });
-  const [autoCovered, setAutoCovered] = useState(false);
-  const covered = fit.covered ?? autoCovered;
+  const [fit, setFit] = useState({ size: 100, up: 0 });
   const fitRef = useRef(fit);
   const pointers = useRef(new Map());
   const rootRef = useRef(null);
@@ -148,47 +144,7 @@ export function TryOn({ config, alt, labels, onClose }) {
       const ctx = canvas.getContext("2d");
       let lastTime = -1;
       let count = 0;
-      // the colour of a patch of the camera picture, for the "is the neck covered?" check: the picture is copied to a
-      // tiny canvas (at most once per camera frame, and only when the necklace asks, a few times a second)
-      const tiny = document.createElement("canvas");
-      const tinyCtx = tiny.getContext("2d", { willReadFrequently: true });
-      let tinyOf = -1;
-      const sample = (x, y, r) => {
-        const { videoWidth: vw, videoHeight: vh } = video;
-        if (!vw || !vh) return null;
-        if (tinyOf !== lastTime) {
-          tiny.width = 96;
-          tiny.height = Math.max(1, Math.round((96 * vh) / vw));
-          tinyCtx.drawImage(video, 0, 0, tiny.width, tiny.height);
-          tinyOf = lastTime;
-        }
-        const k = tiny.width / vw;
-        const cx = Math.round(x * k);
-        const cy = Math.round(y * k);
-        const rr = Math.max(1, Math.round(r * k));
-        if (
-          cx - rr < 0 ||
-          cy - rr < 0 ||
-          cx + rr >= tiny.width ||
-          cy + rr >= tiny.height
-        )
-          return null; // outside the picture
-        try {
-          const { data } = tinyCtx.getImageData(
-            cx - rr,
-            cy - rr,
-            2 * rr + 1,
-            2 * rr + 1,
-          );
-          const sum = [0, 0, 0];
-          for (let i = 0; i < data.length; i += 4)
-            for (let c = 0; c < 3; c++) sum[c] += data[i + c];
-          return sum.map((v) => v / (data.length / 4));
-        } catch {
-          return null;
-        }
-      };
-      const aux = { matrices: undefined, sample };
+      const aux = { matrices: undefined };
       const frame = () => {
         raf = requestAnimationFrame(frame);
         if (video.readyState < 2 || video.currentTime === lastTime) return;
@@ -207,7 +163,6 @@ export function TryOn({ config, alt, labels, onClose }) {
             : undefined;
         ctx.clearRect(0, 0, W, H);
         const state = draw(ctx, faces, bodies, W, H, fitRef.current, now, aux);
-        setAutoCovered(draw.covered);
         setFound(state !== "lost");
         setTooClose(state === "back");
       };
@@ -425,23 +380,6 @@ export function TryOn({ config, alt, labels, onClose }) {
               <path d="m6 2 3 3-3 3" />
             </svg>
           </button>
-          {live && config.id === "necklace" && (
-            <button
-              type="button"
-              className="rg-try__btn"
-              aria-label={labels.covered}
-              title={labels.covered}
-              aria-pressed={covered}
-              onClick={() =>
-                setFit((f) => ({ ...f, covered: !(f.covered ?? autoCovered) }))
-              }
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3a6.5 6.5 0 0 0-6.5 6.5V14c0 2.6 2.2 4.6 6.5 7 4.3-2.4 6.5-4.4 6.5-7V9.5A6.5 6.5 0 0 0 12 3Z" />
-                <path d="M9 11a3 3 0 0 1 6 0v1.5a3 3 0 0 1-6 0Z" />
-              </svg>
-            </button>
-          )}
           {live && (
             <button
               type="button"

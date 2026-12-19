@@ -1,8 +1,7 @@
 /**
  * Necklace fitting. Nothing to adjust by hand:
  *  1. the cut-out is MEASURED: the widest points of its upper part are the places that rest on the sides of the neck,
- *     and everything above them (the tips, the back of the chain) fades out, as if it went behind the neck
- *     (switched off by the "covered neck / hijab" button: over a scarf the whole chain is visible);
+ *     and everything above them (the tips, the back of the chain) fades out, as if it went behind the neck;
  *  2. ONE person is chosen when several stand in front of the camera (the closest one, and the camera sticks to them),
  *     and only the shoulders that belong to that face are used;
  *  3. the neck is found from the shoulders first and the face second, so the piece stays on the body when the head
@@ -16,10 +15,8 @@
  *  7. PERSON PROFILE: in the first second the neck length and shoulder width of THIS visitor are measured in cm
  *     (profile.js). With the shoulders out of view the neck line comes from that measured neck, not from a fixed share
  *     of the face height;
- *  8. the "covered neck" mode is switched on by itself when the colour under the chin is not skin (hijab, scarf, high
- *     collar). The button still overrides it either way.
  */
-import { createProfile, headPose, irisPxPerMm, neckLooksCovered } from "./profile";
+import { createProfile, headPose, irisPxPerMm } from "./profile";
 
 const dist = (a, b) =>
   Math.hypot(b.x - a.x, b.y - a.y, (b.z ?? 0) - (a.z ?? 0));
@@ -48,9 +45,6 @@ const FADE_AFTER_MS = 500; // … at full strength for this long, then fade out 
 const MIN_EYES = 0.04; // a face whose eye distance is under this share of the frame width is a bystander: ignored
 const SWITCH = 1.4; // someone else takes over only when their face is this much bigger (closer to the camera)
 const FRONTAL = { yaw: 18, pitch: 22 }; // degrees: the profile is only measured while the head faces the camera
-const COVER_EVERY_MS = 250; // how often the colour under the chin is looked at
-const COVER_ON = 0.7; // evidence (0..1) needed to switch the covered mode on …
-const COVER_OFF = 0.3; // … and to switch it off again (the gap stops it flickering)
 
 /** Face size from the EYES and the chin, which stay visible under a hijab (forehead, ears and cheeks do not). */
 function measure(face) {
@@ -77,7 +71,6 @@ export function prepareNecklace(picture) {
     // picture from another site: cannot measure
     return {
       art,
-      full: art,
       cx: W / 2,
       sideY: H * 0.12,
       span: W * 0.9,
@@ -101,7 +94,6 @@ export function prepareNecklace(picture) {
   if (bottom <= top)
     return {
       art,
-      full: art,
       cx: W / 2,
       sideY: H * 0.12,
       span: W * 0.9,
@@ -127,12 +119,6 @@ export function prepareNecklace(picture) {
       average(rows.filter((o) => o.r >= right - span * 0.02))) /
     2;
 
-  // the whole piece, for a covered neck (hijab, scarf, high collar): nothing goes "behind the neck" there
-  const full = document.createElement("canvas");
-  full.width = W;
-  full.height = H;
-  full.getContext("2d").drawImage(art, 0, 0);
-
   // fade out what would be behind the neck
   const fade = g.createLinearGradient(
     0,
@@ -146,7 +132,14 @@ export function prepareNecklace(picture) {
   g.fillStyle = fade;
   g.fillRect(0, 0, W, H);
   // bboxW = the whole cut-out from its leftmost to its rightmost point: the width the Studio's "width (cm)" talks about
-  return { art, full, cx: (left + right) / 2, sideY, span, bottom, bboxW: Math.max(1, maxX - minX + 1) };
+  return {
+    art,
+    cx: (left + right) / 2,
+    sideY,
+    span,
+    bottom,
+    bboxW: Math.max(1, maxX - minX + 1),
+  };
 }
 
 /** One Euro filter: strong smoothing when still, almost none when moving fast. */
@@ -176,9 +169,6 @@ function oneEuro(minCutoff, beta) {
 export function createNecklace(picture, { widthCm = null } = {}) {
   const piece = prepareNecklace(picture);
   const profile = createProfile();
-  let coverScore = 0; // 0..1 evidence that the neck is covered
-  let coveredAuto = false;
-  let coverAt = -Infinity;
   let ppc = null; // pixels per centimetre in the last frame (debugging / tests)
   // x / y follow a bit tighter than before (beta 0.02 → 0.04): less lag while the visitor moves
   const smooth = {
@@ -279,9 +269,7 @@ export function createNecklace(picture, { widthCm = null } = {}) {
   /**
    * Draws one camera frame. `faces` / `bodies` are the lists of people MediaPipe found (landmarks 0..1; a person is an
    * array of points). `bodies` is undefined on frames where the bodies were not measured.
-   * `fit.covered`: true / false = the visitor's choice, null / undefined = decided here from the colour under the chin.
-   * `aux` (optional): `matrices` = the face model's head-pose matrices, `sample(x, y, r)` = [r, g, b] of a patch of the
-   * camera picture (pixels), used to look for a covered neck.
+   * `aux` (optional): `matrices` = the face model's head-pose matrices.
    * Returns "ok", "back" (too close) or "lost".
    */
   function draw(ctx, faces, bodies, W, H, fit, now, aux = {}) {
@@ -298,8 +286,6 @@ export function createNecklace(picture, { widthCm = null } = {}) {
     if (picked && !picked.same) {
       // somebody new in front of the camera: forget the last person's measurements
       profile.reset();
-      coverScore = 0;
-      coveredAuto = false;
     }
     const fresh = picked ? picked.f.map(px) : null;
     const m = fresh ? measure(fresh) : null;
@@ -308,7 +294,10 @@ export function createNecklace(picture, { widthCm = null } = {}) {
     let frontal = false;
     if (fresh) {
       const turn = headPose(aux.matrices?.[picked.i]?.data);
-      frontal = !turn || (Math.abs(turn.yaw) < FRONTAL.yaw && Math.abs(turn.pitch) < FRONTAL.pitch);
+      frontal =
+        !turn ||
+        (Math.abs(turn.yaw) < FRONTAL.yaw &&
+          Math.abs(turn.pitch) < FRONTAL.pitch);
       const eyeSpan = dist(fresh[33], fresh[263]);
       if (frontal) profile.addFace(eyeSpan, irisPxPerMm(fresh));
       ppc = eyeSpan / profile.eyeSpanCm;
@@ -337,7 +326,8 @@ export function createNecklace(picture, { widthCm = null } = {}) {
       // never right under the jaw, never lower than the visitor's own neck allows: the lowest allowed point grows with
       // the measured neck, so a long neck is not squashed by the fixed limit
       const highest = chin.y + m.h * GAP_MIN;
-      const lowest = chin.y + Math.max(m.h * GAP_MAX, (profile.neckCm ?? 0) * ppc);
+      const lowest =
+        chin.y + Math.max(m.h * GAP_MAX, (profile.neckCm ?? 0) * ppc);
       // shoulders out of view: use the neck length measured on THIS visitor (shorter neck → higher, longer → lower)
       const measured = profile.neckBase(chin.y, ppc, LIFT);
       if (measured !== null)
@@ -404,25 +394,7 @@ export function createNecklace(picture, { widthCm = null } = {}) {
       oy = s.y - faceShoulders.y;
     }
 
-    if (fresh && aux.sample && now - coverAt >= COVER_EVERY_MS) {
-      coverAt = now;
-      const r = Math.max(3, m.w * 0.04);
-      const cheeks = [face[50], face[280]]
-        .map((c) => aux.sample(c.x, c.y, r))
-        .filter(Boolean);
-      const neck = aux.sample(face[152].x, face[152].y + m.h * 0.22, r);
-      const skin = cheeks.length
-        ? [0, 1, 2].map((k) => cheeks.reduce((sum, c) => sum + c[k], 0) / cheeks.length)
-        : null;
-      const verdict = neckLooksCovered(skin, neck);
-      if (verdict !== null) {
-        coverScore = mix(coverScore, verdict ? 1 : 0, 0.25);
-        if (coverScore > COVER_ON) coveredAuto = true;
-        else if (coverScore < COVER_OFF) coveredAuto = false;
-      }
-    }
-
-    const art = (fit.covered ?? coveredAuto) ? piece.full : piece.art;
+    const art = piece.art;
     const scale = (at.w / piece.span) * (fit.size / 100);
     const y = at.y - (fit.up / 100) * H;
     ctx.save();
@@ -452,8 +424,6 @@ export function createNecklace(picture, { widthCm = null } = {}) {
     return y + (piece.bottom - piece.sideY) * scale > H ? "back" : "ok";
   }
 
-  /** what the engine decided on its own about the covered neck (the screen shows it on the button) */
-  Object.defineProperty(draw, "covered", { get: () => coveredAuto });
   /** for tests and debugging: what the profile knows and how big one centimetre was in the last frame */
   Object.defineProperty(draw, "debug", {
     get: () => ({
