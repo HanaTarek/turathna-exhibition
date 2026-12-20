@@ -19,32 +19,47 @@ export function ProductsSection({ products, startups, title, sub }) {
   const r = t.craft;
   const [filter, setFilter] = useState("all");
   const startupOf = (id) => startups.find((s) => s.id === id);
-  const filters = startups.filter((s) => products.some((p) => p.startup === s.id));
-  const list = filter === "all" ? products : products.filter((p) => p.startup === filter);
+  const filters = startups.filter((s) =>
+    products.some((p) => p.startup === s.id),
+  );
+  const list =
+    filter === "all" ? products : products.filter((p) => p.startup === filter);
   const { count, hasMore, markerRef, reset } = useProgressiveList(list.length);
 
   return (
     <section className="rg-sec" aria-labelledby="rg-products-h">
-      <SectionHead id="rg-products-h" eyebrow={r.eyebrowProducts} title={title} sub={sub} />
+      <SectionHead
+        id="rg-products-h"
+        eyebrow={r.eyebrowProducts}
+        title={title}
+        sub={sub}
+      />
 
       {filters.length > 1 && (
-      <div className="rg-tabs rg-tabs--center" role="group" aria-label={r.filterAria}>
-        {[{ id: "all", name: r.filterAll }, ...filters.map((s) => ({ id: s.id, name: pick(s.name, lang) }))].map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className={cx("rg-pill", filter === f.id && "is-on")}
-            aria-pressed={filter === f.id}
-            onClick={() => {
-              buzz(10);
-              setFilter(f.id);
-              reset();
-            }}
-          >
-            {f.name}
-          </button>
-        ))}
-      </div>
+        <div
+          className="rg-tabs rg-tabs--center"
+          role="group"
+          aria-label={r.filterAria}
+        >
+          {[
+            { id: "all", name: r.filterAll },
+            ...filters.map((s) => ({ id: s.id, name: pick(s.name, lang) })),
+          ].map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={cx("rg-pill", filter === f.id && "is-on")}
+              aria-pressed={filter === f.id}
+              onClick={() => {
+                buzz(10);
+                setFilter(f.id);
+                reset();
+              }}
+            >
+              {f.name}
+            </button>
+          ))}
+        </div>
       )}
 
       <ul className="rg-grid">
@@ -60,12 +75,30 @@ export function ProductsSection({ products, startups, title, sub }) {
               onClick={() => buzz(15)}
             >
               <span className="rg-item__media">
-                <ProductPhoto product={p} sizes="(max-width: 640px) 45vw, 30vw" />
-                {p.hasModel && <span className="rg-badge">{r.badge3d}</span>}
+                <ProductPhoto
+                  product={p}
+                  sizes="(max-width: 640px) 45vw, 30vw"
+                />
+                {(p.hasModel || p.hasTryOn) && (
+                  <span className="rg-badges">
+                    {p.hasModel && (
+                      <span className="rg-badge">{r.badge3d}</span>
+                    )}
+                    {p.hasTryOn && (
+                      <span className="rg-badge rg-badge--try">
+                        {r.badgeTry}
+                      </span>
+                    )}
+                  </span>
+                )}
               </span>
               <span className="rg-item__body">
                 <span className="rg-item__text">
-                  {p.startup && <span className="rg-item__by">{pick(startupOf(p.startup)?.name, lang)}</span>}
+                  {p.startup && (
+                    <span className="rg-item__by">
+                      {pick(startupOf(p.startup)?.name, lang)}
+                    </span>
+                  )}
                   <span className="rg-item__name">{pick(p.name, lang)}</span>
                 </span>
                 <span className="rg-item__go" aria-hidden="true">

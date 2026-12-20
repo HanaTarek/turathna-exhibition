@@ -11,12 +11,13 @@
  *   videos    – [{ id, kind: "report"|"startup", src, fallback, poster, art, title, message }]
  *   guide     – { about: { lead, local, kinds:[{ id, art, image, name, text }] } | null, materials:[{name,text}], tools:[…], stages:[…] }
  *   startups  – [{ id, name, mark, logo, handle, url, qr, videoId, about, makes:{ar:[],en:[]}, compare:{makes,style,bestFor}|null }]
- *   products  – [{ id, startup (a startups id or null), art, image, hasModel, name }]   ← CARD fields only
+ *   products  – [{ id, startup (a startups id or null), art, image, hasModel, hasTryOn, name }]   ← CARD fields only
  *
  * The full product (desc, specs, 3D file, workshop contact) is NOT part of a craft. It is fetched one at a time by
  * `getProduct(id)` and cleaned up by `normalizeProduct` below.
  */
 import { DEFAULT_COPY } from "./defaults";
+import { resolveTryOn } from "../tryon/types";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -197,6 +198,18 @@ export function normalizeCraft(raw) {
         art: num(p.art, 0),
         image: str(p.image),
         hasModel: Boolean(p.hasModel ?? str(p.model)),
+        // the card's "Try on" badge: the same rule the product's own page uses (lib/tryon/types.js), so the badge never
+        // promises a try-on that the page cannot open
+        hasTryOn: Boolean(
+          resolveTryOn({
+            tryOn: str(p.tryOn),
+            tryOnImage: p.hasTryOnImage || str(p.tryOnImage) ? "yes" : null,
+            poster: str(p.image),
+            model: p.hasModel || str(p.model) ? "yes" : null, // a rug with a 3D model can be tried on even without a photo
+            name: loc(p.name),
+            craft: { slug },
+          }),
+        ),
         name: loc(p.name),
       };
     });

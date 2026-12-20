@@ -380,7 +380,6 @@ body:has(.rg-modal-host .rg-3d) main.rg .gold-dust { display: none; }
   .rg-try__btn:hover { background: var(--teal); color: var(--cream); }
 }
 .rg-try__btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
-.rg-try__close { position: absolute; z-index: 3; inset-block-start: var(--try-edge); inset-inline-start: var(--try-edge); }
 .rg-try__side {
   position: absolute;
   z-index: 3;
@@ -393,33 +392,152 @@ body:has(.rg-modal-host .rg-3d) main.rg .gold-dust { display: none; }
 }
 .rg-try__side .rg-try__full { position: static; inset: auto; }
 
-/* the hint: a pill as tall as the buttons, between them */
-.rg-try__hint {
+/* the top bar: "Close camera" on one side, the hint filling the rest. It lets taps through, only its buttons catch them.
+   When the pop-up stacks (portrait / narrow) the pop-up's own round X sits in this corner, so the bar leaves room for it. */
+.rg-try__top {
+  position: absolute;
+  z-index: 3;
   inset-block-start: var(--try-edge);
-  inset-inline: calc(var(--try-btn) + var(--try-edge) * 2);
+  inset-inline: var(--try-edge);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+  pointer-events: none;
+}
+.rg-try__top > * { pointer-events: auto; }
+@media (max-width: 900px), (orientation: portrait) {
+  .rg-dialog .rg-try__top { padding-inline-end: calc(max(48px, var(--u) * 5) + var(--try-edge)); }
+}
+.rg-try__top .rg-try__hint {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: var(--try-btn);
-  padding-block: 0;
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 1.8);
   border: 1px solid var(--lx-line);
   text-wrap: balance;
+  pointer-events: none;
 }
+
+/* labelled pills: a symbol plus words. Two colours that appear nowhere else on the picture, so each says what it is:
+   NAVY = leave the camera (the pop-up's own close is a round cream X), GOLD = adjust the fit. */
+.rg-try__pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  min-height: var(--try-btn);
+  padding: 0 calc(var(--u) * 2.2);
+  border-radius: 999px;
+  font: 800 var(--fs-small) / 1.2 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 1.6) rgba(3, 52, 75, 0.35);
+  transition: background 0.3s var(--lx-ease), color 0.3s var(--lx-ease), transform 0.2s var(--lx-ease);
+}
+.rg-try__pill svg { flex: none; width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.rg-try__pill:active { transform: scale(0.96); }
+.rg-try__pill:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.rg-try__close { border: 2px solid rgba(252, 231, 205, 0.85); background: var(--navy); color: var(--cream); }
+@media (hover: hover) {
+  .rg-try__close:hover { background: #02202f; }
+}
+.rg-try__adjust {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(var(--try-edge) + var(--try-btn) + var(--u) * 1.2);
+  inset-inline-start: var(--try-edge);
+  border: 2px solid var(--cream);
+  background: var(--gold);
+  color: var(--navy);
+}
+@media (hover: hover) {
+  .rg-try__adjust:hover { background: var(--gold2); }
+}
+.rg-try__adjust[aria-pressed="true"] { background: var(--teal); border-color: var(--gold); color: var(--cream); } /* open: the panel is showing */
 .rg-try__note { padding-block: calc(var(--try-btn) + var(--try-edge) * 2); }
 .rg-try__detail { max-width: 90%; color: rgba(252, 231, 205, 0.7); font: 500 12px / 1.4 monospace; overflow-wrap: anywhere; }
 
-/* the sliders: a small panel above the tabs */
+/* the sliders: a small panel that pops down from the top, under the buttons row (the bottom belongs to the photo tabs).
+   It has a title bar to drag it by and an X. */
 .rg-try__view .rg-try__controls {
   position: absolute;
   z-index: 3;
   inset-inline: 0;
-  inset-block-end: calc(var(--try-edge) + var(--try-btn) + var(--u) * 1.4);
-  width: min(calc(100% - var(--try-edge) * 2), calc(var(--u) * 52));
+  inset-block-start: calc(var(--try-edge) + var(--try-btn) * 2 + var(--u) * 2.4);
+  width: min(calc(100% - var(--try-edge) * 2), calc(var(--u) * 40));
   margin-inline: auto;
-  padding: calc(var(--u) * 1) calc(var(--u) * 2.4);
+  padding: 0 calc(var(--u) * 2) calc(var(--u) * 0.6);
   border: 1px solid var(--lx-line);
   border-radius: calc(var(--u) * 1.6);
-  background: rgba(252, 231, 205, 0.94);
+  background: rgba(252, 231, 205, 0.84); /* a little see-through: the visitor can see themselves behind it */
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   color: var(--navy);
+  box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 2.4) rgba(3, 52, 75, 0.3);
+  animation: rg-try-pop 0.28s var(--lx-ease) both; /* `translate` (not `transform`): the drag offset lives in `transform` */
 }
-.rg-try__view .rg-try__controls label { min-height: 40px; }
+@keyframes rg-try-pop {
+  from { opacity: 0; translate: 0 calc(var(--u) * -1.2); }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-try__view .rg-try__controls { animation: none; }
+}
+.rg-try__view .rg-try__controls label { min-height: 36px; }
+.rg-try__grab {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  margin-inline: calc(var(--u) * -2);
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1) calc(var(--u) * 0.5) calc(var(--u) * 2);
+  border-bottom: 1px solid var(--lx-line);
+  border-radius: calc(var(--u) * 1.6) calc(var(--u) * 1.6) 0 0;
+  cursor: grab;
+  touch-action: none; /* a finger on the title bar moves the panel instead of scrolling */
+  user-select: none;
+}
+.rg-try__grab:active { cursor: grabbing; }
+.rg-try__grip { /* six dots: "you can pick this up" */
+  flex: none;
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 2.2);
+  background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.7px);
+  background-size: 50% 33.33%;
+  opacity: 0.55;
+}
+.rg-try__grabtitle { flex: 1; font: 800 var(--fs-small) / 1.2 var(--font); }
+.rg-try__x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--lx-line);
+  border-radius: 50%;
+  background: var(--sand-hi);
+  color: var(--navy);
+  cursor: pointer;
+}
+.rg-try__x svg { width: 50%; height: 50%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.rg-try__x:active { transform: scale(0.94); }
+.rg-try__x:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+/* product cards: the 3D and the "Try on" badges, side by side in the corner of the photo */
+.rg-badges {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--u) * 1.2);
+  inset-inline-start: calc(var(--u) * 1.2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 0.6);
+}
+.rg-badges .rg-badge { position: static; } /* the badge's own corner position now belongs to the group */
+.rg-badge.rg-badge--try { background: var(--gold2); color: var(--teal); border-color: var(--gold); } /* the 3D badge with its colours swapped */

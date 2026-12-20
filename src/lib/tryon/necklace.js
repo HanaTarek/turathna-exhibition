@@ -39,15 +39,23 @@ const OVAL = [
 
 /* ---- fit constants. Lengths are in "face heights", "face widths" or "shoulder widths"; tune them here. ---- */
 const WIDTH = 0.86; // necklace width ÷ face width
-const DROP = 0.22; // face only: how far under the chin the sides rest (× face height). Was 0.3: too low.
-const LIFT = 0.15; // shoulders found: the sides rest this far ABOVE the shoulder line (× shoulder width). Was 0.14.
+// Where the SIDES of the chain rest (not the pendant). The piece hangs from there, so these two numbers decide how high or
+// low the whole necklace sits. Lower number for LIFT / higher number for DROP = the necklace sits LOWER.
+const DROP = 0.36; // face only (shoulders out of view): how far under the chin the sides rest (× face height). Was 0.22: too high.
+const LIFT = 0.08; // shoulders found: the sides rest this far ABOVE the shoulder line (× shoulder width). Was 0.15: too high.
 const GAP_MIN = 0.08; // with the shoulders: never closer under the chin than this (× face height) …
-const GAP_MAX = 0.46; // … and never lower than this. Was 0.55. The anchor is where the SIDES of the chain rest (mid-neck), not the pendant.
+const GAP_MAX = 0.52; // … and never lower than this (the visitor's own measured neck can still allow lower).
 const HOLD_MS = 1500; // face lost (blur, fast movement, turned away): keep drawing for this long …
 const FADE_AFTER_MS = 500; // … at full strength for this long, then fade out over the rest
 const MIN_EYES = 0.04; // a face whose eye distance is under this share of the frame width is a bystander: ignored
 const SWITCH = 1.4; // someone else takes over only when their face is this much bigger (closer to the camera)
 const FRONTAL = { yaw: 18, pitch: 22 }; // degrees: the profile is only measured while the head faces the camera
+
+/** Tuning aid: open the page with ?tryondebug (or set window.__TRYON_DEBUG = true) to draw guide lines on the try-on. */
+const debugOn = () =>
+  typeof window !== "undefined" &&
+  (window.__TRYON_DEBUG === true ||
+    /[?&]tryondebug\b/.test(window.location.search));
 
 /** Face size from the EYES and the chin, which stay visible under a hijab (forehead, ears and cheeks do not). */
 function measure(face) {
@@ -213,6 +221,10 @@ export function prepareNecklace(picture) {
       }
   if (bottom <= top) return plain(art, W, H);
 
+  if (debugOn() && top <= 1)
+    console.info(
+      "[try-on] the cut-out touches the top edge of its picture: the chain was cropped where it goes up behind the neck",
+    );
   const rows = [];
   for (let y = top; y <= top + (bottom - top) * 0.4; y++) {
     let l = 0;
@@ -573,6 +585,22 @@ export function createNecklace(picture, { widthCm = null } = {}) {
       sprite.height * scale,
     );
     ctx.restore();
+    if (debugOn()) {
+      // green = shoulder line (only while the shoulders are used), blue = chin, red = where the sides of the chain rest
+      ctx.save();
+      ctx.lineWidth = 2;
+      const line = (at, color) => {
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, at);
+        ctx.lineTo(W, at);
+        ctx.stroke();
+      };
+      if (s) line(s.y, "#22c55e");
+      line(face[152].y + oy, "#3b82f6");
+      line(y, "#ef4444");
+      ctx.restore();
+    }
     return y + (piece.bottom - piece.sideY) * scale > H ? "back" : "ok";
   }
 

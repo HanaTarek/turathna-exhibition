@@ -39,7 +39,8 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
       "qr": qr.asset->url + "?w=600&auto=format", about, makes, compare,
       "videoId": select(defined(video.file) => _id + "-video") },
   "products": *[_type=="product" && ${NOT_DRAFT} && startup->craft._ref==^._id]|order(_createdAt asc){
-      "id": _id, "startup": startup._ref, "image": image.asset->url, "hasModel": defined(model.asset), name }
+      "id": _id, "startup": startup._ref, "image": image.asset->url, "hasModel": defined(model.asset),
+      "tryOn": tryOnType, "hasTryOnImage": defined(tryOnImage.asset), name }
 }`;
 
 // ONE product with everything its preview shows. The craft must still be published, like the craft page itself.

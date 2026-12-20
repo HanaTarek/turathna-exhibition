@@ -6,6 +6,8 @@ import { createNecklace } from "@/lib/tryon/necklace";
 
 const IDLE_CLOSE_MS = 3 * 60 * 1000; // kiosk: never leave the camera on for a visitor who walked away
 const START = { x: 50, y: 70, size: 70, turn: 0, tilt: 60 };
+// 3D rug (lib/tryon/rug3d.js): size = % of the model's real size, turn = degrees, tilt = camera angle (0 = looking straight down)
+const START_3D = { size: 100, turn: 0, tilt: 50 };
 // the necklace looks for up to 3 people (so it can pick the closest one and match shoulders to the right face) and accepts
 // weaker detections, which keeps it on during fast movement.
 // The face model also returns each head's pose, so the visitor is only measured while facing the camera (profile.js).
@@ -23,15 +25,27 @@ export function TryOn({ config, alt, labels, onClose }) {
   const [facing, setFacing] = useState(config.facing);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState("starting"); // starting | live | denied | busy | nocamera | unsupported | error
+  const live3d = status === "live";
   const [mirrored, setMirrored] = useState(config.facing === "user");
   const [found, setFound] = useState(true);
   const [tooClose, setTooClose] = useState(false);
   const [adjusting, setAdjusting] = useState(config.id !== "necklace"); // the sliders panel
   const [detail, setDetail] = useState(""); // the browser's own error, shown to developers only
   const [full, setFull] = useState(false);
-  const [rug, setRug] = useState(START);
+  const [shift, setShift] = useState({ x: 0, y: 0 }); // how far the visitor dragged the adjust panel from its place at the bottom
+  const panelRef = useRef(null);
+  const grab = useRef(null);
+  // a rug WITH a 3D model is drawn in 3D on the floor; without one (or if the model fails) the old flat picture is used
+  const wants3d = config.kind === "floor" && Boolean(config.model);
+  const [rugState, setRugState] = useState(wants3d ? "loading" : "off"); // off | loading | ready | failed
+  const solid = wants3d && rugState !== "failed";
+  const [rug, setRug] = useState(wants3d ? START_3D : START);
+  const [dims, setDims] = useState(null); // real size of the 3D rug in metres
+  const rugCanvasRef = useRef(null);
+  const engineRef = useRef(null);
   const [fit, setFit] = useState({ size: 100, up: 0 });
   const fitRef = useRef(fit);
+  const viewRef = useRef(null);
   const pointers = useRef(new Map());
   const rootRef = useRef(null);
   const closeRef = useRef(onClose);
@@ -254,6 +268,51 @@ export function TryOn({ config, alt, labels, onClose }) {
     };
   }, [config, facing, attempt]);
 
+  // 3D rug: start the engine once the camera is live, give everything back when we go away
+  const modelUrl = config.model;
+  useEffect(() => {
+    if (!wants3d || !live3d) return;
+    let alive = true;
+    let engine;
+    import("@/lib/tryon/rug3d")
+      .then(({ createRug3D }) => createRug3D(rugCanvasRef.current, modelUrl))
+      .then((made) => {
+        if (!alive) return made.dispose();
+        engine = made;
+        engineRef.current = made;
+        made.setView(viewRef.current);
+        setDims(made.dimensions());
+        setRugState("ready");
+      })
+      .catch((e) => {
+        console.warn("[try-on] 3D rug failed", e);
+        if (!alive) return;
+        setRugState("failed");
+        setRug(START); // the flat picture has its own ranges
+      });
+    return () => {
+      alive = false;
+      engineRef.current = null;
+      engine?.dispose();
+      setRugState((st) => (st === "failed" ? st : "loading")); // a new engine is made next time the camera is live
+    };
+  }, [wants3d, live3d, modelUrl]);
+
+  // the sliders / gestures → the engine
+  useEffect(() => {
+    viewRef.current = rug;
+    if (rugState === "ready") engineRef.current?.setView(rug);
+  }, [rug, rugState]);
+
+  // the canvas follows the size of the box (rotating a phone, full screen, resizing the window)
+  useEffect(() => {
+    const canvas = rugCanvasRef.current;
+    if (!canvas || rugState !== "ready") return;
+    const watch = new ResizeObserver(() => engineRef.current?.resize());
+    watch.observe(canvas);
+    return () => watch.disconnect();
+  }, [rugState]);
+
   // floor preview: one finger moves the rug, two fingers resize and turn it
   const onDown = (e) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -267,6 +326,27 @@ export function TryOn({ config, alt, labels, onClose }) {
     const other = [...all].find(([id]) => id !== e.pointerId)?.[1];
     all.set(e.pointerId, now);
     const box = boxRef.current.getBoundingClientRect();
+    if (solid && rugState === "ready") {
+      // 3D: one finger drags the rug ACROSS THE FLOOR, two fingers resize and turn it
+      if (!other)
+        engineRef.current?.moveBy(
+          { x: prev.x - box.left, y: prev.y - box.top },
+          { x: now.x - box.left, y: now.y - box.top },
+        );
+      else {
+        const a = { x: prev.x - other.x, y: prev.y - other.y };
+        const b = { x: now.x - other.x, y: now.y - other.y };
+        const scale = Math.hypot(b.x, b.y) / (Math.hypot(a.x, a.y) || 1);
+        const turned =
+          ((Math.atan2(b.y, b.x) - Math.atan2(a.y, a.x)) * 180) / Math.PI;
+        setRug((r) => ({
+          ...r,
+          size: clamp(r.size * scale, 30, 250),
+          turn: wrap(r.turn + turned),
+        }));
+      }
+      return;
+    }
     if (!other)
       setRug((r) => ({
         ...r,
@@ -287,6 +367,14 @@ export function TryOn({ config, alt, labels, onClose }) {
     }
   };
   const onUp = (e) => pointers.current.delete(e.pointerId);
+  // desktop: the mouse wheel resizes the 3D rug
+  const onWheel = (e) => {
+    if (!solid || rugState !== "ready") return;
+    setRug((r) => ({
+      ...r,
+      size: clamp(r.size * (e.deltaY < 0 ? 1.06 : 0.94), 30, 250),
+    }));
+  };
 
   const floor = config.kind === "floor";
   const live = status === "live";
@@ -303,7 +391,42 @@ export function TryOn({ config, alt, labels, onClose }) {
     </label>
   );
 
+  // "Adjust the necklace" / "Adjust the rug" say what they change; anything else keeps the generic "Adjust fit"
+  const adjustLabel =
+    (config.id === "necklace"
+      ? labels.adjustNecklace
+      : floor
+        ? labels.adjustRug
+        : null) ?? labels.adjust;
+
   const stopDrag = (e) => e.stopPropagation(); // a tap on a button or slider must not start dragging the rug
+
+  // the adjust panel is moved by its title bar, and can never be dragged out of the camera picture
+  const grabDown = (e) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const panel = panelRef.current.getBoundingClientRect();
+    const view = boxRef.current.getBoundingClientRect();
+    grab.current = {
+      x: e.clientX,
+      y: e.clientY,
+      from: shift,
+      minX: shift.x - (panel.left - view.left),
+      maxX: shift.x + (view.right - panel.right),
+      minY: shift.y - (panel.top - view.top),
+      maxY: shift.y + (view.bottom - panel.bottom),
+    };
+  };
+  const grabMove = (e) => {
+    const g = grab.current;
+    if (!g) return;
+    setShift({
+      x: clamp(g.from.x + e.clientX - g.x, g.minX, g.maxX),
+      y: clamp(g.from.y + e.clientY - g.y, g.minY, g.maxY),
+    });
+  };
+  const grabUp = () => {
+    grab.current = null;
+  };
 
   return (
     <div
@@ -318,12 +441,13 @@ export function TryOn({ config, alt, labels, onClose }) {
         onPointerMove={floor ? onMove : undefined}
         onPointerUp={floor ? onUp : undefined}
         onPointerCancel={floor ? onUp : undefined}
+        onWheel={floor ? onWheel : undefined}
       >
         <div className={mirrored ? "rg-try__feed is-mirrored" : "rg-try__feed"}>
           <video ref={videoRef} playsInline muted aria-label={alt} />
           {!floor && <canvas ref={canvasRef} />}
         </div>
-        {floor && live && (
+        {floor && live && !solid && (
           <img
             className="rg-try__rug"
             src={config.image}
@@ -336,6 +460,19 @@ export function TryOn({ config, alt, labels, onClose }) {
               transform: `translate(-50%, -50%) perspective(700px) rotateX(${rug.tilt}deg) rotateZ(${rug.turn}deg)`,
             }}
           />
+        )}
+        {solid && live && (
+          <canvas
+            ref={rugCanvasRef}
+            className="rg-try__rug3d"
+            aria-label={alt}
+            data-ready={rugState === "ready" || undefined}
+          />
+        )}
+        {solid && live && rugState === "loading" && (
+          <p className="rg-try__loading" role="status">
+            {labels.loadingRug ?? labels.starting}
+          </p>
         )}
         {!live && (
           <div className="rg-try__note" role="status">
@@ -359,31 +496,42 @@ export function TryOn({ config, alt, labels, onClose }) {
             )}
           </div>
         )}
-        {live && (
-          <p className="rg-try__hint">
-            {floor
-              ? labels.floorHint
-              : !found
-                ? labels[config.model]
-                : tooClose
-                  ? labels.moveBack
-                  : labels.approx}
+        {/* top bar: "Close camera" (a labelled navy pill, so it can't be mistaken for the pop-up's own round cream X) + the hint */}
+        <div className="rg-try__top">
+          <button
+            type="button"
+            className="rg-try__pill rg-try__close"
+            aria-label={labels.close}
+            onPointerDown={stopDrag}
+            onClick={onClose}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m2 2 20 20M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14M9.5 4h5L16 7h3a2 2 0 0 1 2 2v7.5M14.1 14.1a3 3 0 1 1-4.2-4.2" />
+            </svg>
+            <span>{labels.close}</span>
+          </button>
+          {live && (
+            <p className="rg-try__hint">
+              {floor
+                ? solid
+                  ? (labels.floorHint3d ?? labels.floorHint)
+                  : labels.floorHint
+                : !found
+                  ? labels[config.model]
+                  : tooClose
+                    ? labels.moveBack
+                    : labels.approx}
+            </p>
+          )}
+        </div>
+
+        {solid && rugState === "ready" && dims && (
+          <p className="rg-try__dim" dir="ltr">
+            {Math.round(dims.w * rug.size)} × {Math.round(dims.d * rug.size)}{" "}
+            {labels.cm ?? "cm"}
           </p>
         )}
 
-        {/* like a phone's camera: X in the corner, the other controls in a column at the side */}
-        <button
-          type="button"
-          className="rg-try__btn rg-try__close"
-          aria-label={labels.close}
-          title={labels.close}
-          onPointerDown={stopDrag}
-          onClick={onClose}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
         <div className="rg-try__side" onPointerDown={stopDrag}>
           <button
             type="button"
@@ -402,27 +550,16 @@ export function TryOn({ config, alt, labels, onClose }) {
               <path d="m6 2 3 3-3 3" />
             </svg>
           </button>
-          {live && (
-            <button
-              type="button"
-              className="rg-try__btn"
-              aria-label={labels.adjust}
-              title={labels.adjust}
-              aria-pressed={adjusting}
-              onClick={() => setAdjusting((v) => !v)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
-              </svg>
-            </button>
-          )}
           <button
             type="button"
             className="rg-try__btn rg-try__full"
             aria-label={full ? labels.exitFull : labels.full}
             aria-pressed={full}
             title={full ? labels.exitFull : labels.full}
-            onClick={() => setFull((v) => !v)}
+            onClick={() => {
+              setFull((v) => !v);
+              setShift({ x: 0, y: 0 });
+            }}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -436,17 +573,71 @@ export function TryOn({ config, alt, labels, onClose }) {
           </button>
         </div>
 
+        {/* second row, under "Close camera": a gold pill with words + symbol; it opens / closes the sliders panel under it */}
+        {live && (
+          <button
+            type="button"
+            className="rg-try__pill rg-try__adjust"
+            aria-pressed={adjusting}
+            aria-expanded={adjusting}
+            onPointerDown={stopDrag}
+            onClick={() => {
+              setAdjusting((v) => !v);
+              setShift({ x: 0, y: 0 });
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
+            </svg>
+            <span>{adjustLabel}</span>
+          </button>
+        )}
+
         {live && adjusting && (
-          <div className="rg-try__controls" onPointerDown={stopDrag}>
+          <div
+            ref={panelRef}
+            className="rg-try__controls"
+            role="group"
+            aria-label={adjustLabel}
+            style={{ transform: `translate(${shift.x}px, ${shift.y}px)` }}
+            onPointerDown={stopDrag}
+          >
+            <div
+              className="rg-try__grab"
+              title={labels.dragPanel}
+              onPointerDown={grabDown}
+              onPointerMove={grabMove}
+              onPointerUp={grabUp}
+              onPointerCancel={grabUp}
+            >
+              <span className="rg-try__grip" aria-hidden="true" />
+              <span className="rg-try__grabtitle">{adjustLabel}</span>
+              <button
+                type="button"
+                className="rg-try__x"
+                aria-label={labels.closePanel}
+                title={labels.closePanel}
+                onPointerDown={(e) => e.stopPropagation()} // pressing X must not start a drag
+                onClick={() => setAdjusting(false)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
             {floor ? (
               <>
-                {slider(labels.size, rug.size, 20, 160, (size) =>
-                  setRug({ ...rug, size }),
+                {slider(
+                  labels.size,
+                  rug.size,
+                  solid ? 30 : 20,
+                  solid ? 250 : 160,
+                  (size) => setRug({ ...rug, size }),
                 )}
                 {slider(labels.turn, rug.turn, -180, 180, (turn) =>
                   setRug({ ...rug, turn }),
                 )}
-                {slider(labels.tilt, rug.tilt, 0, 80, (tilt) =>
+                {slider(labels.tilt, rug.tilt, solid ? 10 : 0, 80, (tilt) =>
                   setRug({ ...rug, tilt }),
                 )}
               </>
@@ -468,3 +659,4 @@ export function TryOn({ config, alt, labels, onClose }) {
 }
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const wrap = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180; // keeps the "turn" slider inside -180…180

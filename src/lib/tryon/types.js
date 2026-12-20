@@ -13,28 +13,53 @@ const tilt = (a, b) => {
 const seen = (...pts) => pts.every((p) => (p.visibility ?? 1) > 0.5);
 
 function glasses(p) {
-  return [{ ...mid(p[33], p[263]), w: dist(p[33], p[263]) * 1.5, angle: tilt(p[33], p[263]) }];
+  return [
+    {
+      ...mid(p[33], p[263]),
+      w: dist(p[33], p[263]) * 1.5,
+      angle: tilt(p[33], p[263]),
+    },
+  ];
 }
 function earrings(p) {
   const face = dist(p[234], p[454]);
   // p[1] is the nose tip: when the head turns, the ear on the far side is hidden
-  return [[p[177], p[234]], [p[401], p[454]]]
+  return [
+    [p[177], p[234]],
+    [p[401], p[454]],
+  ]
     .filter(([, side]) => dist(p[1], side) > face * 0.34)
-    .map(([lobe]) => ({ x: lobe.x, y: lobe.y, w: face * 0.14, angle: 0, top: true }));
+    .map(([lobe]) => ({
+      x: lobe.x,
+      y: lobe.y,
+      w: face * 0.14,
+      angle: 0,
+      top: true,
+    }));
 }
 function necklace(p) {
   const h = dist(p[10], p[152]);
-  return [{ x: p[152].x, y: p[152].y + h * 0.2, w: dist(p[234], p[454]) * 1.1, angle: tilt(p[33], p[263]), top: true }];
+  return [
+    {
+      x: p[152].x,
+      y: p[152].y + h * 0.2,
+      w: dist(p[234], p[454]) * 1.1,
+      angle: tilt(p[33], p[263]),
+      top: true,
+    },
+  ];
 }
 function watch(p) {
   const wrist = p[0];
   const palm = p[9];
-  return [{
-    x: wrist.x + (wrist.x - palm.x) * 0.15,
-    y: wrist.y + (wrist.y - palm.y) * 0.15,
-    w: dist(p[5], p[17]) * 1.15,
-    angle: Math.atan2(palm.y - wrist.y, palm.x - wrist.x) + Math.PI / 2,
-  }];
+  return [
+    {
+      x: wrist.x + (wrist.x - palm.x) * 0.15,
+      y: wrist.y + (wrist.y - palm.y) * 0.15,
+      w: dist(p[5], p[17]) * 1.15,
+      angle: Math.atan2(palm.y - wrist.y, palm.x - wrist.x) + Math.PI / 2,
+    },
+  ];
 }
 /** `length` = garment height as a multiple of shoulder-to-hip */
 const garment = (length) => (p) => {
@@ -42,23 +67,82 @@ const garment = (length) => (p) => {
   const s = mid(p[11], p[12]);
   const width = dist(p[11], p[12]);
   const torso = seen(p[23], p[24]) ? dist(s, mid(p[23], p[24])) : width * 1.35;
-  return [{ x: s.x, y: s.y - width * 0.2, w: width * 1.6, h: torso * length, angle: tilt(p[11], p[12]), top: true }];
+  return [
+    {
+      x: s.x,
+      y: s.y - width * 0.2,
+      w: width * 1.6,
+      h: torso * length,
+      angle: tilt(p[11], p[12]),
+      top: true,
+    },
+  ];
 };
 function bag(p) {
   if (!seen(p[11], p[12])) return [];
   const width = dist(p[11], p[12]);
-  return [{ x: p[12].x + Math.sign(p[12].x - p[11].x) * width * 0.1, y: p[12].y, w: width * 0.75, angle: 0, top: true }];
+  return [
+    {
+      x: p[12].x + Math.sign(p[12].x - p[11].x) * width * 0.1,
+      y: p[12].y,
+      w: width * 0.75,
+      angle: 0,
+      top: true,
+    },
+  ];
 }
 
 export const TRY_ON = {
   rug: { kind: "floor", facing: "environment" },
-  glasses: { kind: "track", model: "face", facing: "user", place: glasses, cutout: true },
-  earrings: { kind: "track", model: "face", facing: "user", place: earrings, cutout: true },
-  necklace: { kind: "track", model: "face", facing: "user", place: necklace, cutout: true },
-  watch: { kind: "track", model: "hand", facing: "environment", place: watch, cutout: true },
-  top: { kind: "track", model: "pose", facing: "user", place: garment(1.3), cutout: true },
-  dress: { kind: "track", model: "pose", facing: "user", place: garment(2.3), cutout: true },
-  bag: { kind: "track", model: "pose", facing: "user", place: bag, cutout: true },
+  glasses: {
+    kind: "track",
+    model: "face",
+    facing: "user",
+    place: glasses,
+    cutout: true,
+  },
+  earrings: {
+    kind: "track",
+    model: "face",
+    facing: "user",
+    place: earrings,
+    cutout: true,
+  },
+  necklace: {
+    kind: "track",
+    model: "face",
+    facing: "user",
+    place: necklace,
+    cutout: true,
+  },
+  watch: {
+    kind: "track",
+    model: "hand",
+    facing: "environment",
+    place: watch,
+    cutout: true,
+  },
+  top: {
+    kind: "track",
+    model: "pose",
+    facing: "user",
+    place: garment(1.3),
+    cutout: true,
+  },
+  dress: {
+    kind: "track",
+    model: "pose",
+    facing: "user",
+    place: garment(2.3),
+    cutout: true,
+  },
+  bag: {
+    kind: "track",
+    model: "pose",
+    facing: "user",
+    place: bag,
+    cutout: true,
+  },
 };
 
 const GUESS = [
@@ -82,6 +166,10 @@ export function resolveTryOn(product) {
   if (!type) return null;
   // worn items need a transparent cut-out: a normal photo would paste its background over the visitor
   const image = product.tryOnImage ?? (type.cutout ? null : product.poster);
+  // a rug with a 3D model is laid on the floor as that MODEL (lib/tryon/rug3d.js); the photo is then only the fallback
+  const model = type.kind === "floor" ? (product.model ?? null) : null;
   // widthCm = the real width of the cut-out (Studio field): lets the necklace be drawn at its true size
-  return image ? { ...type, id, image, widthCm: product.tryOnWidthCm ?? null } : null;
+  return image || model
+    ? { ...type, id, image, model, widthCm: product.tryOnWidthCm ?? null }
+    : null;
 }
