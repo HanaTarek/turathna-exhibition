@@ -1,18 +1,19 @@
 /* REPLACE: src/styles/rug-ar.css
    AR "Try it on" tab of a carpet on phones (RugArTry.jsx) + the QR card of the desktop 3D view (ArQrCard.jsx).
+   NOTE: the floor/wall switch uses .rg-arplace* — NOT .rg-seg*, which is the Photo / 3D / Try it on tab bar (rugs.css, product.css).
    Top of the stage, in this order:  [ On the floor | On the wall ]  →  [ View in your room ]  →  hint.
    The bottom of the stage belongs to the Photo / 3D / Try it on tabs. */
 
 .rg-artry {
   --rg-top: calc(var(--u) * 2.6);
   --rg-btn-h: max(48px, calc(var(--u) * 5));
-  --rg-seg-btn-h: max(40px, calc(var(--u) * 3.8));
-  --rg-seg-h: calc(var(--rg-seg-btn-h) + var(--u) * 0.8 + 2px);
+  --rg-arplace-btn-h: max(40px, calc(var(--u) * 3.8));
+  --rg-arplace-h: calc(var(--rg-arplace-btn-h) + var(--u) * 0.8 + 2px);
   --rg-btn-top: var(--rg-top);
   position: absolute;
   inset: 0;
 }
-.rg-artry.has-seg { --rg-btn-top: calc(var(--rg-top) + var(--rg-seg-h) + var(--u) * 1); }
+.rg-artry.has-arplace { --rg-btn-top: calc(var(--rg-top) + var(--rg-arplace-h) + var(--u) * 1); }
 
 .rg-artry model-viewer {
   width: 100%;
@@ -23,7 +24,7 @@
 }
 
 /* 1 · floor / wall switch: same family as the main button (pill, gold hairline), the chosen side is filled teal */
-.rg-seg {
+.rg-arplace {
   position: absolute;
   inset-inline: 0;
   inset-block-start: var(--rg-top);
@@ -39,12 +40,12 @@
   background: rgba(255, 247, 234, 0.96);
   box-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 1.6) rgba(2, 38, 50, 0.22);
 }
-.rg-seg__btn {
+.rg-arplace__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 0.8);
-  min-height: var(--rg-seg-btn-h);
+  min-height: var(--rg-arplace-btn-h);
   padding: 0 calc(var(--u) * 1.8);
   border: 0;
   border-radius: 999px;
@@ -56,13 +57,13 @@
   transition: background 0.2s var(--e), color 0.2s var(--e);
   -webkit-tap-highlight-color: transparent;
 }
-.rg-seg__btn svg { flex: none; }
-.rg-seg__btn.is-on {
+.rg-arplace__btn svg { flex: none; }
+.rg-arplace__btn.is-on {
   background: linear-gradient(180deg, var(--teal2), var(--teal) 55%, var(--teal-deep));
   color: var(--cream);
   box-shadow: inset 0 0 0 1px var(--gold-line);
 }
-.rg-seg__btn:focus-visible,
+.rg-arplace__btn:focus-visible,
 .rg-ar-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* 2 · the main button */
@@ -87,23 +88,43 @@
 }
 .rg-ar-btn:active { background: var(--teal-deep); }
 
-/* 3 · one-line instruction under the button (changes with floor / wall) */
-.rg-artry__hint {
+/* 3 · under the button: one-line instruction (changes with floor / wall) + the camera-preview link */
+.rg-artry__info {
   position: absolute;
   inset-inline: 0;
   inset-block-start: calc(var(--rg-btn-top) + var(--rg-btn-h) + var(--u) * 1);
   z-index: 2;
-  width: max-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+  pointer-events: none; /* only the link below takes taps */
+}
+.rg-artry__hint {
+  margin: 0;
   max-width: 88%;
-  margin: 0 auto;
   padding: calc(var(--u) * 0.8) calc(var(--u) * 1.8);
   border-radius: 999px;
   background: rgba(252, 231, 205, 0.94);
   color: var(--navy);
   font: 800 var(--fs-small) / 1.3 var(--font);
   text-align: center;
-  pointer-events: none;
 }
+.rg-artry__alt {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 calc(var(--u) * 1.8);
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 247, 234, 0.85);
+  color: var(--ink-accent);
+  font: 800 var(--fs-small) / 1 var(--font);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rg-artry__alt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* inside the AR session (Android WebXR): guidance while the phone looks for the surface */
 .rg-ar-scan,

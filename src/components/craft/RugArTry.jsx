@@ -126,7 +126,7 @@ export function RugArTry({
   }, [libReady]);
 
   return (
-    <div className={"rg-artry" + (canToggle ? " has-seg" : "")}>
+    <div className={"rg-artry" + (canToggle ? " has-arplace" : "")}>
       {libReady && (
         <model-viewer
           ref={ref}
@@ -158,7 +158,7 @@ export function RugArTry({
         </model-viewer>
       )}
       {canToggle && (
-        <div className="rg-seg" role="group" aria-label={placeLabel}>
+        <div className="rg-arplace" role="group" aria-label={placeLabel}>
           {[
             ["floor", floorLabel, FloorIcon],
             ["wall", wallLabel, WallIcon],
@@ -166,7 +166,7 @@ export function RugArTry({
             <button
               key={id}
               type="button"
-              className={"rg-seg__btn" + (placement === id ? " is-on" : "")}
+              className={"rg-arplace__btn" + (placement === id ? " is-on" : "")}
               aria-pressed={placement === id}
               onClick={() => setPlacement(id)}
             >
