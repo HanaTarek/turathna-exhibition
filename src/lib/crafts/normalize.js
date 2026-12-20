@@ -105,6 +105,9 @@ export function normalizeProduct(raw) {
     model: str(raw.model),
     arModel: str(raw.arModel), // optional second .glb: the carpet lying flat, used only for the phone AR
     arUrl: str(raw.arUrl), // direct public address of the AR file (Sanity CDN); the phone's AR viewer downloads it itself
+    arPlacement: ["floor", "wall", "both"].includes(raw.arPlacement)
+      ? raw.arPlacement
+      : null, // null / "auto": decided from the files (ProductDetails)
     tryOn: str(raw.tryOn), // null = work it out (lib/tryon/types.js)
     tryOnImage: str(raw.tryOnImage),
     tryOnWidthCm: widthCm(raw.tryOnWidthCm),

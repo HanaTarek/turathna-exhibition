@@ -35,6 +35,11 @@ export function ProductDetails({ product }) {
   const device = useDeviceKind(); // "phone" | "desktop" | null (the browser has not answered yet)
   const isRug = tryConfig?.kind === "floor";
   const [arFailed, setArFailed] = useState(false); // this phone cannot do AR: the camera try-on takes over
+  // where the carpet may be placed in AR: set in the Studio, else worked out from the files (a flat AR model → floor + wall)
+  const arMode =
+    product.arPlacement ??
+    (product.arModel && product.model ? "both" : "floor");
+  const wallOnly = isRug && arMode === "wall";
 
   // opening "how to order" can push it below the fold of a tall dialog: bring it into view
   useEffect(() => {
@@ -86,19 +91,32 @@ export function ProductDetails({ product }) {
           </div>
         )}
         <div className="rg-stage">
-          {mode === "try" && tryConfig && isRug && canSwitch && device === "phone" && !arFailed ? (
+          {mode === "try" &&
+          tryConfig &&
+          isRug &&
+          canSwitch &&
+          device === "phone" &&
+          !arFailed ? (
             <RugArTry
-              src={product.arModel ?? product.model}
-              arUrl={product.arUrl}
+              src={
+                arMode === "wall"
+                  ? product.model
+                  : (product.arModel ?? product.model)
+              }
+              wallSrc={product.model}
+              mode={arMode}
               poster={product.poster}
               alt={name}
               label={r.viewInRoom}
               hint={r.arHint}
               altLabel={r.arAlt}
               loadingLabel={r.loading3d}
-              onUnavailable={() => setArFailed(true)}
+              onUnavailable={() => {
+                setArFailed(true);
+                if (wallOnly) setMode(canSwitch ? "3d" : "photo"); // the floor camera preview makes no sense for a wall carpet
+              }}
             />
-          ) : mode === "try" && tryConfig ? (
+          ) : mode === "try" && tryConfig && !wallOnly ? (
             <TryOn
               config={tryConfig}
               alt={name}

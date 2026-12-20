@@ -12,7 +12,11 @@ import "@/styles/rug-ar.css";
  * If AR cannot work, or fails to start, `onUnavailable` hands over to the camera try-on, so the tab is never a dead end.
  */
 export function RugArTry({
-  src,
+  src, // the carpet LYING FLAT (floor)
+  wallSrc, // optional: the carpet STANDING upright, front facing +Z (wall). Usually product.model
+  mode = "floor", // "floor" | "wall" | "both"
+  floorLabel = "Floor",
+  wallLabel = "Wall",
   iosSrc, // optional .usdz
   poster,
   alt,
@@ -29,6 +33,11 @@ export function RugArTry({
   const [libReady, setLibReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [arFailed, setArFailed] = useState(false);
+  const [placement, setPlacement] = useState(
+    mode === "wall" ? "wall" : "floor",
+  );
+  const canToggle = mode === "both" && Boolean(wallSrc) && wallSrc !== src;
+  const modelSrc = placement === "wall" ? wallSrc || src : src;
   const giveUp = useRef(onUnavailable);
   useEffect(() => {
     giveUp.current = onUnavailable;
@@ -81,8 +90,8 @@ export function RugArTry({
       {libReady && (
         <model-viewer
           ref={ref}
-          src={src}
-          ios-src={iosSrc || undefined}
+          src={modelSrc}
+          ios-src={placement === "floor" ? iosSrc || undefined : undefined}
           poster={poster || undefined}
           alt={alt}
           camera-controls
@@ -90,16 +99,15 @@ export function RugArTry({
           disable-pan
           camera-orbit="0deg 58deg auto"
           max-camera-orbit="auto 85deg auto" /* never look from under the floor */
-          shadow-intensity="1"
-          shadow-softness="0.8"
+          shadow-intensity="0" /* a flat rug on the AR floor plane flickers (z-fighting) when a shadow plane lies in the same spot */
           /* no environment-image: the built-in neutral light keeps carpet colours true; see notes about room.hdr */
           interaction-prompt="none"
           loading="eager"
           ar
           ar-modes="webxr scene-viewer quick-look"
-          ar-placement="floor"
-          ar-scale="fixed"
-          xr-environment
+          ar-placement={placement}
+          ar-scale="fixed" /* real size. Remove this line to let visitors pinch-resize */
+          /* xr-environment removed on purpose: its live light estimate can flicker and costs GPU on mid-range phones */
         >
           <button slot="ar-button" type="button" className="rg-ar-btn">
             {label}
@@ -108,6 +116,24 @@ export function RugArTry({
           {scanLabel && <div className="rg-ar-scan">{scanLabel}</div>}
           {lostLabel && <div className="rg-ar-lost">{lostLabel}</div>}
         </model-viewer>
+      )}
+      {canToggle && (
+        <div className="rg-seg" role="group" aria-label="AR placement">
+          {[
+            ["floor", floorLabel],
+            ["wall", wallLabel],
+          ].map(([id, text]) => (
+            <button
+              key={id}
+              type="button"
+              className={"rg-seg__btn" + (placement === id ? " is-on" : "")}
+              aria-pressed={placement === id}
+              onClick={() => setPlacement(id)}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
       )}
       {!loaded && (
         <p className="rg-3d__status" role="status">
