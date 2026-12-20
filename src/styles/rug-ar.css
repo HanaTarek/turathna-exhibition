@@ -24,13 +24,13 @@
 .rg-ar-qr {
   position: absolute;
   inset-inline-end: calc(var(--u) * 2);
-  inset-block-end: calc(var(--u) * 2);
+  inset-block-start: calc(var(--u) * 2); /* the top corner: the bottom of the viewer belongs to the Photo / 3D / Try it on tabs */
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: calc(var(--u) * 1.4);
-  max-width: min(88%, calc(var(--u) * 34));
-  padding: calc(var(--u) * 1.2);
+  gap: calc(var(--u) * 1.1);
+  max-width: min(60%, calc(var(--u) * 28));
+  padding: calc(var(--u) * 1);
   border: 1px solid var(--gold-line);
   border-radius: calc(var(--u) * 1.4);
   background: rgba(255, 247, 234, 0.96);
@@ -39,13 +39,13 @@
 }
 .rg-ar-qr__img {
   flex: none;
-  width: calc(var(--u) * 11);
-  height: calc(var(--u) * 11);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
   border-radius: calc(var(--u) * 0.6);
   background: #fff;
   image-rendering: pixelated; /* keeps the modules crisp: easier for a phone to read */
 }
-.rg-ar-qr__text { display: grid; gap: calc(var(--u) * 0.5); font: 700 var(--fs-small) / 1.35 var(--font); }
+.rg-ar-qr__text { display: grid; gap: calc(var(--u) * 0.4); font: 700 calc(var(--fs-small) * 0.92) / 1.35 var(--font); }
 .rg-ar-qr__text strong { font-weight: 900; }
 
 /* carpet with a SEPARATE flat AR file: a transparent strip at the bottom of the viewer holds only the AR button.
