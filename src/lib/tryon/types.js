@@ -167,9 +167,10 @@ export function resolveTryOn(product) {
   // The product's normal photo is NEVER used for a try-on (its background would be pasted over the room / the visitor).
   // Priority: 1) the 3D model (rugs, lib/tryon/rug3d.js)  2) the Studio's "try-on image" (a transparent cut-out).
   const image = product.tryOnImage ?? null;
-  const model = type.kind === "floor" ? (product.model ?? null) : null;
+  // NOT called `model`: for worn items `model` already means the tracker ("face" / "hand" / "pose")
+  const rugModel = type.kind === "floor" ? (product.model ?? null) : null;
   // widthCm = the real width of the cut-out (Studio field): lets the necklace be drawn at its true size
-  return image || model
-    ? { ...type, id, image, model, widthCm: product.tryOnWidthCm ?? null }
+  return image || rugModel
+    ? { ...type, id, image, rugModel, widthCm: product.tryOnWidthCm ?? null }
     : null;
 }

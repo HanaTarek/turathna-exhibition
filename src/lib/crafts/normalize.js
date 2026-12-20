@@ -103,6 +103,7 @@ export function normalizeProduct(raw) {
     image: str(raw.image),
     poster: str(raw.poster) ?? str(raw.image),
     model: str(raw.model),
+    arModel: str(raw.arModel), // optional second .glb: the carpet lying flat, used only for the phone AR
     tryOn: str(raw.tryOn), // null = work it out (lib/tryon/types.js)
     tryOnImage: str(raw.tryOnImage),
     tryOnWidthCm: widthCm(raw.tryOnWidthCm),

@@ -36,7 +36,7 @@ export function TryOn({ config, alt, labels, onClose }) {
   const panelRef = useRef(null);
   const grab = useRef(null);
   // a rug WITH a 3D model is drawn in 3D on the floor; without one (or if the model fails) the old flat picture is used
-  const wants3d = config.kind === "floor" && Boolean(config.model);
+  const wants3d = config.kind === "floor" && Boolean(config.rugModel);
   const [rugState, setRugState] = useState(wants3d ? "loading" : "off"); // off | loading | ready | failed
   const solid = wants3d && rugState !== "failed";
   const [rug, setRug] = useState(wants3d ? START_3D : START);
@@ -269,7 +269,7 @@ export function TryOn({ config, alt, labels, onClose }) {
   }, [config, facing, attempt]);
 
   // 3D rug: start the engine once the camera is live, give everything back when we go away
-  const modelUrl = config.model;
+  const modelUrl = config.rugModel;
   useEffect(() => {
     if (!wants3d || !live3d) return;
     let alive = true;

@@ -23,7 +23,20 @@ export const product = defineType({
       title: '3D model (optional)',
       type: 'file',
       options: {accept: '.glb,model/gltf-binary'},
-      description: 'A .glb file, NOT Draco-compressed, ideally under 5 MB. When present, the product shows a 3D button.',
+      description:
+        'A .glb file, NOT Draco-compressed, ideally under 5 MB. When present, the product shows a 3D button. This is the model visitors turn around on the website, so a carpet can be STANDING here. The camera try-on on computers also uses it (it lays it flat by itself).',
+    }),
+    defineField({
+      name: 'arModel',
+      title: 'Carpet AR model - lying flat (optional)',
+      type: 'file',
+      options: {accept: '.glb,model/gltf-binary'},
+      description:
+        'Carpets only. The same carpet as a .glb LYING FLAT on the floor (Y-up, flat on the ground, in METRES, NOT Draco-compressed, ideally under 5 MB). Phones place THIS file on the visitor\'s floor in AR. Leave empty to use the 3D model above for the AR (then that one must already lie flat).',
+      validation: (r: any) =>
+        r.custom((value: any, ctx: any) =>
+          value?.asset && !ctx.document?.model?.asset ? 'Add the 3D model above first: the 3D button needs it.' : true,
+        ),
     }),
     defineField({
       name: 'tryOnType',
@@ -64,10 +77,10 @@ export const product = defineType({
     defineField({name: 'technique', title: 'Technique', type: 'localeString'}),
   ],
   preview: {
-    select: {ar: 'name.ar', en: 'name.en', startup: 'startup.name.en', model: 'model.asset._ref', media: 'image'},
-    prepare: ({ar, en, startup, model, media}: any) => ({
+    select: {ar: 'name.ar', en: 'name.en', startup: 'startup.name.en', model: 'model.asset._ref', arModel: 'arModel.asset._ref', media: 'image'},
+    prepare: ({ar, en, startup, model, arModel, media}: any) => ({
       title: en || ar || 'Untitled product',
-      subtitle: [startup, model ? '3D ✓' : ''].filter(Boolean).join(' · '),
+      subtitle: [startup, model ? '3D ✓' : '', arModel ? 'AR ✓' : ''].filter(Boolean).join(' · '),
       media,
     }),
   },

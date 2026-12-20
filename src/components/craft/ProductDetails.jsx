@@ -5,6 +5,8 @@ import { cx } from "@/lib/cx";
 import { buzz } from "@/lib/haptics";
 import { pick } from "@/lib/pick";
 import { resolveTryOn } from "@/lib/tryon/types";
+import { useDeviceKind } from "@/hooks/useDeviceKind";
+import { ArQrCard } from "./ArQrCard";
 import { ModelViewer } from "./ModelViewer";
 import { ProductPhoto } from "./ProductPhoto";
 import { StartupMark, StartupQr } from "./StartupsSection";
@@ -28,6 +30,9 @@ export function ProductDetails({ product }) {
   const [ordering, setOrdering] = useState(false);
 
   const tryConfig = useMemo(() => resolveTryOn(product), [product]);
+  // Carpets: phones get the AR button of <model-viewer> (3D tab); desktops keep the camera try-on and show a QR code.
+  const device = useDeviceKind(); // "phone" | "desktop" | null (the browser has not answered yet)
+  const isRug = tryConfig?.kind === "floor";
 
   // opening "how to order" can push it below the fold of a tall dialog: bring it into view
   useEffect(() => {
@@ -54,7 +59,7 @@ export function ProductDetails({ product }) {
   const tabs = [
     ["photo", r.viewPhoto],
     canSwitch && ["3d", r.view3d],
-    tryConfig && ["try", r.viewTry],
+    tryConfig && !(isRug && canSwitch && device !== "desktop") && ["try", r.viewTry],
   ].filter(Boolean);
 
   return (
@@ -93,8 +98,19 @@ export function ProductDetails({ product }) {
               alt={name}
               dragHint={r.drag3d}
               loadingLabel={r.loading3d}
+              arSrc={isRug ? product.arModel : undefined}
+              ar={isRug}
+              arLabel={r.viewInRoom}
               onError={handleModelError}
-            />
+            >
+              {isRug && device === "desktop" && (
+                <ArQrCard
+                  productId={product.id}
+                  title={r.arQrTitle}
+                  hint={r.arQrHint}
+                />
+              )}
+            </ModelViewer>
           ) : (
             <ProductPhoto
               product={product}

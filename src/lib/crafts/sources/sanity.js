@@ -46,7 +46,7 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
 // ONE product with everything its preview shows. The craft must still be published, like the craft page itself.
 export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startup->craft->status=="published"][0]{
   "id": _id, name, desc, "image": image.asset->url,
-  "poster": image.asset->url + "?w=1000&auto=format", "model": model.asset->url,
+  "poster": image.asset->url + "?w=1000&auto=format", "model": model.asset->url, "arModel": arModel.asset->url,
   "tryOn": tryOnType, "tryOnImage": tryOnImage.asset->url + "?w=1000", tryOnWidthCm,
   "specs": { "material": material, "size": size, "technique": technique },
   "startup": startup->{ "id": _id, name, mark, "logo": logo.asset->url + "?w=400&auto=format", handle, url,
@@ -99,6 +99,7 @@ export const sanitySource = {
       ? {
           ...product,
           model: viaSite(product.model),
+          arModel: viaSite(product.arModel),
           tryOnImage: imageViaSite(product.tryOnImage),
         }
       : null;
