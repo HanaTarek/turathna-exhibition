@@ -1,6 +1,7 @@
 // PLACE AT: src/components/craft/ArQrCard.jsx  (NEW FILE)
 "use client";
 import { useEffect, useState } from "react";
+import "@/styles/rug-ar.css";
 
 /**
  * QR code that opens THIS product's page on the visitor's phone (where <model-viewer> offers the AR button).

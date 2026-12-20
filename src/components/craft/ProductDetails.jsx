@@ -7,6 +7,7 @@ import { pick } from "@/lib/pick";
 import { resolveTryOn } from "@/lib/tryon/types";
 import { useDeviceKind } from "@/hooks/useDeviceKind";
 import { ArQrCard } from "./ArQrCard";
+import { RugArTry } from "./RugArTry";
 import { ModelViewer } from "./ModelViewer";
 import { ProductPhoto } from "./ProductPhoto";
 import { StartupMark, StartupQr } from "./StartupsSection";
@@ -30,9 +31,10 @@ export function ProductDetails({ product }) {
   const [ordering, setOrdering] = useState(false);
 
   const tryConfig = useMemo(() => resolveTryOn(product), [product]);
-  // Carpets: phones get the AR button of <model-viewer> (3D tab); desktops keep the camera try-on and show a QR code.
+  // Carpets: the "Try it on" tab is AR on a phone (<model-viewer>) and the camera try-on on a desktop, which also shows a QR code.
   const device = useDeviceKind(); // "phone" | "desktop" | null (the browser has not answered yet)
   const isRug = tryConfig?.kind === "floor";
+  const [arFailed, setArFailed] = useState(false); // this phone cannot do AR: the camera try-on takes over
 
   // opening "how to order" can push it below the fold of a tall dialog: bring it into view
   useEffect(() => {
@@ -59,7 +61,7 @@ export function ProductDetails({ product }) {
   const tabs = [
     ["photo", r.viewPhoto],
     canSwitch && ["3d", r.view3d],
-    tryConfig && !(isRug && canSwitch && device !== "desktop") && ["try", r.viewTry],
+    tryConfig && ["try", r.viewTry],
   ].filter(Boolean);
 
   return (
@@ -84,7 +86,19 @@ export function ProductDetails({ product }) {
           </div>
         )}
         <div className="rg-stage">
-          {mode === "try" && tryConfig ? (
+          {mode === "try" && tryConfig && isRug && canSwitch && device === "phone" && !arFailed ? (
+            <RugArTry
+              src={product.arModel ?? product.model}
+              arUrl={product.arUrl}
+              poster={product.poster}
+              alt={name}
+              label={r.viewInRoom}
+              hint={r.arHint}
+              altLabel={r.arAlt}
+              loadingLabel={r.loading3d}
+              onUnavailable={() => setArFailed(true)}
+            />
+          ) : mode === "try" && tryConfig ? (
             <TryOn
               config={tryConfig}
               alt={name}
@@ -98,9 +112,6 @@ export function ProductDetails({ product }) {
               alt={name}
               dragHint={r.drag3d}
               loadingLabel={r.loading3d}
-              arSrc={isRug ? product.arModel : undefined}
-              ar={isRug}
-              arLabel={r.viewInRoom}
               onError={handleModelError}
             >
               {isRug && device === "desktop" && (

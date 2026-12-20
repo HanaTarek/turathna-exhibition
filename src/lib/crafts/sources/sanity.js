@@ -100,6 +100,8 @@ export const sanitySource = {
           ...product,
           model: viaSite(product.model),
           arModel: viaSite(product.arModel),
+          // the AR viewer of the phone downloads the file itself, so it gets Sanity's own public address (no hop through this site)
+          arUrl: product.arModel ?? product.model,
           tryOnImage: imageViaSite(product.tryOnImage),
         }
       : null;

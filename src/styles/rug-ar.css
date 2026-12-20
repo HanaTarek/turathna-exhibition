@@ -1,15 +1,26 @@
-/* PLACE AT: src/styles/rug-ar.css  (NEW FILE) — the AR button (phones) and the QR card (desktops) of the 3D view.
-   Imported by ModelViewer.jsx, so no layout file needs to change. */
-.rg-3d__ar {
+/* PLACE AT: src/styles/rug-ar.css  (EDITED FILE – replace the existing one)
+   The AR "Try it on" tab of a carpet on phones (RugArTry.jsx) and the QR card of the desktop 3D view (ArQrCard.jsx). */
+
+/* ---- phones: the carpet lying flat + the AR button. The button sits at the TOP: the bottom of the stage is covered by the
+        Photo / 3D / Try it on tabs. ---- */
+.rg-artry { position: absolute; inset: 0; }
+.rg-artry model-viewer {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 38%, var(--sand-hi), var(--sand-lo));
+  --poster-color: transparent;
+  --progress-bar-color: var(--gold);
+}
+.rg-ar-btn {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: calc(var(--u) * 2.4);
+  inset-block-start: calc(var(--u) * 2.6);
   z-index: 3;
   width: max-content;
-  max-width: 90%;
+  max-width: 88%;
   margin: 0 auto;
-  min-height: max(44px, calc(var(--u) * 4.6));
-  padding: 0 calc(var(--u) * 2.4);
+  min-height: max(48px, calc(var(--u) * 5));
+  padding: 0 calc(var(--u) * 2.6);
   border: 1px solid var(--gold-line);
   border-radius: 999px;
   background: linear-gradient(180deg, var(--teal2), var(--teal) 55%, var(--teal-deep));
@@ -19,8 +30,25 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.rg-3d__ar:active { background: var(--teal-deep); }
+.rg-ar-btn:active { background: var(--teal-deep); }
+.rg-artry__hint {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--u) * 2.6 + max(48px, calc(var(--u) * 5)) + var(--u) * 1);
+  z-index: 2;
+  width: max-content;
+  max-width: 88%;
+  margin: 0 auto;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1.8);
+  border-radius: 999px;
+  background: rgba(252, 231, 205, 0.94);
+  color: var(--navy);
+  font: 800 var(--fs-small) / 1.3 var(--font);
+  text-align: center;
+  pointer-events: none;
+}
 
+/* ---- desktops: QR code that opens this carpet on the visitor's phone ---- */
 .rg-ar-qr {
   position: absolute;
   inset-inline-end: calc(var(--u) * 2);
@@ -47,23 +75,3 @@
 }
 .rg-ar-qr__text { display: grid; gap: calc(var(--u) * 0.4); font: 700 calc(var(--fs-small) * 0.92) / 1.35 var(--font); }
 .rg-ar-qr__text strong { font-weight: 900; }
-
-/* carpet with a SEPARATE flat AR file: a transparent strip at the bottom of the viewer holds only the AR button.
-   The strip lets touches through (the visitor can still turn the standing carpet), the button itself takes them. */
-.rg-3d__arhost {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 3;
-  height: max(76px, calc(var(--u) * 8));
-  pointer-events: none;
-}
-.rg-3d .rg-3d__arhost model-viewer {
-  width: 100%;
-  height: 100%;
-  background: transparent;
-  --poster-color: transparent;
-  --progress-bar-color: transparent;
-  --progress-bar-height: 0px;
-}
-.rg-3d__arhost .rg-3d__ar { pointer-events: auto; }
