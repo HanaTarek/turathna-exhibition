@@ -447,7 +447,7 @@ export function TryOn({ config, alt, labels, onClose }) {
           <video ref={videoRef} playsInline muted aria-label={alt} />
           {!floor && <canvas ref={canvasRef} />}
         </div>
-        {floor && live && !solid && (
+        {floor && live && !solid && config.image && (
           <img
             className="rg-try__rug"
             src={config.image}
@@ -473,6 +473,11 @@ export function TryOn({ config, alt, labels, onClose }) {
           <p className="rg-try__loading" role="status">
             {labels.loadingRug ?? labels.starting}
           </p>
+        )}
+        {floor && live && !solid && !config.image && (
+          <div className="rg-try__note" role="status">
+            <p>{labels.error}</p>
+          </div>
         )}
         {!live && (
           <div className="rg-try__note" role="status">

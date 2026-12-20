@@ -204,8 +204,7 @@ export function normalizeCraft(raw) {
           resolveTryOn({
             tryOn: str(p.tryOn),
             tryOnImage: p.hasTryOnImage || str(p.tryOnImage) ? "yes" : null,
-            poster: str(p.image),
-            model: p.hasModel || str(p.model) ? "yes" : null, // a rug with a 3D model can be tried on even without a photo
+            model: p.hasModel || str(p.model) ? "yes" : null, // a rug is tried on from its 3D model, or from a try-on image; never from the normal photo
             name: loc(p.name),
             craft: { slug },
           }),

@@ -164,9 +164,9 @@ export function resolveTryOn(product) {
     (/rug|carpet|kilim/.test(product.craft.slug) ? "rug" : null);
   const type = TRY_ON[id];
   if (!type) return null;
-  // worn items need a transparent cut-out: a normal photo would paste its background over the visitor
-  const image = product.tryOnImage ?? (type.cutout ? null : product.poster);
-  // a rug with a 3D model is laid on the floor as that MODEL (lib/tryon/rug3d.js); the photo is then only the fallback
+  // The product's normal photo is NEVER used for a try-on (its background would be pasted over the room / the visitor).
+  // Priority: 1) the 3D model (rugs, lib/tryon/rug3d.js)  2) the Studio's "try-on image" (a transparent cut-out).
+  const image = product.tryOnImage ?? null;
   const model = type.kind === "floor" ? (product.model ?? null) : null;
   // widthCm = the real width of the cut-out (Studio field): lets the necklace be drawn at its true size
   return image || model
