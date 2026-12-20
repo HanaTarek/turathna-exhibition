@@ -11,6 +11,44 @@ import "@/styles/rug-ar.css";
  * `src` must be on OUR address (the /sanity-models rewrite), the carpet LYING FLAT, in metres, Y-up.
  * If AR cannot work, or fails to start, `onUnavailable` hands over to the camera try-on, so the tab is never a dead end.
  */
+// small line icons (currentColor): a rug lying in perspective / a frame hanging on a wall
+function FloorIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M7 8h13l-3 9H4z" />
+      <path d="M9.2 11h8.4M8.2 14h8.4" />
+    </svg>
+  );
+}
+function WallIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <rect x="6" y="3.5" width="12" height="17" rx="1.2" />
+      <path d="M9.5 8h5M9.5 11.5h5M9.5 15h5" />
+    </svg>
+  );
+}
+
 export function RugArTry({
   src, // the carpet LYING FLAT (floor)
   wallSrc, // optional: the carpet STANDING upright, front facing +Z (wall). Usually product.model
@@ -22,6 +60,8 @@ export function RugArTry({
   alt,
   label,
   hint,
+  hintWall, // optional: hint while "On the wall" is chosen
+  placeLabel = "Where to place it",
   altLabel,
   loadingLabel,
   failedLabel, // optional: "AR did not start on this phone"
@@ -86,7 +126,7 @@ export function RugArTry({
   }, [libReady]);
 
   return (
-    <div className="rg-artry">
+    <div className={"rg-artry" + (canToggle ? " has-seg" : "")}>
       {libReady && (
         <model-viewer
           ref={ref}
@@ -118,11 +158,11 @@ export function RugArTry({
         </model-viewer>
       )}
       {canToggle && (
-        <div className="rg-seg" role="group" aria-label="AR placement">
+        <div className="rg-seg" role="group" aria-label={placeLabel}>
           {[
-            ["floor", floorLabel],
-            ["wall", wallLabel],
-          ].map(([id, text]) => (
+            ["floor", floorLabel, FloorIcon],
+            ["wall", wallLabel, WallIcon],
+          ].map(([id, text, Icon]) => (
             <button
               key={id}
               type="button"
@@ -130,7 +170,8 @@ export function RugArTry({
               aria-pressed={placement === id}
               onClick={() => setPlacement(id)}
             >
-              {text}
+              <Icon />
+              <span>{text}</span>
             </button>
           ))}
         </div>
@@ -143,7 +184,11 @@ export function RugArTry({
       {loaded && (
         <div className="rg-artry__info">
           <p className="rg-artry__hint" role={arFailed ? "alert" : undefined}>
-            {arFailed && failedLabel ? failedLabel : hint}
+            {arFailed && failedLabel
+              ? failedLabel
+              : placement === "wall" && hintWall
+                ? hintWall
+                : hint}
           </p>
           <button
             type="button"

@@ -1,9 +1,19 @@
-/* PLACE AT: src/styles/rug-ar.css  (EDITED FILE – replace the existing one)
-   The AR "Try it on" tab of a carpet on phones (RugArTry.jsx) and the QR card of the desktop 3D view (ArQrCard.jsx). */
+/* REPLACE: src/styles/rug-ar.css
+   AR "Try it on" tab of a carpet on phones (RugArTry.jsx) + the QR card of the desktop 3D view (ArQrCard.jsx).
+   Top of the stage, in this order:  [ On the floor | On the wall ]  →  [ View in your room ]  →  hint.
+   The bottom of the stage belongs to the Photo / 3D / Try it on tabs. */
 
-/* ---- phones: the carpet lying flat + the AR button. The button sits at the TOP: the bottom of the stage is covered by the
-        Photo / 3D / Try it on tabs. ---- */
-.rg-artry { position: absolute; inset: 0; }
+.rg-artry {
+  --rg-top: calc(var(--u) * 2.6);
+  --rg-btn-h: max(48px, calc(var(--u) * 5));
+  --rg-seg-btn-h: max(40px, calc(var(--u) * 3.8));
+  --rg-seg-h: calc(var(--rg-seg-btn-h) + var(--u) * 0.8 + 2px);
+  --rg-btn-top: var(--rg-top);
+  position: absolute;
+  inset: 0;
+}
+.rg-artry.has-seg { --rg-btn-top: calc(var(--rg-top) + var(--rg-seg-h) + var(--u) * 1); }
+
 .rg-artry model-viewer {
   width: 100%;
   height: 100%;
@@ -11,15 +21,60 @@
   --poster-color: transparent;
   --progress-bar-color: var(--gold);
 }
+
+/* 1 · floor / wall switch: same family as the main button (pill, gold hairline), the chosen side is filled teal */
+.rg-seg {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--rg-top);
+  z-index: 3;
+  width: max-content;
+  max-width: 92%;
+  margin: 0 auto;
+  display: flex;
+  gap: calc(var(--u) * 0.4);
+  padding: calc(var(--u) * 0.4);
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: rgba(255, 247, 234, 0.96);
+  box-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 1.6) rgba(2, 38, 50, 0.22);
+}
+.rg-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 0.8);
+  min-height: var(--rg-seg-btn-h);
+  padding: 0 calc(var(--u) * 1.8);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--navy);
+  font: 800 var(--fs-small) / 1 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s var(--e), color 0.2s var(--e);
+  -webkit-tap-highlight-color: transparent;
+}
+.rg-seg__btn svg { flex: none; }
+.rg-seg__btn.is-on {
+  background: linear-gradient(180deg, var(--teal2), var(--teal) 55%, var(--teal-deep));
+  color: var(--cream);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+}
+.rg-seg__btn:focus-visible,
+.rg-ar-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* 2 · the main button */
 .rg-ar-btn {
   position: absolute;
   inset-inline: 0;
-  inset-block-start: calc(var(--u) * 2.6);
+  inset-block-start: var(--rg-btn-top);
   z-index: 3;
   width: max-content;
   max-width: 88%;
   margin: 0 auto;
-  min-height: max(48px, calc(var(--u) * 5));
+  min-height: var(--rg-btn-h);
   padding: 0 calc(var(--u) * 2.6);
   border: 1px solid var(--gold-line);
   border-radius: 999px;
@@ -31,10 +86,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 .rg-ar-btn:active { background: var(--teal-deep); }
+
+/* 3 · one-line instruction under the button (changes with floor / wall) */
 .rg-artry__hint {
   position: absolute;
   inset-inline: 0;
-  inset-block-start: calc(var(--u) * 2.6 + max(48px, calc(var(--u) * 5)) + var(--u) * 1);
+  inset-block-start: calc(var(--rg-btn-top) + var(--rg-btn-h) + var(--u) * 1);
   z-index: 2;
   width: max-content;
   max-width: 88%;
@@ -47,6 +104,27 @@
   text-align: center;
   pointer-events: none;
 }
+
+/* inside the AR session (Android WebXR): guidance while the phone looks for the surface */
+.rg-ar-scan,
+.rg-ar-lost {
+  display: none;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--u) * 12);
+  width: max-content;
+  max-width: 90%;
+  margin: 0 auto;
+  padding: calc(var(--u) * 1) calc(var(--u) * 2);
+  border-radius: 999px;
+  background: rgba(255, 247, 234, 0.94);
+  color: var(--navy);
+  font: 800 var(--fs-small) / 1.3 var(--font);
+  text-align: center;
+}
+model-viewer[ar-status="session-started"] > .rg-ar-scan { display: block; }
+model-viewer[ar-status="session-started"][ar-tracking="tracking"] > .rg-ar-scan { display: none; }
+model-viewer[ar-tracking="not-tracking"] > .rg-ar-lost { display: block; }
 
 /* ---- desktops: QR code that opens this carpet on the visitor's phone ---- */
 .rg-ar-qr {
@@ -75,14 +153,3 @@
 }
 .rg-ar-qr__text { display: grid; gap: calc(var(--u) * 0.4); font: 700 calc(var(--fs-small) * 0.92) / 1.35 var(--font); }
 .rg-ar-qr__text strong { font-weight: 900; }
-
-.rg-ar-scan, .rg-ar-lost {
-  display: none; position: absolute; left: 50%; transform: translateX(-50%);
-  bottom: 96px; padding: 10px 16px; border-radius: 999px; font-size: 14px;
-  background: rgba(255,255,255,.92); color: #043238; white-space: nowrap;
-}
-/* while ARCore is still looking for the floor */
-model-viewer[ar-status="session-started"] > .rg-ar-scan { display: block; }
-/* hide the scan hint once tracking works, show the warning if it is lost */
-model-viewer[ar-status="session-started"][ar-tracking="tracking"] > .rg-ar-scan { display: none; }
-model-viewer[ar-tracking="not-tracking"] > .rg-ar-lost { display: block; }

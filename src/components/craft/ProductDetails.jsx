@@ -109,6 +109,10 @@ export function ProductDetails({ product }) {
               alt={name}
               label={r.viewInRoom}
               hint={r.arHint}
+              hintWall={r.arHintWall}
+              placeLabel={r.arPlaceOn}
+              floorLabel={r.arFloor}
+              wallLabel={r.arWall}
               altLabel={r.arAlt}
               loadingLabel={r.loading3d}
               onUnavailable={() => {
