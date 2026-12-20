@@ -1,52 +1,34 @@
-// PLACE AT: src/components/craft/RugArTry.jsx  (NEW FILE)
+// REPLACE: src/components/craft/RugArTry.jsx   (v2: uses <model-viewer>'s own AR on every phone, like modelviewer.dev)
 "use client";
 import { useEffect, useRef, useState } from "react";
 import "@/styles/rug-ar.css";
 
-/** Google Scene Viewer (Android), opened directly: the same call <model-viewer> makes, but with the file's own public address. */
-function openSceneViewer(fileUrl, title) {
-  const params = new URLSearchParams({
-    file: fileUrl,
-    mode: "ar_preferred", // AR when the phone can, a plain 3D view when it cannot
-    resizable: "false", // a carpet keeps its real size
-    disable_occlusion: "true",
-    title,
-  });
-  const back = encodeURIComponent(window.location.href);
-  window.location.href =
-    `intent://arvr.google.com/scene-viewer/1.0?${params}` +
-    `#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;` +
-    `S.browser_fallback_url=${back};end;`;
-}
-
 /**
- * The "Try it on" tab of a carpet ON A PHONE: the carpet lying flat, with a "View in your room" button
- * (Google Scene Viewer on Android, AR Quick Look on iPhone / iPad: the carpet is placed on the real floor at its real size).
- * Android opens Scene Viewer directly with `arUrl` (the file's public address on Sanity's CDN); iPhone / iPad use <model-viewer>. `src` must be the carpet LYING FLAT, in metres, Y-up.
- *
- * If this phone / browser cannot do AR (no ARCore, an in-app browser…), or the file cannot load, `onUnavailable` is called
- * and the parent shows the usual camera try-on instead, so the tab is never a dead end.
- * Some failures cannot be seen from the page (the phone's AR app opens and closes, or the browser just comes back), so a
- * small "AR not opening? use the camera preview" button lets the visitor switch by hand.
+ * The carpet lying flat + a "View in your room" button, on Android AND iPhone/iPad, all through <model-viewer>'s built-in AR:
+ *   Android Chrome → WebXR (AR inside the browser, no re-download, no other app involved)
+ *                    → Scene Viewer only if WebXR is not possible
+ *   iPhone / iPad  → AR Quick Look (USDZ is generated automatically, or pass iosSrc)
+ * `src` must be on OUR address (the /sanity-models rewrite), the carpet LYING FLAT, in metres, Y-up.
+ * If AR cannot work, or fails to start, `onUnavailable` hands over to the camera try-on, so the tab is never a dead end.
  */
 export function RugArTry({
   src,
-  arUrl,
+  iosSrc, // optional .usdz
   poster,
   alt,
   label,
   hint,
   altLabel,
   loadingLabel,
+  failedLabel, // optional: "AR did not start on this phone"
+  scanLabel, // optional: "Move your phone slowly to find the floor" (shown while AR starts, WebXR only)
+  lostLabel, // optional: "Tracking lost: move your phone slowly"
   onUnavailable,
 }) {
-  // Android: our own button opens Scene Viewer with the file's direct address. iPhone / iPad: the button of <model-viewer> (AR Quick Look).
-  const [android] = useState(
-    () => typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent),
-  );
   const ref = useRef(null);
   const [libReady, setLibReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [arFailed, setArFailed] = useState(false);
   const giveUp = useRef(onUnavailable);
   useEffect(() => {
     giveUp.current = onUnavailable;
@@ -67,9 +49,9 @@ export function RugArTry({
     if (!libReady || !el) return;
     let timer = 0;
     let tries = 0;
-    // <model-viewer> works out by itself whether AR is possible; once the model is in, give it ~3 s to say yes
+    // once the model is in, give the element ~3 s to say whether AR is possible here
     const check = () => {
-      if (android || el.canActivateAR) return;
+      if (el.canActivateAR) return;
       if (++tries > 12) return giveUp.current?.();
       timer = setTimeout(check, 250);
     };
@@ -77,15 +59,22 @@ export function RugArTry({
       setLoaded(true);
       check();
     };
-    const fail = () => giveUp.current?.();
+    const onFail = () => giveUp.current?.();
+    // 'failed' = the AR session could not start (tracking, permission, bad file…)
+    const onAr = (e) => {
+      if (e.detail?.status === "failed") setArFailed(true);
+      else if (e.detail?.status === "session-started") setArFailed(false);
+    };
     el.addEventListener("load", onLoad);
-    el.addEventListener("error", fail);
+    el.addEventListener("error", onFail);
+    el.addEventListener("ar-status", onAr);
     return () => {
       clearTimeout(timer);
       el.removeEventListener("load", onLoad);
-      el.removeEventListener("error", fail);
+      el.removeEventListener("error", onFail);
+      el.removeEventListener("ar-status", onAr);
     };
-  }, [libReady, android]);
+  }, [libReady]);
 
   return (
     <div className="rg-artry">
@@ -93,39 +82,32 @@ export function RugArTry({
         <model-viewer
           ref={ref}
           src={src}
+          ios-src={iosSrc || undefined}
           poster={poster || undefined}
           alt={alt}
           camera-controls
+          touch-action="pan-y" /* the page can still scroll with a finger on the viewer */
+          disable-pan
           camera-orbit="0deg 58deg auto"
+          max-camera-orbit="auto 85deg auto" /* never look from under the floor */
           shadow-intensity="1"
-          environment-image="/models/room.hdr"
+          shadow-softness="0.8"
+          /* no environment-image: the built-in neutral light keeps carpet colours true; see notes about room.hdr */
           interaction-prompt="none"
           loading="eager"
-          {...(!android && {
-            ar: true,
-            "ar-modes": "scene-viewer webxr quick-look",
-            "ar-placement": "floor",
-            "ar-scale": "fixed",
-            "xr-environment": true,
-          })}
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          ar-placement="floor"
+          ar-scale="fixed"
+          xr-environment
         >
-          {!android && (
-            <button slot="ar-button" type="button" className="rg-ar-btn">
-              {label}
-            </button>
-          )}
+          <button slot="ar-button" type="button" className="rg-ar-btn">
+            {label}
+          </button>
+          {/* shown only inside the WebXR session (styled with [ar-status] / [ar-tracking] in rug-ar.css) */}
+          {scanLabel && <div className="rg-ar-scan">{scanLabel}</div>}
+          {lostLabel && <div className="rg-ar-lost">{lostLabel}</div>}
         </model-viewer>
-      )}
-      {android && loaded && (
-        <button
-          type="button"
-          className="rg-ar-btn"
-          onClick={() =>
-            openSceneViewer(new URL(arUrl || src, window.location.href).href, alt)
-          }
-        >
-          {label}
-        </button>
       )}
       {!loaded && (
         <p className="rg-3d__status" role="status">
@@ -134,7 +116,9 @@ export function RugArTry({
       )}
       {loaded && (
         <div className="rg-artry__info">
-          <p className="rg-artry__hint">{hint}</p>
+          <p className="rg-artry__hint" role={arFailed ? "alert" : undefined}>
+            {arFailed && failedLabel ? failedLabel : hint}
+          </p>
           <button
             type="button"
             className="rg-artry__alt"

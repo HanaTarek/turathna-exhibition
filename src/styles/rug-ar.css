@@ -75,3 +75,14 @@
 }
 .rg-ar-qr__text { display: grid; gap: calc(var(--u) * 0.4); font: 700 calc(var(--fs-small) * 0.92) / 1.35 var(--font); }
 .rg-ar-qr__text strong { font-weight: 900; }
+
+.rg-ar-scan, .rg-ar-lost {
+  display: none; position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: 96px; padding: 10px 16px; border-radius: 999px; font-size: 14px;
+  background: rgba(255,255,255,.92); color: #043238; white-space: nowrap;
+}
+/* while ARCore is still looking for the floor */
+model-viewer[ar-status="session-started"] > .rg-ar-scan { display: block; }
+/* hide the scan hint once tracking works, show the warning if it is lost */
+model-viewer[ar-status="session-started"][ar-tracking="tracking"] > .rg-ar-scan { display: none; }
+model-viewer[ar-tracking="not-tracking"] > .rg-ar-lost { display: block; }
