@@ -34,12 +34,15 @@ export default defineConfig({
   },
   document: {
     // replace the normal Delete on crafts and workshops with the cascading one
-    actions: (prev, {schemaType}) =>
-      schemaType === 'craft' || schemaType === 'startup'
+    actions: (prev, {schemaType}) => {
+      if (schemaType === 'aboutExhibition') return prev.filter((a) => a.action !== 'delete' && a.action !== 'duplicate') // it must always exist
+      return schemaType === 'craft' || schemaType === 'startup'
         ? prev.map((a) => (a.action === 'delete' ? cascadeDelete : a))
-        : prev,
-    // products are only created from "Products → craft → workshop", so each one always has its workshop
+        : prev
+    },
+    // products are only created from "Products → craft → workshop", so each one always has its workshop;
+    // "About the exhibition" is a single document that already exists in the sidebar
     newDocumentOptions: (prev, {creationContext}) =>
-      creationContext.type === 'global' ? prev.filter((t) => t.templateId !== 'product') : prev,
+      creationContext.type === 'global' ? prev.filter((t) => t.templateId !== 'product' && t.templateId !== 'aboutExhibition') : prev,
   },
 })

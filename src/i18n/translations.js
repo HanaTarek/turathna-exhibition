@@ -2,6 +2,7 @@
 // `rugs: {…}` is now `craft: {…}` and holds only the labels every craft page shares; each craft's own headings live in its data (src/data/crafts/).
 export const translations = {
   ar: {
+    ex: { title: "مشاركو هذا العام", tag: "معنا في معرض تراثنا", products: "من قطعهم في المعرض", back: "كل المشاركين", empty: "تُعلن قائمة المشاركين قريبًا" },
     back: "الرئيسية",
     homeTitle: "حرف تراثنا",
     homeTag: "حيث تروي كل حرفة حكاية",
@@ -9,8 +10,14 @@ export const translations = {
     homeHintHold: "واضغط مطوّلًا لتشاهد لمحة مصوّرة منها",
     craftsAria: "الحرف التراثية",
     tag: "تراثنا... حرفة الأمس بآيدي اليوم",
-    journey: "ابدأ رحلة الحرف المصريه",
+    journey: "ابدأ رحلة الحرف المصرية",
     makers: "تعرّف على أصحاب المشاريع",
+    aboutCue: "اكتشف المعرض",
+    aboutCueAria: "مرّر لأسفل لتتعرّف على معرض تراثنا",
+    aboutAria: "عن معرض تراثنا",
+    aboutBack: "العودة إلى القاعة",
+    aboutJourney: "ابدأ رحلة الحرف المصرية",
+    aboutScanHint: "امسح الرمز بهاتفك",
     langSwitch: "English",
     soon: "قريبًا",
     splashAria: "تراثنا — المس الشاشة للبدء",
@@ -20,6 +27,7 @@ export const translations = {
     hallLoadingSub: "Preparing the hall",
     mainNavAria: "التنقل الرئيسي",
     homeAria: "تراثنا",
+    tapHint: "المس القطع لتكتشفها",
     close: "إغلاق",
     craft: {
       backToCrafts: "كل الحرف",
@@ -129,6 +137,7 @@ export const translations = {
     pilD: "وسائد مزيّنة بنقوش مستوحاة من الفن الإسلامي، تضيف الدفء والراحة لمجالس البيت.",
   },
   en: {
+    ex: { title: "This year’s makers", tag: "With us at Turathna", products: "Coming to the exhibition", back: "All makers", empty: "The list of makers is coming soon" },
     back: "Home",
     homeTitle: "Our Heritage Crafts",
     homeTag: "Where every craft tells a story",
@@ -138,6 +147,12 @@ export const translations = {
     tag: "Turathna… yesterday’s craft in today’s hands",
     journey: "Start the Egyptian crafts journey",
     makers: "Meet the project owners",
+    aboutCue: "Discover the exhibition",
+    aboutCueAria: "Scroll down to learn about the Turathna exhibition",
+    aboutAria: "About the Turathna exhibition",
+    aboutBack: "Back to the hall",
+    aboutJourney: "Start the Egyptian crafts journey",
+    aboutScanHint: "Scan the code with your phone",
     langSwitch: "العربية",
     soon: "Coming soon",
     splashAria: "Turathna — touch the screen to begin",
@@ -147,6 +162,7 @@ export const translations = {
     hallLoadingSub: "جارٍ تحضير القاعة",
     mainNavAria: "Main navigation",
     homeAria: "Turathna",
+    tapHint: "Tap the objects",
     close: "Close",
     craft: {
       backToCrafts: "All crafts",

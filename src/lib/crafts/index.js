@@ -45,3 +45,20 @@ export async function getCraftSlugs() {
   const all = await getCraftSummaries();
   return all.filter((c) => !c.comingSoon).map((c) => c.slug);
 }
+
+/** Everyone taking part in this year's exhibition, each with their craft, products and workshop clip. */
+export const getExhibitors = cache(async () => {
+  const [slugs, hiddenIds] = await Promise.all([getCraftSlugs(), source.hidden?.() ?? []]);
+  const hidden = new Set(hiddenIds);
+  const crafts = (await Promise.all(slugs.map(getCraft))).filter(Boolean);
+  return crafts.flatMap((c) =>
+    c.startups
+      .filter((s) => !hidden.has(s.id))
+      .map((s) => ({
+        ...s,
+        craftLabel: c.label,
+        clip: c.videos.find((v) => v.id === s.videoId) ?? null,
+        products: c.products.filter((p) => p.startup === s.id && !hidden.has(p.id)),
+      })),
+  );
+});

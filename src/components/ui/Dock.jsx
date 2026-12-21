@@ -12,8 +12,8 @@ import { Toast, useToast } from "./Toast";
 
 /** how long the emblem draws before the next page is requested */
 const DRAW_MS = 700;
-/** Bottom block of the home screen: tagline + the two main actions. */
-export function Dock() {
+/** Bottom block of the home screen: tagline + the two main actions (+ an empty row kept free for the About cue when `hasCue`; the cue itself is drawn by AboutLayer). */
+export function Dock({ hasCue = false }) {
   const { t } = useLanguage();
   const { phase, viaKeyRef } = useKiosk();
   const { setDockHeight } = useLayout();
@@ -59,6 +59,7 @@ export function Dock() {
         {button("journey", " p", primary)}
         {button("makers", "")}
       </nav>
+      {hasCue && <div className="dock__cue" aria-hidden="true" />}
       <Toast visible={toast.visible}>{t.soon}</Toast>
     </div>
   );

@@ -6,6 +6,7 @@ import "@/styles/splash.css";
 import "@/styles/logo.css";
 import "@/styles/home-scene.css";
 import "@/styles/ui.css";
+import "@/styles/about.css";
 const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
   weight: ["500", "700", "800"],

@@ -46,11 +46,27 @@ export function computeLayout(vw, vh, dockHeight, hintHeight) {
    */
   let dockBottom = null;
   if (!portrait) {
-    const minTop = oy + ((G.car.t + G.car.h) / 100) * bh + bw * 0.01 + Math.max(vh * 0.04, 20);
-    dockBottom = Math.max(Math.max(vh * 0.03, 20), Math.min(Hu * 0.071, vh - dockHeight - minTop));
+    const minTop =
+      oy +
+      ((G.car.t + G.car.h) / 100) * bh +
+      bw * 0.01 +
+      Math.max(vh * 0.04, 20);
+    dockBottom = Math.max(
+      Math.max(vh * 0.045, 32),
+      Math.min(Hu * 0.071, vh - dockHeight - minTop),
+    );
     const dockTop = vh - dockBottom - dockHeight;
     const gap = minTop - dockTop;
     if (gap > 0) oy = Math.max(vh - bh, oy - gap);
+  }
+  /*
+   * Small phones: the dock is tall (stacked buttons + cue), so the rug can end up under the tagline.
+   * Raise the scene just enough to clear it, never by more than 12% of the screen.
+   */
+  if (portrait && vw <= 640 && dockHeight > 0) {
+    const rugBottom = oy + ((G.car.t + G.car.h) / 100) * bh;
+    const dockTop = vh - Math.max(Hu * 0.071, 32) - dockHeight;
+    oy -= clamp(rugBottom + 16 - dockTop, 0, vh * 0.12);
   }
   const homeLogo = homeLogoTarget(vw, vh);
   const logoW = homeLogo.h * AR;
@@ -61,7 +77,7 @@ export function computeLayout(vw, vh, dockHeight, hintHeight) {
     portrait,
     Hu,
     u: bw / 100,
-    scene: { left, top: oy, width: bw, height: bh, fit: bh < vh - 1 },
+    scene: { left, top: oy, width: bw, height: bh, fit: oy + bh < vh - 1 || bh < vh - 1 },
     dockBottom,
     // soft cream halo hugging the logo
     halo: { x: vw / 2, y: homeLogo.cy, rx: logoW * 1.3, ry: homeLogo.h * 1.02 },

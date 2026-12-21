@@ -4,6 +4,7 @@ import {craft} from './craft'
 import {startup} from './startup'
 import {product} from './product'
 import {announcement} from './announcement'
+import {aboutTypes} from './aboutExhibition'
 
 export const schemaTypes = [
   // building blocks
@@ -17,4 +18,5 @@ export const schemaTypes = [
   startup,
   product,
   announcement,
+  ...aboutTypes,
 ]

@@ -66,6 +66,9 @@ export const PILLOWS = [
   { x: 25.5, y: 56.6, w: 6.8, a: 42, rz: -2, k: 0.5, d: 2.55, ph: 1.2, z: 2 },
   { x: 22.8, y: 57.5, w: 7.2, a: 42, rz: -2, k: 0.5, d: 2.7, ph: 0, z: 3 },
 ];
+/** The hall's entrance is over when the slowest cushion has landed and stopped bouncing:
+ *  its delay + the 0.85 s flight (FL in useSceneEngine) + ~0.6 s of settling. Counted from the scene's start. */
+export const SCENE_ANIMATION_MS = Math.round((Math.max(...PILLOWS.map((p) => p.d)) + 0.85 + 0.6) * 1000);
 /** Timings (ms). */
 export const TIMING = {
   /** splash → home automatically after this much inactivity. 0 = never: the visitor has to touch "touch to begin"
@@ -79,7 +82,7 @@ export const TIMING = {
   sceneStartDelayMs: 1_300,
   infoAutoHideMs: 10_000,
   toastMs: 2_200,
-  keyboardFocusDelayMs: 2_700,
+  keyboardFocusDelayMs: 1_400,
   fontsMaxWaitMs: 2_500,
   /** the first loading screen (logo + frame) never stays longer than this; long enough for a slow 3G connection */
   loaderMaxWaitMs: 40_000,

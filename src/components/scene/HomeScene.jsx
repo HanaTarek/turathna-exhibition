@@ -26,7 +26,16 @@ export function HomeScene() {
   const { show } = useInfoCard();
   const reducedMotion = useReducedMotion();
   const refs = useSceneRefs();
-  const { backdrop, backdropFade, carpetShadow, cabinetShadow, carpet, cabinet, wave, registerPillow } = refs;
+  const {
+    backdrop,
+    backdropFade,
+    carpetShadow,
+    cabinetShadow,
+    carpet,
+    cabinet,
+    wave,
+    registerPillow,
+  } = refs;
   /* the hall photo fades in when it is ready (cream shows meanwhile); handles an already-cached image too */
   const [hallLoaded, setHallLoaded] = useState(false);
   const stage = useRef(null);
@@ -37,11 +46,13 @@ export function HomeScene() {
     if (!root) return;
     let cancelled = false;
     const images = Array.from(root.querySelectorAll("img"));
-    Promise.all(images.map((img) => img.decode().catch(() => undefined))).then(() => {
-      if (cancelled) return;
-      setHallLoaded(true);
-      reportHallReady(); // lets the loading screen after the touch finish
-    });
+    Promise.all(images.map((img) => img.decode().catch(() => undefined))).then(
+      () => {
+        if (cancelled) return;
+        setHallLoaded(true);
+        reportHallReady(); // lets the loading screen after the touch finish
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -50,15 +61,34 @@ export function HomeScene() {
   const [startedAt, setStartedAt] = useState(null);
   useEffect(() => {
     if (phase !== "home") return;
-    const id = setTimeout(() => setStartedAt(performance.now()), TIMING.sceneStartDelayMs);
+    const id = setTimeout(
+      () => setStartedAt(performance.now()),
+      TIMING.sceneStartDelayMs,
+    );
     return () => {
       clearTimeout(id);
       setStartedAt(null);
     };
   }, [phase]);
   const on = phase === "home" && startedAt != null;
-  const engine = useSceneEngine({ refs, layout, startedAt: on ? startedAt : null, reducedMotion });
-  const { scene, halo, u } = layout;
+
+  /* "tap the objects": goes after the first tap, comes back for the next visitor */
+  const [tapped, setTapped] = useState(false);
+  useEffect(() => {
+    if (phase !== "home") setTapped(false);
+  }, [phase]);
+  const engine = useSceneEngine({
+    refs,
+    layout,
+    startedAt: on ? startedAt : null,
+    reducedMotion,
+  });
+  const { scene, halo, u, homeLogo } = layout;
+  // just above the back bench, but never under the logo
+  const hintTop = Math.max(
+    scene.top + scene.height * 0.455,
+    homeLogo.cy + homeLogo.h / 2 + 24,
+  );
   return (
     <main
       className={cx("home", on && "on")}
@@ -102,7 +132,10 @@ export function HomeScene() {
           onPointerDown={(e) => {
             engine.tapCarpet(e.clientX);
             buzz(12);
-            if (on) show("car", e.currentTarget, e.clientX);
+            if (on) {
+              setTapped(true);
+              show("car", e.currentTarget, e.clientX);
+            }
           }}
         />
 
@@ -113,7 +146,10 @@ export function HomeScene() {
           onPointerDown={(e) => {
             engine.tapCabinet();
             buzz(12);
-            if (on) show("cab", e.currentTarget);
+            if (on) {
+              setTapped(true);
+              show("cab", e.currentTarget);
+            }
           }}
         />
 
@@ -126,11 +162,22 @@ export function HomeScene() {
             onTap={(index, el, visible) => {
               engine.tapPillow(index);
               buzz(10);
-              if (on && visible) show("pil", el);
+              if (on && visible) {
+                setTapped(true);
+                show("pil", el);
+              }
             }}
           />
         ))}
       </div>
+
+      <p
+        className={cx("tap-hint", on && !tapped && "is-on")}
+        style={{ top: hintTop }}
+        aria-hidden={tapped}
+      >
+        {t.tapHint}
+      </p>
     </main>
   );
 }

@@ -15,6 +15,12 @@ export const startup = defineType({
       description: 'The workshop appears on that craft\'s page.',
       validation: req,
     }),
+    defineField({
+      name: 'inExhibition',
+      title: 'In this year\'s exhibition',
+      type: 'boolean',
+      initialValue: true,
+    }),
     defineField({name: 'name', title: 'Name', type: 'localeString', validation: req}),
     defineField({name: 'mark', title: 'Badge letter (used until a logo is added)', type: 'localeString'}),
     defineField({name: 'logo', title: 'Logo', type: 'image'}),

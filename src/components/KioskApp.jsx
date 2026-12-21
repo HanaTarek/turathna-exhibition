@@ -4,6 +4,7 @@ import { KioskProvider, useKiosk } from "@/context/KioskContext";
 import { LayoutProvider, useLayout } from "@/context/LayoutContext";
 import { cssVars } from "@/lib/cssVars";
 import { cx } from "@/lib/cx";
+import { AboutLayer } from "./about/AboutLayer";
 import { GoldDust } from "./layout/GoldDust";
 import { Logo } from "./layout/Logo";
 import { HomeScene } from "./scene/HomeScene";
@@ -14,12 +15,13 @@ import { Dock } from "./ui/Dock";
 import { InfoCard } from "./ui/InfoCard";
 import { LangToggle } from "./ui/LangToggle";
 /** Provider stack + the page shell. */
-export function KioskApp() {
+/** `about`: the “About the exhibition” content from getAbout() (null = no arrow, no sections). */
+export function KioskApp({ about = null }) {
   return (
     <LayoutProvider>
       <InfoCardProvider>
         <KioskProvider>
-          <KioskShell />
+          <KioskShell about={about} />
         </KioskProvider>
       </InfoCardProvider>
     </LayoutProvider>
@@ -29,7 +31,7 @@ export function KioskApp() {
  * Root element: carries the state classes the CSS keys off
  * (`is-home`, `ready`, `nocur`) and the two layout custom properties.
  */
-function KioskShell() {
+function KioskShell({ about }) {
   const { layout } = useLayout();
   const { phase, entering, assetsReady, progress, hallProgress, cursorHidden } = useKiosk();
   return (
@@ -57,9 +59,11 @@ function KioskShell() {
               not at the same time as the logo and the frame */}
           {assetsReady && <HomeScene />}
           <LangToggle className="ui" />
-          <Dock />
+          <Dock hasCue={!!about} />
           <Logo />
           <InfoCard />
+          {/* under the hall: appears once the hall has settled (see AboutLayer) */}
+          <AboutLayer content={about} />
         </>
       )}
     </div>

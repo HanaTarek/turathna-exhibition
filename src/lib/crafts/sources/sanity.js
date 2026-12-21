@@ -87,6 +87,10 @@ const imageViaSite = (url) =>
   url?.startsWith(IMAGES) ? `/sanity-images/${url.slice(IMAGES.length)}` : url;
 
 export const sanitySource = {
+  // ids of startups / products switched off for this year's exhibition
+  async hidden() {
+    return (await query(`*[_type in ["startup","product"] && inExhibition == false]._id`)) ?? [];
+  },
   async list() {
     return (await query(LIST)) ?? []; // already sorted by the "order" number set in the Studio
   },

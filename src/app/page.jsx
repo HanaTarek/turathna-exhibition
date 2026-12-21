@@ -1,5 +1,11 @@
 import { KioskApp } from "@/components/KioskApp";
-/** Starting page: splash → heritage hall. All interactivity lives in <KioskApp/> (client). */
-export default function HomePage() {
-  return <KioskApp />;
+import { getAbout } from "@/lib/about";
+
+/** The hall rebuilds at most once a minute (the About text is the shortest cache); a Sanity publish refreshes it at once. */
+export const revalidate = 60;
+
+/** Starting page: splash → heritage hall → (arrow) → About the exhibition. All interactivity lives in <KioskApp/> (client). */
+export default async function HomePage() {
+  const about = await getAbout(); // never throws; null = no About section
+  return <KioskApp about={about} />;
 }

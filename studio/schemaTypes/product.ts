@@ -17,6 +17,12 @@ export const product = defineType({
       validation: req,
     }),
     defineField({
+      name: "inExhibition",
+      title: "In this year's exhibition",
+      type: "boolean",
+      initialValue: true,
+    }),
+    defineField({
       name: "name",
       title: "Name",
       type: "localeString",

@@ -81,4 +81,11 @@ export const structure: StructureResolver = (S) =>
 
       S.divider(),
       S.documentTypeListItem('announcement').title('Announcements'),
+
+      // ONE document, opened directly (no list): the sections under the hall on the home screen
+      S.listItem()
+        .id('about')
+        .title('About the exhibition')
+        .schemaType('aboutExhibition')
+        .child(S.document().schemaType('aboutExhibition').documentId('aboutExhibition').title('About the exhibition')),
     ])
