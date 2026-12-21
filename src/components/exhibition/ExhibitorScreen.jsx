@@ -21,8 +21,12 @@ export function ExhibitorScreen({ startup: s }) {
           <div className="ex-info">
             <div className="ex-info__head">
               <StartupMark startup={s} lang={lang} />
-              <p className="ex-info__about">{pick(s.about, lang)}</p>
+              <div className="ex-info__id">
+                <h2 className="ex-info__name">{pick(s.name, lang)}</h2>
+                {s.handle && <bdi dir="ltr" className="rg-handle">@{s.handle}</bdi>}
+              </div>
             </div>
+            <p className="ex-info__about">{pick(s.about, lang)}</p>
             <ul className="rg-chips">
               {pick(s.makes, lang).map((m) => (
                 <li key={m}>{m}</li>
@@ -38,13 +42,10 @@ export function ExhibitorScreen({ startup: s }) {
                 ))}
               </dl>
             )}
-            {(s.qr || s.handle) && (
+            {s.qr && (
               <div className="ex-follow">
                 <StartupQr startup={s} lang={lang} />
-                <div>
-                  <p>{r.follow}</p>
-                  {s.handle && <bdi dir="ltr" className="rg-handle">@{s.handle}</bdi>}
-                </div>
+                <p>{r.follow}</p>
               </div>
             )}
           </div>
