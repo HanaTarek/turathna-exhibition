@@ -2,7 +2,7 @@
 // `rugs: {…}` is now `craft: {…}` and holds only the labels every craft page shares; each craft's own headings live in its data (src/data/crafts/).
 export const translations = {
   ar: {
-    ex: { title: "مشاركو هذا العام", tag: "معنا في معرض تراثنا", products: "من قطعهم في المعرض", back: "كل المشاركين", empty: "تُعلن قائمة المشاركين قريبًا" },
+    ex: { navCrafts: "الحرف", navStartups: "المشاركون", title: "مشاركو هذا العام", tag: "معنا في معرض تراثنا", products: "من قطعهم في المعرض", back: "كل المشاركين", empty: "تُعلن قائمة المشاركين قريبًا" },
     back: "الرئيسية",
     homeTitle: "حرف تراثنا",
     homeTag: "حيث تروي كل حرفة حكاية",
@@ -137,7 +137,7 @@ export const translations = {
     pilD: "وسائد مزيّنة بنقوش مستوحاة من الفن الإسلامي، تضيف الدفء والراحة لمجالس البيت.",
   },
   en: {
-    ex: { title: "This year’s makers", tag: "With us at Turathna", products: "Coming to the exhibition", back: "All makers", empty: "The list of makers is coming soon" },
+    ex: { navCrafts: "Crafts", navStartups: "Makers", title: "This year’s makers", tag: "With us at Turathna", products: "Coming to the exhibition", back: "All makers", empty: "The list of makers is coming soon" },
     back: "Home",
     homeTitle: "Our Heritage Crafts",
     homeTag: "Where every craft tells a story",

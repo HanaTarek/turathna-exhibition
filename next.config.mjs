@@ -77,6 +77,7 @@ if (sanityProject)
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: { viewTransition: true }, // smooth cross-fade when moving between pages
   poweredByHeader: false,
   compress: true,
   images: {

@@ -12,7 +12,7 @@ const year = (lang) => new Intl.NumberFormat(lang === "en" ? "en" : "ar-EG", { u
 export function ExhibitorsScreen({ exhibitors }) {
   const { t, lang } = useLanguage();
   return (
-    <ExhibitionShell title={t.ex.title} tag={`${t.ex.tag} ${year(lang)}`} backHref="/" backLabel={t.back}>
+    <ExhibitionShell title={t.ex.title} tag={`${t.ex.tag} ${year(lang)}`}>
       {exhibitors.length === 0 ? (
         <p className="ex-empty">{t.ex.empty}</p>
       ) : (

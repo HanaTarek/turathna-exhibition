@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useMemo } from "react";
 import { GoldDust } from "@/components/layout/GoldDust";
-import { LangToggle } from "@/components/ui/LangToggle";
+import { SiteNav } from "@/components/ui/SiteNav";
 import { CROWN } from "@/config/crafts";
 import { AR, ASSETS, FRAME_ASSETS } from "@/config/scene";
 import { useLanguage } from "@/context/LanguageContext";
@@ -162,12 +162,7 @@ function CraftContent({ craft }) {
                 draggable={false}
               />
             </Link>
-            <nav className="rg-bar" aria-label={t.mainNavAria}>
-              <Link href="/hraf" className="lang-toggle" prefetch>
-                {r.backToCrafts}
-              </Link>
-              <LangToggle />
-            </nav>
+            <SiteNav current="crafts" sub={pick(craft.title, lang)} />
             {/* dir=ltr pins each lotus to its own side in both languages; the title keeps the page direction */}
             <div className="rg-titlebar" dir="ltr">
               <Lotus side="l" />

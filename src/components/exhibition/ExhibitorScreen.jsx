@@ -15,7 +15,7 @@ export function ExhibitorScreen({ startup: s }) {
     ? [[r.compareMakes, s.compare.makes], [r.compareStyle, s.compare.style], [r.compareBest, s.compare.bestFor]].filter(([, v]) => pick(v, lang))
     : [];
   return (
-    <ExhibitionShell title={pick(s.name, lang)} tag={pick(s.craftLabel, lang)} backHref="/startups" backLabel={t.ex.back}>
+    <ExhibitionShell sub={pick(s.name, lang)} title={pick(s.name, lang)} tag={pick(s.craftLabel, lang)}>
       <div className="ex-col">
         <section className={s.clip ? "rg-card ex-profile ex-profile--clip" : "rg-card ex-profile"}>
           <div className="ex-info">

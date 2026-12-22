@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
-import { LangToggle } from "@/components/ui/LangToggle";
+import { SiteNav } from "@/components/ui/SiteNav";
 import { CROWN } from "@/config/crafts";
 import { AR, ASSETS, FRAME_ASSETS } from "@/config/scene";
 import { useLanguage } from "@/context/LanguageContext";
@@ -22,7 +22,7 @@ export function ExhibitionShell(props) {
   );
 }
 
-function Shell({ title, tag, backHref, backLabel, children }) {
+function Shell({ title, tag, sub, children }) {
   const { t, setLang } = useLanguage();
   const { layout } = useLayout();
   const router = useRouter();
@@ -52,10 +52,7 @@ function Shell({ title, tag, backHref, backLabel, children }) {
             <Link href="/" className="rg-logo-link">
               <Image className="rg-logo" src={ASSETS.logo} width={1000} height={Math.round(1000 / AR)} alt="تراثنا · Turathna" loading="eager" />
             </Link>
-            <nav className="rg-bar" aria-label={t.mainNavAria}>
-              <Link href={backHref} className="lang-toggle">{backLabel}</Link>
-              <LangToggle />
-            </nav>
+            <SiteNav current="startups" sub={sub} />
             <div className="rg-titlebar" dir="ltr">
               {lotus("l")}
               <h1 className="rg-title" dir="auto">{title}</h1>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GoldDust } from "@/components/layout/GoldDust";
-import { LangToggle } from "@/components/ui/LangToggle";
+import { SiteNav } from "@/components/ui/SiteNav";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { CROWN } from "@/config/crafts";
 import { AR, ASSETS, FRAME_ASSETS } from "@/config/scene";
@@ -213,12 +213,7 @@ function HrafContent({ crafts, announcements }) {
                 draggable={false}
               />
             </Link>
-            <nav className="rg-bar" aria-label={t.mainNavAria}>
-              <Link href="/" className="lang-toggle" prefetch>
-                {t.back}
-              </Link>
-              <LangToggle />
-            </nav>
+            <SiteNav current="crafts" />
             {/* dir=ltr pins each lotus to its own side in both languages; the title keeps the page direction */}
             <div className="rg-titlebar" dir="ltr">
               <Lotus side="l" />

@@ -89,3 +89,12 @@ html[dir="rtl"] .ex-tile svg { transform: scaleX(-1); }
 }
 .ex-follow .rg-qr { flex: none; padding: calc(var(--u) * 0.8); border: 2px solid var(--gold); border-radius: calc(var(--u) * 1.2); background: #fff; }
 .ex-follow p { max-width: 20ch; font: 800 var(--fs-body) / 1.5 var(--font); color: var(--ink-accent); }
+
+/* maker card hover / focus: border, logo ring and arrow all turn teal together */
+.ex-tile .rg-mark, .ex-tile svg { transition: box-shadow 0.2s, stroke 0.2s, transform 0.2s; }
+.ex-tile:hover .rg-mark, .ex-tile:focus-visible .rg-mark {
+  box-shadow: 0 0 0 calc(var(--u) * 0.3) var(--paper), 0 0 0 calc(var(--u) * 0.52) var(--teal);
+}
+.ex-tile:hover svg, .ex-tile:focus-visible svg { stroke: var(--teal); }
+html:not([dir="rtl"]) .ex-tile:hover svg, html:not([dir="rtl"]) .ex-tile:focus-visible svg { transform: translateX(3px); }
+html[dir="rtl"] .ex-tile:hover svg, html[dir="rtl"] .ex-tile:focus-visible svg { transform: scaleX(-1) translateX(3px); }
