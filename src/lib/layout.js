@@ -40,36 +40,48 @@ export function computeLayout(vw, vh, dockHeight, hintHeight) {
     oy = Math.min(0, Math.max(vh - bh, vh * 0.6 - G.fy * bh));
   }
   const Hu = Math.min(vh, vw * 0.8);
-  /*
-   * Wide view: the scene scales with the screen WIDTH but the buttons are placed by HEIGHT,
-   * so on wide/short screens the rug could run under them. Keep a clear gap: first use the
-   * free space at the bottom, then (if still needed) nudge the scene up.
-   */
-  let dockBottom = null;
-  if (!portrait) {
-    const minTop =
-      oy +
-      ((G.car.t + G.car.h) / 100) * bh +
-      bw * 0.01 +
-      Math.max(vh * 0.04, 20);
-    dockBottom = Math.max(
-      Math.max(vh * 0.045, 32),
-      Math.min(Hu * 0.071, vh - dockHeight - minTop),
-    );
-    const dockTop = vh - dockBottom - dockHeight;
-    const gap = minTop - dockTop;
-    if (gap > 0) oy = Math.max(vh - bh, oy - gap);
-  }
-  /*
-   * Small phones: the dock is tall (stacked buttons + cue), so the rug can end up under the tagline.
-   * Raise the scene just enough to clear it, never by more than 12% of the screen.
-   */
-  if (portrait && vw <= 640 && dockHeight > 0) {
-    const rugBottom = oy + ((G.car.t + G.car.h) / 100) * bh;
-    const dockTop = vh - Math.max(Hu * 0.071, 32) - dockHeight;
-    oy -= clamp(rugBottom + 16 - dockTop, 0, vh * 0.12);
-  }
   const homeLogo = homeLogoTarget(vw, vh, portrait);
+
+  /*
+   * The rug must ALWAYS be visible: it gets its own band between the tagline and the dock.
+   * 1. if the band is too short for the rug, make the logo a bit smaller;
+   * 2. then slide the whole hall up or down until the rug sits inside the band.
+   */
+  const rugTop = (G.car.t / 100) * bh;
+  const rugH = (G.car.h / 100) * bh;
+  let dockBottom = null;
+  if (dockHeight > 0) {
+    // same value the CSS uses for .dock { bottom }
+    let bottom = Math.max(portrait && vw > 640 ? vh * 0.09 : Hu * 0.071, 32);
+    if (!portrait) {
+      // short wide screens: lower the dock first, to free some room
+      bottom = Math.max(vh * 0.045, 32);
+      dockBottom = bottom;
+    }
+    const gap = Math.max(vh * 0.012, 8);
+    const bandBottom = vh - bottom - dockHeight - gap;
+    // where the tagline ends (see <HomeScene/> and .home-line)
+    const fontSize =
+      portrait && vw > 640
+        ? Math.max(vw * 0.036, 18)
+        : Math.max(Hu * 0.032, 17);
+    const lineH = fontSize * 1.4 * (vw < 400 ? 2 : 1);
+    const bandTop = () => homeLogo.cy + homeLogo.h * 0.29 + lineH + gap;
+
+    const minLogo = Math.min(homeLogo.h, vh * 0.18);
+    while (bandBottom - bandTop() < rugH && homeLogo.h > minLogo) {
+      homeLogo.h = Math.max(minLogo, homeLogo.h - 4);
+      homeLogo.cy = Math.max(
+        vh * (portrait ? 0.16 : 0.14),
+        homeLogo.h / 2 + vh * 0.02,
+      );
+    }
+
+    // if it still does not fit, the dock wins: the rug stays above it
+    const lowest = bandBottom - rugH - rugTop;
+    const highest = bandTop() - rugTop;
+    oy = Math.min(lowest, Math.max(highest, oy));
+  }
   const logoW = homeLogo.h * AR;
   const splash = splashTarget(vw, vh, hintHeight);
   return {
@@ -78,7 +90,13 @@ export function computeLayout(vw, vh, dockHeight, hintHeight) {
     portrait,
     Hu,
     u: bw / 100,
-    scene: { left, top: oy, width: bw, height: bh, fit: oy + bh < vh - 1 || bh < vh - 1 },
+    scene: {
+      left,
+      top: oy,
+      width: bw,
+      height: bh,
+      fit: oy + bh < vh - 1 || bh < vh - 1,
+    },
     dockBottom,
     // soft cream halo hugging the logo
     halo: { x: vw / 2, y: homeLogo.cy, rx: logoW * 1.3, ry: homeLogo.h * 1.02 },
