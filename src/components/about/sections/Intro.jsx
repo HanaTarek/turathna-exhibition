@@ -2,6 +2,7 @@
 import { CROWN } from "@/config/crafts";
 import { useLanguage } from "@/context/LanguageContext";
 import { pick } from "@/lib/pick";
+import { RoundStatus, useRoundStatus } from "@/components/ui/RoundStatus";
 import { Icon } from "../ui/Icon";
 import { Reveal } from "../ui/Reveal";
 
@@ -9,10 +10,14 @@ import { Reveal } from "../ui/Reveal";
 export function Intro({ about }) {
   const { lang } = useLanguage();
   const { edition, title, slogan, lead, dates, venue, heroImage } = about;
+  // once a round has ended its dates and place are old news
+  const { round, status } = useRoundStatus();
+  const showMeta = (dates || venue) && (!round?.startDate || (status && status.phase !== "past"));
   return (
     <section className="ab-sec ab-intro">
       <Reveal className="ab-intro__text">
         {edition && <span className="ab-badge">{pick(edition, lang)}</span>}
+        <RoundStatus about={about} />
         <h2 className="ab-h1">{pick(title, lang)}</h2>
         {slogan && (
           <p className="ab-slogan">
@@ -21,7 +26,7 @@ export function Intro({ about }) {
           </p>
         )}
         {lead && <p className="ab-lead">{pick(lead, lang)}</p>}
-        {(dates || venue) && (
+        {showMeta && (
           <ul className="ab-meta">
             {dates && (
               <li>

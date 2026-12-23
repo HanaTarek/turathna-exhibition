@@ -1,7 +1,14 @@
 import { ViewTransition } from "react";
 import { Tajawal } from "next/font/google";
+import { RoundProvider } from "@/context/RoundContext";
+import { SITE } from "@/config/site";
+import { getAbout } from "@/lib/about";
+import { getRound } from "@/lib/crafts";
 import { LanguageProvider } from "@/context/LanguageContext";
 import "@/styles/base.css";
+import "@/styles/buttons.css";
+import "@/styles/scroll-hint.css";
+import "@/styles/motion.css";
 import "@/styles/keyframes.css";
 import "@/styles/splash.css";
 import "@/styles/logo.css";
@@ -27,13 +34,17 @@ export const viewport = {
   viewportFit: "cover",
   themeColor: "#fce7cd",
 };
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const [about, { year }] = await Promise.all([getAbout(), getRound().catch(() => ({ year: SITE.edition }))]);
+  const round = { startDate: about?.startDate, endDate: about?.endDate, year };
   return (
     <html lang="ar" dir="rtl" className={tajawal.variable}>
       <body>
         {/* one language state for every route, so the choice survives hall → /hraf → back */}
         <LanguageProvider>
-          <ViewTransition>{children}</ViewTransition>
+          <RoundProvider value={round}>
+            <ViewTransition>{children}</ViewTransition>
+          </RoundProvider>
         </LanguageProvider>
         <noscript>
           <style>{".loader { display: none; }"}</style>

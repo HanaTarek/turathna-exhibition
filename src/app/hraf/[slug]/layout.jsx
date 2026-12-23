@@ -4,6 +4,8 @@ import "@/styles/rugs.css";
 import "@/styles/craft-loading.css";
 /* the product pop-up's own additions */
 import "@/styles/product.css";
+import "@/styles/dialog-modern.css";
+import "@/styles/modern.css";
 
 /** `modal` is the @modal slot: empty, or the product pop-up while the address is /products/[productId]. */
 export default function CraftLayout({ children, modal }) {

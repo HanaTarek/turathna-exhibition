@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GoldDust } from "@/components/layout/GoldDust";
 import { SiteNav } from "@/components/ui/SiteNav";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { CROWN } from "@/config/crafts";
@@ -22,6 +21,7 @@ import { pick } from "@/lib/pick";
 import { dirOf } from "@/i18n/translations";
 import { AnnouncementBanner } from "./AnnouncementBanner";
 import { CraftCard } from "./CraftCard";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 
 /** Splash-frame scale (1 = the hall's full frame). Portrait screens need it slimmer to leave room for the cards. */
 const FRAME_SCALE = { landscape: 0.5, portrait: 0.46 };
@@ -171,7 +171,6 @@ function HrafContent({ crafts, announcements }) {
           <div className="sweep" />
         </div>
       )}
-      {layout && layout.vw > PHONE_MAX_WIDTH && <GoldDust />}
 
       <div className="rg-wrap">
         {/* exhibition dates, discounts … (edited in Sanity): a slim ribbon at the very top of the page, above the frame.
@@ -287,6 +286,7 @@ function HrafContent({ crafts, announcements }) {
           </p>
         </div>
         </div>
+        <ScrollHint />
       </div>
       <Toast visible={toast.visible}>{t.soon}</Toast>
     </main>

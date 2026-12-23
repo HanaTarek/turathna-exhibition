@@ -58,9 +58,6 @@ export const HOTSPOTS = [
 /** Photographed angles of the pillow turntable, in degrees. */
 export const PILLOW_FRAME_ANGLES = [0, 40, 65, 88];
 export const PILLOWS = [
-  // back bench
-  { x: 40.4, y: 51.3, w: 4.1, a: 0, rz: 0, k: 0.5, d: 2.1, ph: 0.4, z: 1 },
-  { x: 60.0, y: 51.3, w: 4.1, a: 0, rz: 0, k: 0.5, d: 2.25, ph: 1.6, z: 1 },
   // left bench, nearest on top
   { x: 28.2, y: 55.7, w: 6.4, a: 42, rz: -2, k: 0.5, d: 2.4, ph: 2.4, z: 1 },
   { x: 25.5, y: 56.6, w: 6.8, a: 42, rz: -2, k: 0.5, d: 2.55, ph: 1.2, z: 2 },

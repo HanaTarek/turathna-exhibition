@@ -1,0 +1,50 @@
+/* Softer, more modern surfaces for the craft pages: warm gradient, fine gold border, layered shadow, lift on hover.
+   Loaded after rugs.css (see app/hraf/[slug]/layout.jsx). */
+.rg .rg-card:not(.rg-panel),
+.rg .rg-item {
+  border: 1.5px solid rgba(199, 141, 45, 0.32);
+  background: linear-gradient(150deg, #fffbf2 0%, var(--paper) 45%, #f8e9d0 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 4px rgba(70, 45, 10, 0.06), 0 14px 32px rgba(70, 45, 10, 0.1);
+}
+.rg .rg-card:not(.rg-panel) { border-radius: var(--r-card); }
+.rg .rg-item { border-radius: var(--r-card); transition: transform 0.25s var(--out), box-shadow 0.25s, border-color 0.2s; }
+@media (hover: hover) {
+  .rg .rg-item:hover { transform: translateY(-4px); border-color: var(--teal); box-shadow: 0 22px 40px rgba(20, 70, 70, 0.18); }
+}
+.rg .rg-item:active { transform: scale(0.98); }
+.rg .rg-st .rg-player { border-radius: var(--r-inner); box-shadow: 0 12px 28px rgba(40, 25, 5, 0.28); }
+
+/* section titles: airy, with a short gold rule */
+.rg .rg-sec__head { gap: calc(var(--u) * 1.6); }
+.rg .rg-eyebrow { letter-spacing: 0.04em; opacity: 0.85; }
+.rg .rg-sec__head--center .rg-sec__titles::after { content: ""; display: block; width: calc(var(--u) * 8); height: 3px; margin: calc(var(--u) * 1.4) auto 0; border-radius: var(--r-pill); background: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .rg .rg-item { transition: none; } }
+
+/* ---- frosted glass in the site's colours (teal glass, gold edge), only for controls floating over a video or photo ---- */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .rg .rg-player__play,
+  .rg .rg-player__mute,
+  .rg .rg-badge,
+  .rg .rg-3d__hint {
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    backdrop-filter: blur(14px) saturate(1.5);
+    border: 1.5px solid rgba(234, 186, 102, 0.85);
+    box-shadow: 0 1px 0 rgba(255, 236, 190, 0.35) inset, 0 8px 24px rgba(0, 25, 30, 0.35);
+  }
+  .rg .rg-player__play { background: rgba(4, 82, 92, 0.5); }
+  .rg .rg-player__play svg { fill: var(--gold2); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35)); }
+  .rg .rg-player__mute { background: rgba(4, 70, 80, 0.5); }
+  .rg .rg-badge { background: rgba(4, 82, 92, 0.55); color: var(--gold2); }
+  .rg .rg-3d__hint { background: rgba(252, 240, 222, 0.62); color: var(--navy); }
+  @media (hover: hover) {
+    .rg .rg-player__hit:hover .rg-player__play { background: rgba(4, 92, 104, 0.62); border-color: var(--gold2); box-shadow: 0 1px 0 rgba(255, 236, 190, 0.45) inset, 0 0 0 0.5vh rgba(234, 186, 102, 0.35), 0 10px 30px rgba(0, 25, 30, 0.4); }
+  }
+}
+
+/* rugs.css sets content-visibility:auto on sections, which clips painting to the section's box and cut the card shadows
+   into a visible square. Sections paint normally here so the shadows can fade out freely. */
+.rg .rg-sec,
+.rg .rg-band {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}

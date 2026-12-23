@@ -72,11 +72,6 @@ export function HomeScene() {
   }, [phase]);
   const on = phase === "home" && startedAt != null;
 
-  /* "tap the objects": goes after the first tap, comes back for the next visitor */
-  const [tapped, setTapped] = useState(false);
-  useEffect(() => {
-    if (phase !== "home") setTapped(false);
-  }, [phase]);
   const engine = useSceneEngine({
     refs,
     layout,
@@ -84,11 +79,6 @@ export function HomeScene() {
     reducedMotion,
   });
   const { scene, halo, u, homeLogo } = layout;
-  // just above the back bench, but never under the logo
-  const hintTop = Math.max(
-    scene.top + scene.height * 0.455,
-    homeLogo.cy + homeLogo.h / 2 + 24,
-  );
   return (
     <main
       className={cx("home", on && "on")}
@@ -133,7 +123,6 @@ export function HomeScene() {
             engine.tapCarpet(e.clientX);
             buzz(12);
             if (on) {
-              setTapped(true);
               show("car", e.currentTarget, e.clientX);
             }
           }}
@@ -147,7 +136,6 @@ export function HomeScene() {
             engine.tapCabinet();
             buzz(12);
             if (on) {
-              setTapped(true);
               show("cab", e.currentTarget);
             }
           }}
@@ -163,7 +151,6 @@ export function HomeScene() {
               engine.tapPillow(index);
               buzz(10);
               if (on && visible) {
-                setTapped(true);
                 show("pil", el);
               }
             }}
@@ -171,12 +158,9 @@ export function HomeScene() {
         ))}
       </div>
 
-      <p
-        className={cx("tap-hint", on && !tapped && "is-on")}
-        style={{ top: hintTop }}
-        aria-hidden={tapped}
-      >
-        {t.tapHint}
+      {/* the line that ties the hall to the exhibition: reads as one unit with the logo */}
+      <p className={cx("home-line", on && "is-on")} style={{ top: homeLogo.cy + homeLogo.h * 0.29 }}>
+        {t.tag}
       </p>
     </main>
   );

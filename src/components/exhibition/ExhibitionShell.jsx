@@ -12,6 +12,7 @@ import { useIdleReset } from "@/hooks/useIdleReset";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { cssVars } from "@/lib/cssVars";
 import { computeFrame } from "@/lib/frame";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 
 /** Same frame, logo and header as the craft pages. */
 export function ExhibitionShell(props) {
@@ -62,6 +63,7 @@ function Shell({ title, tag, sub, children }) {
           </header>
           {children}
         </div>
+        <ScrollHint />
       </div>
     </main>
   );

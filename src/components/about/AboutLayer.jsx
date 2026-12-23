@@ -15,6 +15,7 @@ import { Stats } from "./sections/Stats";
 import { Visit } from "./sections/Visit";
 import { ScrollCue } from "./ScrollCue";
 import { CROWN } from "@/config/crafts";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 
 /**
  * “About the exhibition”, under the hall.
@@ -67,6 +68,7 @@ function AboutSheet({ content }) {
             <Outro source={content.source} onBack={backToHall} />
           </div>
         </div>
+        <ScrollHint after={0.98} />
       </div>
     </>
   );

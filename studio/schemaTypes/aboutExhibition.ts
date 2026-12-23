@@ -151,7 +151,21 @@ export const aboutExhibition = defineType({
     defineField({name: 'title', title: 'Title', type: 'localeString', group: 'intro', validation: (r: any) => r.required(), description: 'The big heading. Without it the whole section (and the arrow) is hidden.'}),
     defineField({name: 'slogan', title: 'Theme / slogan', type: 'localeString', group: 'intro', description: 'e.g. «أصل الحكاية».'}),
     defineField({name: 'lead', title: 'Introduction', type: 'localeText', group: 'intro', description: 'Two or three sentences: what the exhibition is.'}),
-    defineField({name: 'dates', title: 'Dates', type: 'localeString', group: 'intro'}),
+    defineField({name: 'dates', title: 'Dates (only if the two days below are empty)', type: 'localeString', group: 'intro'}),
+    defineField({name: 'startDate', title: 'First day (runs the countdown)', type: 'date', group: 'intro', description: 'To announce the next round, enter its dates and Publish. After the last day the site says so by itself.'}),
+    defineField({
+      name: 'endDate',
+      title: 'Last day',
+      type: 'date',
+      group: 'intro',
+      validation: (r: any) =>
+        r.custom((end: string | undefined, ctx: any) => {
+          const start = ctx.document?.startDate
+          if (!start && !end) return true
+          if (!start || !end) return 'Fill in both the first and the last day.'
+          return end >= start || 'The last day is before the first day.'
+        }),
+    }),
     defineField({name: 'venue', title: 'Place', type: 'localeString', group: 'intro'}),
     defineField({
       name: 'heroImage',

@@ -1,7 +1,8 @@
 import { AR, G } from "@/config/scene";
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-function homeLogoTarget(vw, vh) {
-  const h = Math.min(vh * 0.265, (vw * 0.6) / AR);
+function homeLogoTarget(vw, vh, portrait) {
+  // wide screens have room to spare, and the logo is the identity: a third larger there
+  const h = Math.min(vh * (portrait ? 0.265 : 0.35), (vw * 0.6) / AR);
   return { cy: Math.max(vh * 0.2, h / 2 + vh * 0.03), h };
 }
 /** logo + "touch to begin" text are centred together as one group */
@@ -68,7 +69,7 @@ export function computeLayout(vw, vh, dockHeight, hintHeight) {
     const dockTop = vh - Math.max(Hu * 0.071, 32) - dockHeight;
     oy -= clamp(rugBottom + 16 - dockTop, 0, vh * 0.12);
   }
-  const homeLogo = homeLogoTarget(vw, vh);
+  const homeLogo = homeLogoTarget(vw, vh, portrait);
   const logoW = homeLogo.h * AR;
   const splash = splashTarget(vw, vh, hintHeight);
   return {

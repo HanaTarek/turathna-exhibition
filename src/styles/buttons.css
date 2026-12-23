@@ -1,0 +1,65 @@
+/* One shape system for the whole site ----------------------------------------
+   Radius:  --r-pill   everything you press: buttons, tabs, chips, badges
+            --r-card   surfaces: cards, dialogs, video and photo frames
+            --r-inner  things that sit inside a surface: QR, spec tiles, panels
+   (the tokens live in base.css; round icon buttons stay 50%)
+
+   Buttons: PRIMARY   filled teal, gold edge     .btn.p  .rg-btn  .ab-btn  .rg-ar-btn
+            SECONDARY cream fill, teal edge      .btn    .rg-btn--ghost  .ab-btn--ghost  .lang-toggle  .sn__lang  .about__up
+   This file owns their shape and colour. Each page's stylesheet only sets size, type and position. */
+
+.btn.p,
+.rg-btn,
+.ab-btn,
+.rg-ar-btn {
+  border: max(2px, 0.2vh) solid var(--frame-gold);
+  border-radius: var(--r-pill);
+  background: var(--teal);
+  color: var(--on-teal);
+  box-shadow: var(--btn-shadow);
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s, border-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+
+.btn:not(.p),
+.rg-btn.rg-btn--ghost,
+.ab-btn.ab-btn--ghost,
+.lang-toggle,
+.sn__lang,
+.about__up,
+.scroll-hint__btn {
+  border: max(2px, 0.2vh) solid var(--teal);
+  border-radius: var(--r-pill);
+  background: var(--cream);
+  color: var(--teal);
+  box-shadow: var(--btn-shadow);
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s, border-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+
+/* states */
+@media (hover: hover) {
+  .btn.p:hover,
+  .rg-btn:hover,
+  .ab-btn:hover,
+  .rg-ar-btn:hover { background: var(--teal-deep); border-color: var(--gold2); }
+  .btn:not(.p):hover,
+  .rg-btn.rg-btn--ghost:hover,
+  .ab-btn.ab-btn--ghost:hover,
+  .lang-toggle:hover,
+  .sn__lang:hover,
+  .about__up:hover { background: var(--sand-hi); border-color: var(--teal-deep); color: var(--teal-deep); }
+}
+.btn:focus-visible,
+.rg-btn:focus-visible,
+.ab-btn:focus-visible,
+.rg-ar-btn:focus-visible,
+.lang-toggle:focus-visible,
+.sn__lang:focus-visible,
+.about__up:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+.btn:active,
+.rg-btn:active,
+.ab-btn:active,
+.rg-ar-btn:active,
+.lang-toggle:active,
+.sn__lang:active { transform: scale(0.97); }

@@ -6,6 +6,8 @@ import "@/styles/hraf-loading.css";
 import "@/styles/hraf-announcement.css";
 import "@/styles/craft-loading.css";
 import "@/styles/product.css";
+import "@/styles/modern.css";
+import "@/styles/dialog-modern.css";
 
 export default function ProductsLayout({ children }) {
   return children;

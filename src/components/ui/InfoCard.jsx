@@ -26,7 +26,7 @@ export function InfoCard() {
       <button type="button" className="info-card__close" aria-label={t.close} onClick={hide}>
         ×
       </button>
-      <h3>{info.key ? t[`${info.key}T`] : ""}</h3>
+      {info.key && <h2>{t[`${info.key}T`]}</h2>}
       <i className="orn" />
       <p>{info.key ? t[`${info.key}D`] : ""}</p>
     </aside>

@@ -1,0 +1,130 @@
+/* Product pop-up, modern pass: one soft surface, glass controls over the picture, spec tiles, a bold order button.
+   Visual only: no layout sizes change. Loaded after product.css (and modern.css). */
+
+/* surface + backdrop */
+.rg-dialog::backdrop { background: rgba(2, 28, 38, 0.55); -webkit-backdrop-filter: blur(10px) saturate(0.85); backdrop-filter: blur(10px) saturate(0.85); }
+.rg-modal-host .rg-dialog:has(.rg-3d)::backdrop { background: rgba(2, 38, 50, 0.78); -webkit-backdrop-filter: none; backdrop-filter: none; } /* as before: blur behind a WebGL view made the model vanish */
+.rg-dialog .rg-dialog__panel {
+  overflow: hidden;
+  border: 1.5px solid rgba(199, 141, 45, 0.45);
+  border-radius: var(--r-card);
+  box-shadow: 0 2px 6px rgba(2, 28, 38, 0.2), 0 36px 90px rgba(2, 28, 38, 0.5);
+}
+.rg-dialog .rg-dialog__panel > .rg-dialog__media { background: radial-gradient(circle at 50% 38%, #fffaf0 0%, #f7e6c8 100%); }
+.rg-dialog .rg-dialog__panel > .rg-dialog__body { background: linear-gradient(170deg, #fffbf2 0%, var(--paper) 55%, #faedd5 100%); }
+
+/* close: frosted round button */
+.rg-dialog .rg-close {
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: rgba(252, 240, 222, 0.7);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(2, 28, 38, 0.2);
+}
+@media (hover: hover) { .rg-dialog .rg-close:hover { background: var(--teal); border-color: var(--gold); color: var(--cream); } }
+
+/* Photo | 3D | Try it on: one glass pill, the open tab filled teal (no more underline) */
+.rg-dialog .rg-dialog__panel > .rg-dialog__media.has-tabs .rg-seg {
+  gap: 4px;
+  padding: 5px;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: rgba(252, 240, 222, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 10px 28px rgba(2, 28, 38, 0.25);
+}
+.rg-dialog__panel .rg-seg__btn { padding: 0 calc(var(--u) * 2.6); min-height: 44px; border-radius: var(--r-pill); transition: background 0.25s, color 0.25s; }
+.rg-dialog__panel .rg-seg__btn::after { display: none; }
+.rg-dialog__panel .rg-seg__btn.is-on { background: var(--teal); color: var(--cream); }
+@media (hover: hover) { .rg-dialog__panel .rg-seg__btn:not(.is-on):hover { background: rgba(234, 186, 102, 0.4); } }
+
+/* "view it in your room": one small vertical card, the QR on a white tile and one short line under it */
+.rg-dialog .rg-ar-qr {
+  flex-direction: column;
+  gap: calc(var(--u) * 0.8);
+  width: calc(var(--u) * 14);
+  max-width: none;
+  padding: calc(var(--u) * 1.1);
+  border: 1.5px solid rgba(199, 141, 45, 0.5);
+  border-radius: var(--r-inner);
+  background: rgba(255, 251, 242, 0.94);
+  text-align: center;
+}
+.rg-dialog .rg-ar-qr__img { width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-inner); background: #fff; }
+.rg-dialog .rg-ar-qr__text { gap: 2px; justify-items: center; }
+.rg-dialog .rg-ar-qr__text strong { font-size: var(--fs-small); line-height: 1.3; }
+.rg-dialog .rg-ar-qr__text span { color: var(--ink-accent); font-size: calc(var(--fs-small) * 0.85); font-weight: 600; }
+
+/* 3D view: glass blur over a WebGL canvas makes the model disappear, so these controls stay solid there (as before) */
+.rg-dialog:has(.rg-3d) :is(.rg-close, .rg-seg, .rg-ar-qr, .rg-3d__hint, .rg-3d__status, .rg-badge) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.rg-dialog:has(.rg-3d) .rg-seg { background: rgba(252, 240, 222, 0.96) !important; }
+.rg-dialog:has(.rg-3d) .rg-close { background: var(--cream) !important; }
+.rg-dialog:has(.rg-3d) .rg-3d__hint { background: rgba(252, 240, 222, 0.96) !important; }
+
+/* text column */
+.rg-dialog .rg-dialog__title::after { width: calc(var(--u) * 7); height: 3px; border-radius: var(--r-pill); }
+.rg-dialog .rg-dialog__by {
+  align-self: flex-start;
+  padding: 5px calc(var(--u) * 2) 5px 5px;
+  padding-inline: 5px calc(var(--u) * 2);
+  border: 1px solid rgba(199, 141, 45, 0.4);
+  border-radius: var(--r-pill);
+  background: rgba(234, 186, 102, 0.14);
+}
+.rg-dialog .rg-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 15), 1fr)); gap: calc(var(--u) * 1.2); border: 0; }
+.rg-dialog .rg-specs div {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 1.8);
+  border: 1px solid rgba(199, 141, 45, 0.35);
+  border-radius: var(--r-inner);
+  background: rgba(255, 255, 255, 0.6);
+}
+.rg-dialog .rg-specs div + div { border-top: 1px solid rgba(199, 141, 45, 0.35); }
+.rg-dialog .rg-specs dd { text-align: start; font-weight: 700; }
+
+/* order: one big button, then a soft panel with the QR on a white tile */
+.rg-dialog .rg-dialog__body > .rg-btn { width: 100%; min-height: 58px; margin-top: auto; font-size: var(--fs-lead); }
+.rg-dialog .rg-order { border: 1px solid rgba(199, 141, 45, 0.4); border-radius: var(--r-inner); background: rgba(255, 255, 255, 0.55); }
+.rg-dialog .rg-order .rg-qr { border: 1.5px solid var(--gold); border-radius: var(--r-inner); background: #fff; }
+
+/* camera try-on: dark teal glass buttons and a compact settings panel at the side, so the carpet stays visible */
+.rg-dialog__panel .rg-try__btn,
+.rg-dialog__panel .rg-try__pill,
+.rg-dialog__panel .rg-try__close,
+.rg-dialog__panel .rg-try__adjust,
+.rg-dialog__panel .rg-try__full {
+  border: 1.5px solid rgba(234, 186, 102, 0.8);
+  background: rgba(4, 40, 48, 0.55);
+  color: var(--cream);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.rg-dialog__panel .rg-try__btn[aria-pressed="true"],
+.rg-dialog__panel .rg-try__adjust[aria-pressed="true"] { background: rgba(4, 92, 104, 0.8); }
+.rg-dialog__panel .rg-try__top .rg-try__hint {
+  border: 1px solid rgba(234, 186, 102, 0.55);
+  border-radius: var(--r-pill);
+  background: rgba(4, 40, 48, 0.55);
+  color: var(--cream);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: var(--fs-small);
+}
+.rg-dialog__panel .rg-try__view .rg-try__controls {
+  inset-inline: auto var(--try-edge);
+  width: min(calc(100% - var(--try-edge) * 2), calc(var(--u) * 30));
+  margin-inline: 0;
+  border: 1px solid rgba(234, 186, 102, 0.55);
+  border-radius: var(--r-inner);
+  background: rgba(4, 40, 48, 0.62);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: var(--cream);
+}
+.rg-dialog__panel .rg-try__controls input { accent-color: var(--gold2); }
+.rg-dialog__panel .rg-try__x { background: rgba(252, 240, 222, 0.9); }

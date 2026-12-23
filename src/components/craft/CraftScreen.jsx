@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useMemo } from "react";
-import { GoldDust } from "@/components/layout/GoldDust";
 import { SiteNav } from "@/components/ui/SiteNav";
 import { CROWN } from "@/config/crafts";
 import { AR, ASSETS, FRAME_ASSETS } from "@/config/scene";
@@ -17,11 +16,15 @@ import { useWarmMedia } from "@/hooks/useWarmMedia";
 import { cssVars } from "@/lib/cssVars";
 import { computeFrame } from "@/lib/frame";
 import { pick } from "@/lib/pick";
+import { ROUND_TEXT, yearText } from "@/i18n/rounds";
 import { CraftGuide } from "./CraftGuide";
 import { guideTabs } from "./guideTabs";
+import { useRoundStatus } from "@/components/ui/RoundStatus";
+import { SectionHead } from "./SectionHead";
 import { ProductsSection } from "./ProductsSection";
 import { StartupsSection } from "./StartupsSection";
 import { VideoShowcase } from "./VideoShowcase";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 
 /** Same slim ornamental corners as the crafts hub. */
 const FRAME_SCALE = { landscape: 0.5, portrait: 0.46 };
@@ -54,6 +57,15 @@ function CraftContent({ craft }) {
   const router = useRouter();
   const { copy } = craft;
   const tag = pick(copy.tag, lang);
+  const { round, status } = useRoundStatus();
+  const key = lang === "en" ? "en" : "ar";
+  // with no workshops: still waiting for the announced round's list, or how this round stands
+  const announced = Number(round?.startDate?.slice(0, 4)) || craft.year;
+  const phase = announced > craft.year ? "soon" : (status?.phase ?? "soon");
+  const workshopsTitle = ROUND_TEXT[key].workshops(pick(craft.label, lang), yearText(craft.year, lang), craft.startups.length);
+  // headings follow how many workshops are really shown under them
+  const withPieces = new Set(craft.products.map((p) => p.startup)).size;
+  const compared = craft.startups.filter((s) => s.compare).length;
 
   useWakeLock();
   useWarmMedia(craft.videos.map((v) => v.src)); // big screens keep the clips on the device after the first play
@@ -91,22 +103,30 @@ function CraftContent({ craft }) {
         kindsTitle={pick(copy.kindsTitle, lang)}
       />
     ),
-    craft.startups.length > 0 && (
+    craft.startups.length > 0 ? (
       <StartupsSection
         key="startups"
         startups={craft.startups}
         videos={craft.videos}
-        title={pick(copy.startupsTitle, lang)}
-        sub={pick(copy.startupsSub, lang)}
-        compareTitle={pick(copy.compareTitle, lang)}
+        title={workshopsTitle}
+        compareTitle={ROUND_TEXT[key].compare(compared)}
       />
+    ) : (
+      <section key="startups" className="rg-sec">
+        <SectionHead
+          id="rg-startups-h"
+          eyebrow={r.eyebrowStartups}
+          title={workshopsTitle}
+          sub={ROUND_TEXT[key].none[phase](yearText(Math.max(announced, craft.year), lang))}
+        />
+      </section>
     ),
     craft.products.length > 0 && (
       <ProductsSection
         key="products"
         products={craft.products}
         startups={craft.startups}
-        title={pick(copy.productsTitle, lang)}
+        title={ROUND_TEXT[key].pieces(withPieces)}
         sub={pick(copy.productsSub, lang)}
       />
     ),
@@ -124,7 +144,6 @@ function CraftContent({ craft }) {
           : undefined
       }
     >
-      {layout && layout.vw > PHONE_MAX_WIDTH && <GoldDust />}
 
       <div className="rg-wrap">
         {frame && (
@@ -201,6 +220,7 @@ function CraftContent({ craft }) {
             </Link>
           </footer>
         </div>
+        <ScrollHint />
       </div>
     </main>
   );

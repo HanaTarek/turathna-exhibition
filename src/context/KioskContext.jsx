@@ -5,6 +5,7 @@ import { useInfoCard } from "@/context/InfoCardContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePreloadAssets } from "@/hooks/usePreloadAssets";
 import { useWakeLock } from "@/hooks/useWakeLock";
+import { isKiosk } from "@/lib/kiosk";
 const KioskContext = createContext(null);
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -127,7 +128,7 @@ export function KioskProvider({ children }) {
       const idle = performance.now() - lastActivity.current;
       setCursorHidden(idle > TIMING.cursorHideMs);
       const limit = phaseRef.current === "splash" ? TIMING.splashAutoMs : TIMING.homeIdleMs;
-      if (limit && idle > limit) {
+      if (isKiosk() && limit && idle > limit) {
         markActivity();
         if (phaseRef.current === "splash") goHome();
         else changePhase("splash");
@@ -139,7 +140,7 @@ export function KioskProvider({ children }) {
   useEffect(() => {
     if (phase !== "splash") return;
     hideInfo();
-    setLang("ar");
+    if (isKiosk()) setLang("ar"); // personal devices keep the language they chose
     const active = document.activeElement;
     if (active?.closest(".dock, .lang-toggle")) active.blur();
   }, [phase, hideInfo, setLang]);

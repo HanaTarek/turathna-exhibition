@@ -2,7 +2,6 @@
 import { ProductsSection } from "@/components/craft/ProductsSection";
 import { StartupMark, StartupQr } from "@/components/craft/StartupsSection";
 import { VideoPlayer } from "@/components/craft/VideoPlayer";
-import { SITE } from "@/config/site";
 import { useLanguage } from "@/context/LanguageContext";
 import { pick } from "@/lib/pick";
 import { ExhibitionShell } from "./ExhibitionShell";
@@ -10,12 +9,12 @@ import { ExhibitionShell } from "./ExhibitionShell";
 export function ExhibitorScreen({ startup: s }) {
   const { t, lang } = useLanguage();
   const r = t.craft;
-  const year = new Intl.NumberFormat(lang === "en" ? "en" : "ar-EG", { useGrouping: false }).format(SITE.edition);
+  const year = new Intl.NumberFormat(lang === "en" ? "en" : "ar-EG", { useGrouping: false }).format(s.year);
   const facts = s.compare
     ? [[r.compareMakes, s.compare.makes], [r.compareStyle, s.compare.style], [r.compareBest, s.compare.bestFor]].filter(([, v]) => pick(v, lang))
     : [];
   return (
-    <ExhibitionShell sub={pick(s.name, lang)} title={pick(s.name, lang)} tag={pick(s.craftLabel, lang)}>
+    <ExhibitionShell year={s.year} sub={pick(s.name, lang)} title={pick(s.name, lang)} tag={pick(s.craftLabel, lang)}>
       <div className="ex-col">
         <section className={s.clip ? "rg-card ex-profile ex-profile--clip" : "rg-card ex-profile"}>
           <div className="ex-info">

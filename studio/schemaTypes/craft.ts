@@ -27,6 +27,13 @@ export const craft = defineType({
   ],
   fields: [
     defineField({
+      name: 'showOnSite',
+      title: 'Show on the site',
+      type: 'boolean',
+      initialValue: true,
+      description: 'Turn off to hide this craft completely. Rounds never hide a craft.',
+    }),
+    defineField({
       name: 'status',
       title: 'Status',
       type: 'string',

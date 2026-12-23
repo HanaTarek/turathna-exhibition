@@ -4,13 +4,15 @@
  * a token is only needed for a private dataset).
  * Field names below must match your Sanity `craft` schema, whose shape is described at the top of normalize.js.
  */
+import { pickRound } from "../rounds";
+
 const projectId = process.env.SANITY_PROJECT_ID;
 const dataset = process.env.SANITY_DATASET ?? "production";
 const apiVersion = process.env.SANITY_API_VERSION ?? "2024-01-01";
 const token = process.env.SANITY_READ_TOKEN;
 
 /** Published documents only. With a token the API also returns drafts – they must never reach the kiosk. */
-const LIVE = `_type == "craft" && !(_id in path("drafts.**"))`;
+const LIVE = `_type == "craft" && showOnSite != false && !(_id in path("drafts.**"))`;
 const NOT_DRAFT = `!(_id in path("drafts.**"))`;
 
 // The HLS stream when the converter has finished (scripts/process-videos.mjs), the plain mp4 until then.
@@ -44,7 +46,7 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
 }`;
 
 // ONE product with everything its preview shows. The craft must still be published, like the craft page itself.
-export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startup->craft->status=="published"][0]{
+export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startup->craft->status=="published" && startup->craft->showOnSite != false][0]{
   "id": _id, name, desc, "image": image.asset->url,
   "poster": image.asset->url + "?w=1000&auto=format", "model": model.asset->url, "arModel": arModel.asset->url, arPlacement,
   "tryOn": tryOnType, "tryOnImage": tryOnImage.asset->url + "?w=1000", tryOnWidthCm,
@@ -87,9 +89,14 @@ const imageViaSite = (url) =>
   url?.startsWith(IMAGES) ? `/sanity-images/${url.slice(IMAGES.length)}` : url;
 
 export const sanitySource = {
-  // ids of startups / products switched off for this year's exhibition
-  async hidden() {
-    return (await query(`*[_type in ["startup","product"] && inExhibition == false]._id`)) ?? [];
+  // the round on show, and the ids of the workshops / products that are not part of it
+  async round() {
+    const r = await query(`{
+      "startDate": *[_id == "aboutExhibition"][0].startDate,
+      "startups": *[_type == "startup" && ${NOT_DRAFT}]{ _id, rounds, "inExhibition": inExhibition != false && craft->showOnSite != false && craft->status == "published", "craft": craft->slug.current },
+      "products": *[_type == "product" && inExhibition == false]._id }`);
+    const { year, hidden } = pickRound(r.startups, r.startDate);
+    return { year, hidden: [...hidden, ...r.products] };
   },
   async list() {
     return (await query(LIST)) ?? []; // already sorted by the "order" number set in the Studio

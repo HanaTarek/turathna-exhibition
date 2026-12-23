@@ -2,9 +2,10 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { TIMING } from "@/config/scene";
+import { isKiosk } from "@/lib/kiosk";
 
 /**
- * Kiosk idle handling in one place: hides the mouse cursor after a few seconds and calls
+ * Idle handling in one place: hides the mouse cursor after a few seconds and, in kiosk mode only, calls
  * `onIdle` once after `idleMs` without any touch / pointer / key (next visitor starts fresh).
  * Listeners are passive and the work is a single 1 s interval — negligible CPU.
  *
@@ -20,6 +21,7 @@ export function useIdleReset(onIdle, idleMs = TIMING.homeIdleMs, isBusy) {
 
   useEffect(() => {
     const root = document.documentElement;
+    const kiosk = isKiosk(); // read on mount, while ?kiosk=1 is still in the address
     let last = performance.now();
     let lastBusy = 0;
     let fired = false;
@@ -49,7 +51,7 @@ export function useIdleReset(onIdle, idleMs = TIMING.homeIdleMs, isBusy) {
         fired = false;
       }
       if (now - last > TIMING.cursorHideMs) root.classList.add("nocur");
-      if (now - Math.max(last, lastBusy) > idleMs && !fired) {
+      if (kiosk && now - Math.max(last, lastBusy) > idleMs && !fired) {
         fired = true;
         onIdle();
       }

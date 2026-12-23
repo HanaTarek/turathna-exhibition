@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
-import { GoldDust } from "@/components/layout/GoldDust";
 import { LangToggle } from "@/components/ui/LangToggle";
 import { CROWN } from "@/config/crafts";
 import { AR, ASSETS, FRAME_ASSETS } from "@/config/scene";
@@ -62,7 +61,6 @@ function RugsContent() {
 
   return (
     <main className="rg" style={frame ? cssVars({ "--fw": `${frame.corner.w}px`, "--fh": `${frame.corner.h}px` }) : undefined}>
-      {layout && layout.vw > PHONE_MAX_WIDTH && <GoldDust />}
 
       <div className="rg-wrap">
         {frame && (

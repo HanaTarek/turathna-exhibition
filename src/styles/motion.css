@@ -1,0 +1,24 @@
+/* Motion rules ----------------------------------------------------------------
+   One looping "look here" effect per screen:
+     splash            the tapping hand
+     hall              the glow on the main button
+     crafts hub        the craft clips, one card at a time
+     About             the slow ribbon of craft names (stops while touched)
+     loading screens   the lotus / progress ring
+     3D view           the turning model
+   Everything else moves only once, in answer to something the visitor did. */
+
+/* switching a tab or a filter: the new content settles in, so the tap visibly did something */
+.rg-panel > *,
+.rg-grid > li { animation: motion-in 0.35s var(--out) backwards; }
+@keyframes motion-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.ab-marquee:hover .ab-marquee__track,
+.ab-marquee:active .ab-marquee__track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-panel > *,
+  .rg-grid > li { animation: none; }
+}

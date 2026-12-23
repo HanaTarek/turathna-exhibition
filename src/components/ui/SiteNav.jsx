@@ -20,7 +20,7 @@ export function SiteNav({ current, sub }) {
   const { t, otherLang, toggleLang } = useLanguage();
   const ref = useRef(null);
   const [host, setHost] = useState(null);
-  useEffect(() => setHost(ref.current?.closest(".rg") ?? null), []); // the dock lives in .rg so it shares its tokens
+  useEffect(() => setHost(ref.current?.closest(".rg, .hraf") ?? null), []); // the dock lives in the page root (.rg, or .hraf on the crafts hub) so it shares its tokens
   const section = current === "crafts" ? { href: "/hraf", label: t.ex.navCrafts } : { href: "/startups", label: t.ex.navStartups };
   const items = [
     { id: "home", href: "/", label: t.back },
@@ -55,7 +55,7 @@ export function SiteNav({ current, sub }) {
       </nav>
       {host &&
         createPortal(
-          <nav className="sn-dock" aria-label={t.mainNavAria}>
+          <nav className="sn-dock rg-scope" aria-label={t.mainNavAria}>
             {items.map((l) => (
               <Link key={l.id} href={l.href} prefetch className={cx("sn-dock__item", current === l.id && "is-on")} aria-current={current === l.id ? "page" : undefined}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">

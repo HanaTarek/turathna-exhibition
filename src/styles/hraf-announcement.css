@@ -50,7 +50,7 @@
 }
 .ann__badge {
   padding: calc(var(--ann-fs) * 0.12) calc(var(--ann-fs) * 0.8);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: linear-gradient(180deg, var(--gold2), var(--gold));
   color: var(--navy);
   font: 800 calc(var(--ann-fs) * 0.85) / 1.5 var(--font);
@@ -125,7 +125,6 @@
   inset: 0;
   pointer-events: none;
   background: linear-gradient(105deg, transparent 35%, rgba(255, 247, 224, 0.85) 50%, transparent 65%);
-  animation: hl-sweep 1.9s ease-in-out infinite;
 }
 .ann__sk-badge { width: calc(var(--ann-fs) * 4); height: calc(var(--ann-fs) * 1.2); }
 .ann__sk-title { width: calc(var(--ann-fs) * 12); height: calc(var(--ann-fs) * 1.3); }

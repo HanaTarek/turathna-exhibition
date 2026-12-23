@@ -12,6 +12,7 @@ import { pick } from "@/lib/pick";
 import { CloseIcon } from "./ProductDialog";
 import { ProductDetails } from "./ProductDetails";
 import { ProductNotice } from "./ProductNotice";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 
 /** Same patience as the craft page. */
 const IDLE_MS = 90_000;
@@ -67,13 +68,14 @@ export function ProductScreen({ product = null, notice = "missing", onRetry }) {
                 <CloseIcon />
               </Link>
               {product ? (
-                <ProductDetails key={product.id} product={product} />
+                <ProductDetails key={product.id} product={product} standalone />
               ) : (
-                <ProductNotice kind={notice} onRetry={onRetry} />
+                <ProductNotice kind={notice} onRetry={onRetry} standalone />
               )}
             </div>
           </article>
         </div>
+        <ScrollHint />
       </div>
     </main>
   );

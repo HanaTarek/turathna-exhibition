@@ -1,11 +1,11 @@
 "use client";
 import { InfoCardProvider } from "@/context/InfoCardContext";
 import { KioskProvider, useKiosk } from "@/context/KioskContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { LayoutProvider, useLayout } from "@/context/LayoutContext";
 import { cssVars } from "@/lib/cssVars";
 import { cx } from "@/lib/cx";
 import { AboutLayer } from "./about/AboutLayer";
-import { GoldDust } from "./layout/GoldDust";
 import { Logo } from "./layout/Logo";
 import { HomeScene } from "./scene/HomeScene";
 import { HallLoader } from "./splash/HallLoader";
@@ -33,6 +33,7 @@ export function KioskApp({ about = null }) {
  */
 function KioskShell({ about }) {
   const { layout } = useLayout();
+  const { t } = useLanguage();
   const { phase, entering, assetsReady, progress, hallProgress, cursorHidden } = useKiosk();
   return (
     <div
@@ -46,6 +47,8 @@ function KioskShell({ about }) {
           : undefined
       }
     >
+      {/* the page's one heading: in the HTML from the start, whichever screen (loader, splash, hall, About) is up */}
+      <h1 className="sr-only">{t.exhibitionName}</h1>
       {/* first loading screen: waits only for the logo + the frame, so "touch to begin" appears quickly */}
       <Loader progress={progress} done={Boolean(layout) && assetsReady} />
       {/* after the touch: stays until the whole hall (backdrop, carpet, cabinet, pillows) is ready */}
@@ -53,13 +56,12 @@ function KioskShell({ about }) {
       {/* nothing is drawn before the first client measurement (kiosk screens, no SEO content to lose) */}
       {layout && (
         <>
-          <GoldDust />
           <Splash />
           {/* the hall is only mounted once the splash is ready: its images download behind "touch to begin",
               not at the same time as the logo and the frame */}
           {assetsReady && <HomeScene />}
           <LangToggle className="ui" />
-          <Dock hasCue={!!about} />
+          <Dock hasCue={!!about} about={about} />
           <Logo />
           <InfoCard />
           {/* under the hall: appears once the hall has settled (see AboutLayer) */}

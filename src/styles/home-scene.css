@@ -372,13 +372,16 @@
 .on .hs {
   opacity: 1;
 }
+.on .hs::after {
+  animation: ping 2.2s ease-out 3 forwards; /* shows the objects are tappable, then rests */
+}
 .hs::after {
   content: "";
   position: absolute;
   inset: -60%;
   border-radius: 50%;
   border: 0.3vh solid var(--gold);
-  animation: ping 2.2s ease-out infinite;
+  
 }
 
 /* one-time "tap the objects" hint: same cream + gold pill family, with the hotspot dot */
@@ -393,7 +396,7 @@
   margin: 0;
   padding: 0.55em 1.1em;
   border: 1.5px solid var(--gold-line);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(255, 247, 234, 0.96);
   box-shadow: 0 0.6vh 2vh rgba(2, 46, 58, 0.16);
   color: var(--teal);

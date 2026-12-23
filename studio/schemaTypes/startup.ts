@@ -17,9 +17,20 @@ export const startup = defineType({
     }),
     defineField({
       name: 'inExhibition',
-      title: 'In this year\'s exhibition',
+      title: 'Show on the site',
       type: 'boolean',
       initialValue: true,
+    }),
+    defineField({
+      name: 'rounds',
+      title: 'Rounds it takes part in',
+      type: 'array',
+      of: [{type: 'number'}],
+      // 2026 up to next year, worked out when the Studio opens: nothing to update in the code
+      options: {list: Array.from({length: new Date().getFullYear() - 2024}, (_, i) => ({title: String(2026 + i), value: 2026 + i}))},
+      initialValue: [],
+      description: 'Tick the new year for every workshop that is coming. Keep the old ticks: they are the history.',
+      validation: req,
     }),
     defineField({name: 'name', title: 'Name', type: 'localeString', validation: req}),
     defineField({name: 'mark', title: 'Badge letter (used until a logo is added)', type: 'localeString'}),

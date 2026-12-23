@@ -18,7 +18,7 @@ export const product = defineType({
     }),
     defineField({
       name: "inExhibition",
-      title: "In this year's exhibition",
+      title: "Show on the site",
       type: "boolean",
       initialValue: true,
     }),

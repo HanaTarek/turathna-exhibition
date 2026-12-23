@@ -1,0 +1,36 @@
+/* "There is more below" (components/ui/ScrollHint.jsx). The button's colours and shape come from buttons.css. */
+.scroll-hint {
+  --hint-lift: 16px; /* how far the button sits above the bottom edge */
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  height: 0;
+  pointer-events: none;
+}
+/* pages with the floating dock: the button sits just above it */
+.rg-wrap > .scroll-hint { --hint-lift: calc(env(safe-area-inset-bottom, 0px) + var(--dock-fs) * 4.5 + 40px); }
+
+.scroll-hint__btn {
+  position: absolute;
+  left: 50%;
+  bottom: var(--hint-lift);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.scroll-hint__btn svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.scroll-hint.is-start .scroll-hint__btn { opacity: 1; visibility: visible; pointer-events: auto; animation: scroll-hint-bob 1.8s ease-in-out 3; }
+@keyframes scroll-hint-bob { 50% { transform: translateY(6px); } }
+
+.about > .scroll-hint { z-index: 3; }
+.rg-dialog__body > .scroll-hint { --hint-lift: 10px; flex: none; margin-top: calc(var(--u) * -2.4); }
+.rg-dialog__body > .scroll-hint .scroll-hint__btn { width: 48px; height: 48px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint.is-start .scroll-hint__btn { animation: none; }
+}

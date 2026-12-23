@@ -22,14 +22,15 @@ export function ProductSkeleton() {
 }
 
 /** A product that no longer exists (`kind="missing"`) or could not be fetched (`kind="error"`, with `onRetry`). */
-export function ProductNotice({ kind, onRetry, children }) {
+export function ProductNotice({ kind, onRetry, standalone = false, children }) {
+  const Title = standalone ? "h1" : "h3";
   const { t } = useLanguage();
   const r = t.craft;
   return (
     <div className="rg-notice">
-      <h3 id="rg-dialog-title" className="rg-dialog__title">
+      <Title id="rg-dialog-title" className="rg-dialog__title">
         {kind === "missing" ? r.productMissingTitle : r.productErrorTitle}
-      </h3>
+      </Title>
       <p className="rg-dialog__desc">{kind === "missing" ? r.productMissing : r.productError}</p>
       {onRetry && (
         <button type="button" className="rg-btn" onClick={onRetry}>

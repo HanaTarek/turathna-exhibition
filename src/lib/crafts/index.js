@@ -12,6 +12,7 @@
  * Pick the source with CRAFTS_SOURCE=static (default) | sanity.
  */
 import { cache } from "react";
+import { SITE } from "@/config/site";
 import { normalizeCraft, normalizeProduct, toSummary } from "./normalize";
 import { sanitySource } from "./sources/sanity";
 import { staticSource } from "./sources/static";
@@ -26,11 +27,23 @@ export const getCraftSummaries = cache(async () => {
   return raw.map(normalizeCraft).filter(Boolean).sort(byOrder).map(toSummary);
 });
 
+/** The round on show. The built-in data has no rounds, so it shows everything. */
+export const getRound = cache(async () => (await source.round?.()) ?? { year: SITE.edition, hidden: [] });
+
 /** One published craft, or null when the slug is unknown, malformed or not published yet. */
 export const getCraft = cache(async (slug) => {
   if (typeof slug !== "string" || !/^[a-z0-9-]{1,80}$/.test(slug)) return null;
   const craft = normalizeCraft(await source.get(slug));
-  return craft && craft.status === "published" && craft.slug === slug ? craft : null;
+  if (!craft || craft.status !== "published" || craft.slug !== slug) return null;
+  const round = await getRound();
+  const hidden = new Set(round.hidden);
+  return {
+    ...craft,
+    year: round.year,
+    startups: craft.startups.filter((s) => !hidden.has(s.id)),
+    products: craft.products.filter((p) => !hidden.has(p.id) && !hidden.has(p.startup)),
+    videos: craft.videos.filter((v) => !hidden.has(v.id.replace(/-video$/, ""))),
+  };
 });
 
 /** One product by id, or null (unknown, malformed, deleted, unpublished, or its craft is not published). */
@@ -48,17 +61,16 @@ export async function getCraftSlugs() {
 
 /** Everyone taking part in this year's exhibition, each with their craft, products and workshop clip. */
 export const getExhibitors = cache(async () => {
-  const [slugs, hiddenIds] = await Promise.all([getCraftSlugs(), source.hidden?.() ?? []]);
-  const hidden = new Set(hiddenIds);
+  const slugs = await getCraftSlugs();
   const crafts = (await Promise.all(slugs.map(getCraft))).filter(Boolean);
   return crafts.flatMap((c) =>
     c.startups
-      .filter((s) => !hidden.has(s.id))
       .map((s) => ({
         ...s,
         craftLabel: c.label,
+        year: c.year,
         clip: c.videos.find((v) => v.id === s.videoId) ?? null,
-        products: c.products.filter((p) => p.startup === s.id && !hidden.has(p.id)),
+        products: c.products.filter((p) => p.startup === s.id),
       })),
   );
 });

@@ -12,6 +12,7 @@ import { ModelViewer } from "./ModelViewer";
 import { ProductPhoto } from "./ProductPhoto";
 import { StartupMark, StartupQr } from "./StartupsSection";
 import { TryOn } from "./TryOn";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 
 const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
 
@@ -21,7 +22,10 @@ const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
  * Ordering = a QR code to the startup's Instagram (the kiosk never leaves this page); phones also get a direct link.
  * Anything the product does not have (description, a spec, a workshop, a 3D file) is simply left out.
  */
-export function ProductDetails({ product }) {
+/** `standalone` = on the product's own page, where the name is the page heading (in the pop-up it is not). */
+export function ProductDetails({ product, standalone = false }) {
+  const Title = standalone ? "h1" : "h3";
+  const Sub = standalone ? "h2" : "h4";
   const { t, lang } = useLanguage();
   const r = t.craft;
   const { startup } = product;
@@ -159,9 +163,9 @@ export function ProductDetails({ product }) {
       </div>
 
       <div className="rg-dialog__body">
-        <h3 id="rg-dialog-title" className="rg-dialog__title">
+        <Title id="rg-dialog-title" className="rg-dialog__title">
           {name}
-        </h3>
+        </Title>
         {startup && (
           <p className="rg-dialog__by">
             <StartupMark startup={startup} lang={lang} />
@@ -203,9 +207,9 @@ export function ProductDetails({ product }) {
             className="rg-order"
             aria-label={fill(r.orderTitle, { startup: startupName })}
           >
-            <h4 className="rg-order__title">
+            <Sub className="rg-order__title">
               {fill(r.orderTitle, { startup: startupName })}
-            </h4>
+            </Sub>
             <div className="rg-order__row">
               <StartupQr startup={startup} lang={lang} />
               <ol className="rg-order__steps">
@@ -239,6 +243,7 @@ export function ProductDetails({ product }) {
             </button>
           </section>
         )}
+        <ScrollHint />
       </div>
     </>
   );

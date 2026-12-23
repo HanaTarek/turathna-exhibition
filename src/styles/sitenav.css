@@ -6,11 +6,17 @@
 .sn__trail i { flex: none; width: 7px; height: 7px; border: solid var(--gold); border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); }
 html[dir="rtl"] .sn__trail i { transform: rotate(135deg); }
 .sn__trail b { overflow: hidden; color: var(--navy); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.sn__lang { flex: none; min-height: 40px; padding: 0 calc(var(--u) * 1.6); border: 0; border-radius: 999px; background: none; color: var(--ink-accent); font: 600 var(--fs-body) / 1 var(--font); cursor: pointer; }
-.sn__lang:hover, .sn__lang:focus-visible { background: rgba(234, 186, 102, 0.35); }
+/* same look as the home screen's .lang-toggle (ui.css): change both together */
+.sn__lang { flex: none; min-height: 48px; padding: 0 max(2.2vh, 18px); font: 800 max(calc(var(--Hu, 100vmin) * 0.026), 16px) / 1 var(--font); }
+@media (orientation: portrait) and (min-width: 641px) {
+  .sn__lang { min-height: max(4.2vh, 48px); font-size: max(2.8vw, 16px); }
+}
 
-/* floating glass dock: the three main places, always in thumb reach */
-.rg .rg-page { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 108px); }
+/* floating glass dock: the three main places, always in thumb reach.
+   The label size follows the screen; icon, gap and padding are in em, so the whole dock grows with it. */
+:root { --dock-fs: clamp(14px, 1.8vmin, 24px); }
+.rg .rg-page,
+.hraf .hraf-page { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-fs) * 4.5 + 48px); } /* keeps the last content clear of the dock */
 .sn-dock {
   position: fixed;
   z-index: 20;
@@ -20,7 +26,7 @@ html[dir="rtl"] .sn__trail i { transform: rotate(135deg); }
   gap: 4px;
   padding: 6px;
   border: 1.5px solid rgba(255, 255, 255, 0.7);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(252, 240, 222, 0.72);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
@@ -30,23 +36,23 @@ html[dir="rtl"] .sn__trail i { transform: rotate(135deg); }
 .sn-dock__item {
   display: grid;
   justify-items: center;
-  gap: 4px;
+  gap: 0.3em;
   min-width: calc(var(--u) * 15);
-  padding: 9px 18px 8px;
-  border-radius: 999px;
+  padding: 0.65em 1.3em 0.6em;
+  border-radius: var(--r-pill);
   color: var(--ink-accent);
-  font: 700 13px / 1 var(--font);
+  font: 700 var(--dock-fs) / 1.2 var(--font);
   text-decoration: none;
   white-space: nowrap;
   transition: background 0.2s, color 0.2s, transform 0.15s;
 }
-.sn-dock__item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sn-dock__item svg { width: 1.65em; height: 1.65em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sn-dock__item:not(.is-on):hover, .sn-dock__item:not(.is-on):focus-visible { background: rgba(234, 186, 102, 0.38); }
 .sn-dock__item:active { transform: scale(0.95); }
 .sn-dock__item.is-on { background: var(--teal); color: var(--cream); }
 
 @media (max-width: 640px) {
-  .sn-dock__item { min-width: 78px; padding-inline: 12px; }
+  .sn-dock__item { min-width: 78px; padding-inline: 0.8em; }
 }
 
 /* page-to-page cross-fade (only where the browser supports view transitions) */

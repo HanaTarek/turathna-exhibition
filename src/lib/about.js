@@ -20,7 +20,7 @@ const img = (field, w) => `${field}.asset->url + "?w=${w}&auto=format"`;
 
 /** The Studio document is flat (easy to edit); this reshapes it into the same nested shape data/about.js uses. */
 const GROQ = `*[_type == "aboutExhibition" && !(_id in path("drafts.**"))][0]{
-  edition, title, slogan, lead, dates, venue, "heroImage": ${img("heroImage", 1800)},
+  edition, title, slogan, lead, dates, startDate, endDate, venue, "heroImage": ${img("heroImage", 1800)},
   "stats": stats[]{ value, prefix, suffix, label },
   "mission": { "eyebrow": missionEyebrow, "title": missionTitle, "lead": missionLead, "items": missionItems[]{ icon, title, text } },
   "participation": { "eyebrow": participationEyebrow, "title": participationTitle, "lead": participationLead,
@@ -56,15 +56,32 @@ const head = (s) => ({ eyebrow: text(s?.eyebrow), title: text(s?.title), lead: t
 /** Keeps the items that survive `read`; `null` from `read` drops one. */
 const items = (v, read) => list(v).map(read).filter(Boolean);
 
+/** "17 – 24 October 2026" in both languages, from the two date fields. */
+function range(start, end) {
+  const a = new Date(start);
+  const b = new Date(end);
+  if (!start || !end || !(a <= b)) return null;
+  const write = (locale) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).formatRange(a, b);
+  return { ar: write("ar-EG"), en: write("en-GB") };
+}
+
+/** Used when the edition label is left empty. */
+function editionOf(start) {
+  const y = Number(start?.slice(0, 4));
+  return y ? { ar: `دورة ${new Intl.NumberFormat("ar-EG", { useGrouping: false }).format(y)}`, en: `${y} edition` } : null;
+}
+
 export function normalizeAbout(raw) {
   if (!raw || typeof raw !== "object") return null;
   const about = {
-    edition: text(raw.edition),
+    edition: text(raw.edition) ?? editionOf(raw.startDate),
     title: text(raw.title),
     slogan: text(raw.slogan),
     lead: text(raw.lead),
-    dates: text(raw.dates),
+    dates: range(raw.startDate, raw.endDate) ?? text(raw.dates),
     venue: text(raw.venue),
+    startDate: raw.startDate ?? null,
+    endDate: raw.endDate ?? null,
     heroImage: url(raw.heroImage),
     source: text(raw.source),
     stats: items(raw.stats, (s) => {

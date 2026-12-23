@@ -6,6 +6,7 @@ export function LayoutProvider({ children }) {
   const [viewport, setViewport] = useState(null);
   const [dockH, setDockHeight] = useState(0);
   const [hintH, setHintHeight] = useState(0);
+  const [titleH, setTitleHeight] = useState(0);
   // useLayoutEffect (not useEffect): measure BEFORE the first paint, so the frame corners and the header padding
   // are there on the very first frame. With useEffect the page painted once without them, then they popped in.
   useLayoutEffect(() => {
@@ -34,8 +35,8 @@ export function LayoutProvider({ children }) {
   const stableDock = useCallback((h) => setDockHeight((p) => (p === h ? p : h)), []);
   const stableHint = useCallback((h) => setHintHeight((p) => (p === h ? p : h)), []);
   const value = useMemo(
-    () => ({ layout, setDockHeight: stableDock, setHintHeight: stableHint }),
-    [layout, stableDock, stableHint],
+    () => ({ layout, titleH, setDockHeight: stableDock, setHintHeight: stableHint, setTitleHeight }),
+    [layout, titleH, stableDock, stableHint],
   );
   return <LayoutContext.Provider value={value}>{children}</LayoutContext.Provider>;
 }

@@ -16,6 +16,8 @@ export const STATIC_ABOUT = {
     "An annual gathering that brings craftspeople, artists and entrepreneurs from every governorate under one roof, with direct doors to selling, contracting and exporting. Organised by the Micro, Small and Medium Enterprises Development Agency (MSMEDA) under the patronage of the President of Egypt.",
   ),
   dates: L("١٧ – ٢٤ أكتوبر ٢٠٢٦", "17 – 24 October 2026"),
+  startDate: "2026-10-17",
+  endDate: "2026-10-24",
   venue: L("مركز مصر للمعارض الدولية · التجمع الخامس", "Egypt International Exhibition Center · New Cairo"),
   heroImage: null,
 

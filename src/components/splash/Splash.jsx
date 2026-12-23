@@ -6,9 +6,10 @@ import { useLayout, useReadyLayout } from "@/context/LayoutContext";
 import { useElementHeight } from "@/hooks/useElementHeight";
 import { useSplashFocus } from "@/hooks/useSplashFocus";
 import { cssVars } from "@/lib/cssVars";
+import { ExhibitionHeading } from "@/components/ui/ExhibitionHeading";
 import { SplashFrame } from "./SplashFrame";
 /** "Touch to begin" attract screen. Any touch / key (handled in <KioskProvider/>) starts the experience. */
-export function Splash() {
+export function Splash({ about = null }) {
   const { t } = useLanguage();
   const { splash, vw, vh } = useReadyLayout();
   const { setHintHeight } = useLayout();
@@ -22,7 +23,7 @@ export function Splash() {
       className="splash"
       role="button"
       tabIndex={0}
-      aria-label={t.splashAria}
+      aria-label={`${t.expoName} — ${t.splashHint}`}
       style={cssVars({
         "--ly": `${splash.logo.cy}px`,
       })}
@@ -36,6 +37,7 @@ export function Splash() {
 
       {SITE.showSplashHint && (
         <div ref={hint} className="hint" aria-hidden="true" style={{ top: splash.hintTop }}>
+          <ExhibitionHeading about={about} />
           <div className="hand" />
           <b>{t.splashHint}</b>
           <span lang="en" dir="ltr">

@@ -28,7 +28,7 @@
 .cl .cl-video {
   width: min(calc(var(--u) * 78), 72vw);
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius);
+  border-radius: var(--r-card);
 }
 
 /* guide */
