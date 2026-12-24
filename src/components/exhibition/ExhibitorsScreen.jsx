@@ -13,7 +13,7 @@ export function ExhibitorsScreen({ exhibitors, round }) {
   const { round: dates, status } = useRoundStatus();
   const key = lang === "en" ? "en" : "ar";
   const text = ROUND_TEXT[key];
-  const announced = Number(dates?.startDate?.slice(0, 4)) || round;
+  const announced = dates?.roundYear || round;
   const left = status?.phase === "soon" ? days(status.days, key) : null;
   let line = null;
   if (round < announced) line = text.waiting(yearText(announced, key), left);

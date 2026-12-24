@@ -2,6 +2,12 @@ import { defineField, defineType } from "sanity";
 
 const req = (r: any) => r.required();
 
+// Show a field only for the kinds that use it. Kind left empty = auto-detected, so everything stays visible.
+const onlyFor =
+  (...kinds: string[]) =>
+  ({ document }: any) =>
+    Boolean(document?.tryOnType) && !kinds.includes(document.tryOnType);
+
 export const product = defineType({
   name: "product",
   title: "Product",
@@ -37,15 +43,36 @@ export const product = defineType({
       description: "4:3 or 1:1, about 1000px.",
     }),
     defineField({
+      name: "tryOnType",
+      title: "Kind of item",
+      type: "string",
+      description: "Pick this first: it decides which fields you see. Leave empty to detect rugs and wearables from the English name or craft.",
+      options: {
+        list: [
+          { title: "Rug (floor preview)", value: "rug" },
+          { title: "Glasses", value: "glasses" },
+          { title: "Earrings", value: "earrings" },
+          { title: "Necklace", value: "necklace" },
+          { title: "Watch / bracelet", value: "watch" },
+          { title: "Top / jacket", value: "top" },
+          { title: "Dress / abaya", value: "dress" },
+          { title: "Bag", value: "bag" },
+          { title: "Furniture / home item (table, vase, box, bag…)", value: "item" },
+          { title: "No try-on", value: "none" },
+        ],
+      },
+    }),
+    defineField({
       name: "model",
       title: "3D model (optional)",
       type: "file",
       options: { accept: ".glb,model/gltf-binary" },
       description:
-        "A .glb file, NOT Draco-compressed, ideally under 5 MB. When present, the product shows a 3D button. This is the model visitors turn around on the website, so a carpet can be STANDING here. The camera try-on on computers also uses it (it lays it flat by itself).",
+        "A .glb file, NOT Draco-compressed, ideally under 5 MB. When present, the product shows a 3D button. Furniture and items: real size in metres, standing upright. This is the model visitors turn around on the website, so a carpet can be STANDING here. The camera try-on on computers also uses it (it lays it flat by itself).",
     }),
     defineField({
       name: "arModel",
+      hidden: onlyFor("rug"),
       title: "Carpet AR model - lying flat (optional)",
       type: "file",
       options: { accept: ".glb,model/gltf-binary" },
@@ -60,7 +87,8 @@ export const product = defineType({
     }),
     defineField({
       name: "arPlacement",
-      title: "Carpet AR: where can it be placed?",
+      hidden: onlyFor("rug", "item"),
+      title: "Place in your room: where?",
       type: "string",
       initialValue: "auto",
       options: {
@@ -80,29 +108,11 @@ export const product = defineType({
         ],
       },
       description:
-        "Floor: AR uses the flat AR model (or the 3D model). Wall: AR uses the 3D model above, which must stand upright (Y-up, front facing +Z, origin at the middle of its back, in metres). Floor or wall: the visitor picks, flat AR model for the floor and the 3D model for the wall.",
-    }),
-    defineField({
-      name: "tryOnType",
-      title: "Try it on (optional)",
-      type: "string",
-      description: "Leave empty to detect it from the English name or craft.",
-      options: {
-        list: [
-          { title: "Rug (floor preview)", value: "rug" },
-          { title: "Glasses", value: "glasses" },
-          { title: "Earrings", value: "earrings" },
-          { title: "Necklace", value: "necklace" },
-          { title: "Watch / bracelet", value: "watch" },
-          { title: "Top / jacket", value: "top" },
-          { title: "Dress / abaya", value: "dress" },
-          { title: "Bag", value: "bag" },
-          { title: "No try-on", value: "none" },
-        ],
-      },
+        "Furniture and home items: choose Automatic or Floor (also for tables), or Wall. Rugs: Floor: AR uses the flat AR model (or the 3D model). Wall: AR uses the 3D model above, which must stand upright (Y-up, front facing +Z, origin at the middle of its back, in metres). Floor or wall: the visitor picks, flat AR model for the floor and the 3D model for the wall.",
     }),
     defineField({
       name: "tryOnImage",
+      hidden: onlyFor("rug", "glasses", "earrings", "necklace", "watch", "top", "dress", "bag"),
       title: "Try-on cut-out (optional)",
       type: "image",
       options: { accept: "image/png,image/webp" },
@@ -111,6 +121,7 @@ export const product = defineType({
     }),
     defineField({
       name: "tryOnWidthCm",
+      hidden: onlyFor("necklace"),
       title: "Try-on: real width of the cut-out, in cm (necklaces)",
       type: "number",
       description:

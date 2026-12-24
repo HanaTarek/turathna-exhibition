@@ -205,6 +205,7 @@ export function normalizeCraft(raw) {
         hasModel: Boolean(p.hasModel ?? str(p.model)),
         // the card's "Try on" badge: the same rule the product's own page uses (lib/tryon/types.js), so the badge never
         // promises a try-on that the page cannot open
+        floorTry: resolveTryOn({ tryOn: str(p.tryOn), tryOnImage: "yes", name: loc(p.name), craft: { slug } })?.kind === "floor",
         hasTryOn: Boolean(
           resolveTryOn({
             tryOn: str(p.tryOn),

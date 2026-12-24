@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useDeviceKind } from "@/hooks/useDeviceKind";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
 import { cx } from "@/lib/cx";
@@ -16,6 +17,7 @@ import { SectionHead } from "./SectionHead";
  */
 export function ProductsSection({ products, startups, title, sub }) {
   const { t, lang } = useLanguage();
+  const device = useDeviceKind();
   const r = t.craft;
   const [filter, setFilter] = useState("all");
   const startupOf = (id) => startups.find((s) => s.id === id);
@@ -84,7 +86,7 @@ export function ProductsSection({ products, startups, title, sub }) {
                     {p.hasModel && (
                       <span className="rg-badge">{r.badge3d}</span>
                     )}
-                    {p.hasTryOn && (
+                    {p.hasTryOn && (!p.floorTry || device === "phone") && (
                       <span className="rg-badge rg-badge--try">
                         {r.badgeTry}
                       </span>

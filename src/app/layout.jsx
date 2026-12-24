@@ -36,7 +36,7 @@ export const viewport = {
 };
 export default async function RootLayout({ children }) {
   const [about, { year }] = await Promise.all([getAbout(), getRound().catch(() => ({ year: SITE.edition }))]);
-  const round = { startDate: about?.startDate, endDate: about?.endDate, year };
+  const round = { roundYear: about?.roundYear, startDate: about?.startDate, endDate: about?.endDate, year };
   return (
     <html lang="ar" dir="rtl" className={tajawal.variable}>
       <body>

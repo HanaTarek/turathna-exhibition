@@ -9,6 +9,7 @@ import { useDeviceKind } from "@/hooks/useDeviceKind";
 import { ArQrCard } from "./ArQrCard";
 import { RugArTry } from "./RugArTry";
 import { ModelViewer } from "./ModelViewer";
+import { ItemViewer } from "./ItemViewer";
 import { ProductPhoto } from "./ProductPhoto";
 import { StartupMark, StartupQr } from "./StartupsSection";
 import { TryOn } from "./TryOn";
@@ -44,6 +45,10 @@ export function ProductDetails({ product, standalone = false }) {
     product.arPlacement ??
     (product.arModel && product.model ? "both" : "floor");
   const wallOnly = isRug && arMode === "wall";
+  // Furniture and objects: chosen in the Studio, or any 3D piece that is neither a carpet nor something to wear
+  const isItem =
+    product.tryOn === "item" ||
+    (!product.tryOn && !resolveTryOn({ ...product, tryOnImage: "yes" }));
 
   // opening "how to order" can push it below the fold of a tall dialog: bring it into view
   useEffect(() => {
@@ -70,7 +75,8 @@ export function ProductDetails({ product, standalone = false }) {
   const tabs = [
     ["photo", r.viewPhoto],
     canSwitch && ["3d", r.view3d],
-    tryConfig && ["try", r.viewTry],
+    // carpets: no camera preview on computers (3D + QR code instead); phones keep "place in your room"
+    tryConfig && (!isRug || device === "phone") && ["try", r.viewTry],
   ].filter(Boolean);
 
   return (
@@ -130,6 +136,15 @@ export function ProductDetails({ product, standalone = false }) {
               alt={name}
               labels={r.tryOn}
               onClose={() => setMode("photo")}
+            />
+          ) : mode === "3d" && canSwitch && isItem ? (
+            <ItemViewer
+              product={product}
+              lang={lang}
+              alt={name}
+              dragHint={r.drag3d}
+              loadingLabel={r.loading3d}
+              onError={handleModelError}
             />
           ) : mode === "3d" && canSwitch ? (
             <ModelViewer

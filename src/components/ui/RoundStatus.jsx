@@ -37,7 +37,7 @@ export function useRoundStatus() {
     const id = setInterval(tick, 60000);
     return () => clearInterval(id);
   }, []);
-  return { round, status: now && roundStatus(round?.startDate, round?.endDate, now) };
+  return { round, status: now && roundStatus(round?.startDate, round?.endDate, now, round?.roundYear) };
 }
 
 export function RoundStatus() {

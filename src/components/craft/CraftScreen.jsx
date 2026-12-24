@@ -60,7 +60,7 @@ function CraftContent({ craft }) {
   const { round, status } = useRoundStatus();
   const key = lang === "en" ? "en" : "ar";
   // with no workshops: still waiting for the announced round's list, or how this round stands
-  const announced = Number(round?.startDate?.slice(0, 4)) || craft.year;
+  const announced = round?.roundYear || craft.year;
   const phase = announced > craft.year ? "soon" : (status?.phase ?? "soon");
   const workshopsTitle = ROUND_TEXT[key].workshops(pick(craft.label, lang), yearText(craft.year, lang), craft.startups.length);
   // headings follow how many workshops are really shown under them

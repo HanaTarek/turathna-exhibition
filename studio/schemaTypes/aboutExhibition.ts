@@ -152,6 +152,14 @@ export const aboutExhibition = defineType({
     defineField({name: 'slogan', title: 'Theme / slogan', type: 'localeString', group: 'intro', description: 'e.g. «أصل الحكاية».'}),
     defineField({name: 'lead', title: 'Introduction', type: 'localeText', group: 'intro', description: 'Two or three sentences: what the exhibition is.'}),
     defineField({name: 'dates', title: 'Dates (only if the two days below are empty)', type: 'localeString', group: 'intro'}),
+    defineField({
+      name: 'roundYear',
+      title: 'Round year',
+      type: 'number',
+      group: 'intro',
+      description: 'Which round this is, e.g. 2027. It decides which workshops show. Leave empty to use the year of the first day.',
+      validation: (r: any) => r.integer().min(2026),
+    }),
     defineField({name: 'startDate', title: 'First day (runs the countdown)', type: 'date', group: 'intro', description: 'To announce the next round, enter its dates and Publish. After the last day the site says so by itself.'}),
     defineField({
       name: 'endDate',

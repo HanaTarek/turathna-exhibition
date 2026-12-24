@@ -93,9 +93,10 @@ export const sanitySource = {
   async round() {
     const r = await query(`{
       "startDate": *[_id == "aboutExhibition"][0].startDate,
+      "roundYear": *[_id == "aboutExhibition"][0].roundYear,
       "startups": *[_type == "startup" && ${NOT_DRAFT}]{ _id, rounds, "inExhibition": inExhibition != false && craft->showOnSite != false && craft->status == "published", "craft": craft->slug.current },
       "products": *[_type == "product" && inExhibition == false]._id }`);
-    const { year, hidden } = pickRound(r.startups, r.startDate);
+    const { year, hidden } = pickRound(r.startups, r.startDate, r.roundYear);
     return { year, hidden: [...hidden, ...r.products] };
   },
   async list() {

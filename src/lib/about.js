@@ -7,6 +7,7 @@
  * data/about.js. It never throws: a problem here must not take the hall down.
  */
 import { cache } from "react";
+import { roundYearOf } from "@/lib/roundStatus";
 import { STATIC_ABOUT } from "@/data/about";
 import { loc } from "./crafts/normalize";
 import { query } from "./crafts/sources/sanity";
@@ -20,7 +21,7 @@ const img = (field, w) => `${field}.asset->url + "?w=${w}&auto=format"`;
 
 /** The Studio document is flat (easy to edit); this reshapes it into the same nested shape data/about.js uses. */
 const GROQ = `*[_type == "aboutExhibition" && !(_id in path("drafts.**"))][0]{
-  edition, title, slogan, lead, dates, startDate, endDate, venue, "heroImage": ${img("heroImage", 1800)},
+  edition, title, slogan, lead, dates, roundYear, startDate, endDate, venue, "heroImage": ${img("heroImage", 1800)},
   "stats": stats[]{ value, prefix, suffix, label },
   "mission": { "eyebrow": missionEyebrow, "title": missionTitle, "lead": missionLead, "items": missionItems[]{ icon, title, text } },
   "participation": { "eyebrow": participationEyebrow, "title": participationTitle, "lead": participationLead,
@@ -65,21 +66,27 @@ function range(start, end) {
   return { ar: write("ar-EG"), en: write("en-GB") };
 }
 
-/** Used when the edition label is left empty. */
-function editionOf(start) {
-  const y = Number(start?.slice(0, 4));
-  return y ? { ar: `دورة ${new Intl.NumberFormat("ar-EG", { useGrouping: false }).format(y)}`, en: `${y} edition` } : null;
+/** The edition label, always carrying the round's year. */
+function editionOf(label, year) {
+  if (!year) return label;
+  const arabic = new Intl.NumberFormat("ar-EG", { useGrouping: false }).format(year);
+  if (!label) return { ar: `دورة ${arabic}`, en: `${year} edition` };
+  // a year typed into the label ("الدورة الثامنة · ٢٠٢٦") follows the round year too
+  const swap = (s) => s?.replace(/20\d\d|٢٠[٠-٩]{2}/g, (typed) => (typed.startsWith("20") ? String(year) : arabic));
+  return { ar: swap(label.ar), en: swap(label.en) };
 }
 
 export function normalizeAbout(raw) {
   if (!raw || typeof raw !== "object") return null;
+  const roundYear = roundYearOf(raw.roundYear, raw.startDate);
   const about = {
-    edition: text(raw.edition) ?? editionOf(raw.startDate),
+    edition: editionOf(text(raw.edition), roundYear),
     title: text(raw.title),
     slogan: text(raw.slogan),
     lead: text(raw.lead),
     dates: range(raw.startDate, raw.endDate) ?? text(raw.dates),
     venue: text(raw.venue),
+    roundYear,
     startDate: raw.startDate ?? null,
     endDate: raw.endDate ?? null,
     heroImage: url(raw.heroImage),
