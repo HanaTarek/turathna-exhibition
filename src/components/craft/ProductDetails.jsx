@@ -124,6 +124,9 @@ export function ProductDetails({ product, standalone = false }) {
               floorLabel={r.arFloor}
               wallLabel={r.arWall}
               altLabel={r.arAlt}
+              failedLabel={r.arFailed}
+              scanLabel={r.arScan}
+              lostLabel={r.arLost}
               loadingLabel={r.loading3d}
               onUnavailable={() => {
                 setArFailed(true);

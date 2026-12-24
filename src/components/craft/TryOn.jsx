@@ -96,9 +96,11 @@ export function TryOn({ config, alt, labels, onClose }) {
     let alive = true;
     let stream;
     let raf;
+    let watchdog;
     const video = videoRef.current;
     const stop = () => {
       cancelAnimationFrame(raf);
+      clearTimeout(watchdog);
       video.pause();
       video.srcObject = null; // let go of the stream BEFORE its tracks are stopped
       stopStream(stream);
@@ -124,6 +126,12 @@ export function TryOn({ config, alt, labels, onClose }) {
         setMirrored(videoTrack.getSettings().facingMode !== "environment");
         video.srcObject = stream;
         await video.play();
+        // a stuck phone camera can open "successfully" and never send a picture: don't leave a black screen
+        watchdog = setTimeout(() => {
+          if (!alive || video.currentTime > 0) return;
+          stop();
+          setStatus("busy");
+        }, 6000);
         if (config.kind === "floor") return alive && setStatus("live");
 
         const necklace = config.id === "necklace";
