@@ -79,7 +79,7 @@ export function ItemViewer({
           interaction-prompt="none"
           loading="eager"
           ar
-          ar-modes="scene-viewer webxr quick-look"
+          ar-modes="webxr scene-viewer quick-look"
           ar-placement={product.arPlacement === "wall" ? "wall" : "floor"}
           ar-scale="fixed"
         >

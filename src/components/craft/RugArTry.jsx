@@ -144,7 +144,7 @@ export function RugArTry({
           interaction-prompt="none"
           loading="eager"
           ar
-          ar-modes="scene-viewer webxr quick-look"
+          ar-modes="webxr scene-viewer quick-look"
           ar-placement={placement}
           ar-scale="fixed" /* real size. Remove this line to let visitors pinch-resize */
           /* xr-environment removed on purpose: its live light estimate can flicker and costs GPU on mid-range phones */
