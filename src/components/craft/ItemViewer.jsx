@@ -9,11 +9,26 @@ import "@/styles/item-viewer.css";
  * One viewer for every .glb; rugs and wearables have their own code and never come here.
  */
 const TEXT = {
-  ar: { place: "ضعه في غرفتك", qrTitle: "ضعها في غرفتك", qrHint: "امسح الرمز بهاتفك" },
-  en: { place: "Place in your room", qrTitle: "Place it in your room", qrHint: "Scan with your phone to try it" },
+  ar: {
+    place: "ضعه في غرفتك",
+    qrTitle: "ضعها في غرفتك",
+    qrHint: "امسح الرمز بهاتفك",
+  },
+  en: {
+    place: "Place in your room",
+    qrTitle: "Place it in your room",
+    qrHint: "Scan with your phone to try it",
+  },
 };
 
-export function ItemViewer({ product, lang, alt, dragHint, loadingLabel, onError }) {
+export function ItemViewer({
+  product,
+  lang,
+  alt,
+  dragHint,
+  loadingLabel,
+  onError,
+}) {
   const ref = useRef(null);
   const [libReady, setLibReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -64,7 +79,7 @@ export function ItemViewer({ product, lang, alt, dragHint, loadingLabel, onError
           interaction-prompt="none"
           loading="eager"
           ar
-          ar-modes="webxr scene-viewer quick-look"
+          ar-modes="scene-viewer webxr quick-look"
           ar-placement={product.arPlacement === "wall" ? "wall" : "floor"}
           ar-scale="fixed"
         >

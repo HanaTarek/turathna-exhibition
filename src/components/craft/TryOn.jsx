@@ -482,11 +482,13 @@ export function TryOn({ config, alt, labels, onClose }) {
         {!live && (
           <div className="rg-try__note" role="status">
             <p>{labels[status]}</p>
-            {process.env.NODE_ENV !== "production" && detail && (
-              <small dir="ltr" className="rg-try__detail">
-                {detail}
-              </small>
-            )}
+            {detail &&
+              (process.env.NODE_ENV !== "production" ||
+                window.location.search.includes("debug")) && (
+                <small dir="ltr" className="rg-try__detail">
+                  {detail}
+                </small>
+              )}
             {(status === "denied" ||
               status === "busy" ||
               status === "nocamera" ||
