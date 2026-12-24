@@ -7,9 +7,7 @@ import { pick } from "@/lib/pick";
 import { resolveTryOn } from "@/lib/tryon/types";
 import { useDeviceKind } from "@/hooks/useDeviceKind";
 import { ArQrCard } from "./ArQrCard";
-import { RugArTry } from "./RugArTry";
-import { ModelViewer } from "./ModelViewer";
-import { ItemViewer } from "./ItemViewer";
+import { ArViewer } from "./ArViewer";
 import { ProductPhoto } from "./ProductPhoto";
 import { StartupMark, StartupQr } from "./StartupsSection";
 import { TryOn } from "./TryOn";
@@ -39,7 +37,12 @@ export function ProductDetails({ product, standalone = false }) {
   // Carpets: the "Try it on" tab is AR on a phone (<model-viewer>) and the camera try-on on a desktop, which also shows a QR code.
   const device = useDeviceKind(); // "phone" | "desktop" | null (the browser has not answered yet)
   const isRug = tryConfig?.kind === "floor";
-  const [arFailed, setArFailed] = useState(false); // this phone cannot do AR: the camera try-on takes over
+  const mainRef = useRef(null);
+  const floorRef = useRef(null);
+  const [mainAr, setMainAr] = useState(null); // null = still loading
+  const [floorAr, setFloorAr] = useState(null);
+  const [choosing, setChoosing] = useState(false); // floor or wall?
+  const [note, setNote] = useState("");
   // where the carpet may be placed in AR: set in the Studio, else worked out from the files (a flat AR model → floor + wall)
   const arMode =
     product.arPlacement ??
@@ -72,12 +75,49 @@ export function ProductDetails({ product, standalone = false }) {
     [r.specTechnique, product.specs.technique],
   ].filter(([, v]) => pick(v, lang));
   const canSwitch = Boolean(product.model) && !modelFailed;
+  const phone = device === "phone";
+  // carpets and furniture are tried with AR, wearables with the camera
+  const arProduct = canSwitch && (isRug || isItem);
+  const floorSrc = isRug ? (product.arModel ?? product.model) : product.model;
+  const places = !isRug
+    ? [product.arPlacement === "wall" ? "wall" : "floor"]
+    : arMode === "both" ? ["floor", "wall"] : [arMode];
+  const extraFloor = arProduct && phone && places.includes("floor") && floorSrc !== product.model;
+  const arReady = extraFloor
+    ? mainAr === null || floorAr === null ? null : mainAr && floorAr
+    : mainAr;
+  const hasTry = arProduct || (tryConfig && (!isRug || phone));
   const tabs = [
     ["photo", r.viewPhoto],
     canSwitch && ["3d", r.view3d],
-    // carpets: no camera preview on computers (3D + QR code instead); phones keep "place in your room"
-    tryConfig && (!isRug || device === "phone") && ["try", r.viewTry],
+    hasTry && ["try", r.viewTry],
   ].filter(Boolean);
+
+  // must run directly inside the tap, or the browser will not open AR
+  const launch = (place) => {
+    setChoosing(false);
+    (place === "floor" && extraFloor ? floorRef : mainRef).current?.activateAR();
+  };
+  const select = (id) => {
+    buzz(10);
+    setNote("");
+    setChoosing(false);
+    if (id !== "try" || !arProduct || !phone) return setMode(id);
+    if (arReady === null) return setNote(r.loading3d);
+    if (!arReady) {
+      if (isRug && !wallOnly && tryConfig) return setMode("try"); // camera preview instead
+      return setNote(r.arFailed);
+    }
+    if (places.length > 1) return setChoosing(true);
+    launch(places[0]);
+  };
+  const showViewer = canSwitch && (mode === "3d" || (arProduct && phone));
+  const viewer = {
+    alt: name,
+    labels: r,
+    onArFailed: () => setNote(r.arFailed),
+    shadow: isRug ? "0" : "1",
+  };
 
   return (
     <>
@@ -90,10 +130,7 @@ export function ProductDetails({ product, standalone = false }) {
                 type="button"
                 className={cx("rg-seg__btn", mode === id && "is-on")}
                 aria-pressed={mode === id}
-                onClick={() => {
-                  buzz(10);
-                  setMode(id);
-                }}
+                onClick={() => select(id)}
               >
                 {text}
               </button>
@@ -101,79 +138,36 @@ export function ProductDetails({ product, standalone = false }) {
           </div>
         )}
         <div className="rg-stage">
-          {mode === "try" &&
-          tryConfig &&
-          isRug &&
-          canSwitch &&
-          device === "phone" &&
-          !arFailed ? (
-            <RugArTry
-              src={
-                arMode === "wall"
-                  ? product.model
-                  : (product.arModel ?? product.model)
-              }
-              wallSrc={product.model}
-              mode={arMode}
-              poster={product.poster}
-              alt={name}
-              label={r.viewInRoom}
-              hint={r.arHint}
-              hintWall={r.arHintWall}
-              placeLabel={r.arPlaceOn}
-              floorLabel={r.arFloor}
-              wallLabel={r.arWall}
-              altLabel={r.arAlt}
-              failedLabel={r.arFailed}
-              scanLabel={r.arScan}
-              lostLabel={r.arLost}
-              loadingLabel={r.loading3d}
-              onUnavailable={() => {
-                setArFailed(true);
-                if (wallOnly) setMode(canSwitch ? "3d" : "photo"); // the floor camera preview makes no sense for a wall carpet
-              }}
-            />
-          ) : mode === "try" && tryConfig && !wallOnly ? (
-            <TryOn
-              config={tryConfig}
-              alt={name}
-              labels={r.tryOn}
-              onClose={() => setMode("photo")}
-            />
-          ) : mode === "3d" && canSwitch && isItem ? (
-            <ItemViewer
-              product={product}
-              lang={lang}
-              alt={name}
-              dragHint={r.drag3d}
-              loadingLabel={r.loading3d}
-              onError={handleModelError}
-            />
-          ) : mode === "3d" && canSwitch ? (
-            <ModelViewer
-              src={product.model}
-              poster={product.poster}
-              alt={name}
-              dragHint={r.drag3d}
-              loadingLabel={r.loading3d}
-              onError={handleModelError}
-            >
-              {isRug && device === "desktop" && (
-                <ArQrCard
-                  productId={product.id}
-                  title={r.arQrTitle}
-                  hint={r.arQrHint}
-                />
-              )}
-            </ModelViewer>
-          ) : (
-            <ProductPhoto
-              product={product}
-              alt={name}
-              sizes="(max-width: 900px) 94vw, 60vw"
-              priority
-            />
+          {extraFloor && (
+            <ArViewer {...viewer} viewerRef={floorRef} src={floorSrc} placement="floor"
+              onReady={setFloorAr} onError={() => setFloorAr(false)} />
           )}
+          {showViewer && (
+            <ArViewer {...viewer} viewerRef={mainRef} src={product.model} poster={product.poster}
+              placement={places.includes("wall") ? "wall" : "floor"}
+              onReady={setMainAr} onError={handleModelError} />
+          )}
+          {mode !== "3d" && (
+            <div className="pt-cover">
+              {mode === "try" && tryConfig && !(arProduct && !phone) ? (
+                <TryOn config={tryConfig} alt={name} labels={r.tryOn} onClose={() => setMode("photo")} />
+              ) : (
+                <ProductPhoto product={product} alt={name} sizes="(max-width: 900px) 94vw, 60vw" priority />
+              )}
+              {mode === "try" && arProduct && !phone && (
+                <ArQrCard productId={product.id} title={r.arQrTitle} hint={r.arQrHint} />
+              )}
+            </div>
+          )}
+          {choosing && (
+            <div className="pt-sheet" role="group" aria-label={r.arPlaceOn}>
+              <p>{r.arPlaceOn}</p>
+              <button type="button" onClick={() => launch("floor")}>{r.arFloor}</button>
+              <button type="button" onClick={() => launch("wall")}>{r.arWall}</button>
+              <button type="button" onClick={() => setChoosing(false)}>{t.close}</button>
+            </div>
+          )}
+          {note && <p className="rg-dialog__warn" role="status" style={{ zIndex: 9 }}>{note}</p>}
           {modelFailed && mode === "photo" && (
             <p className="rg-dialog__warn">{r.error3d}</p>
           )}

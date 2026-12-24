@@ -1,0 +1,5 @@
+.pt-cover { position: absolute; inset: 0; z-index: 4; background: #fbf5ea; }
+.pt-sheet { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; gap: 12px; padding: 20px; background: rgba(2, 38, 50, 0.6); text-align: center; }
+.pt-sheet p { margin: 0; color: #fff; font-weight: 800; }
+.pt-sheet button { min-width: 220px; min-height: 52px; border: 0; border-radius: 999px; background: #fff7ea; color: #043238; font: 800 1rem var(--font); cursor: pointer; }
+.pt-cover .rg-ar-qr { inset: auto 16px 16px; max-width: none; justify-content: center; }
