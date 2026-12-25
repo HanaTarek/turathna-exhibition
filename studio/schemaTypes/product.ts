@@ -2,11 +2,11 @@ import { defineField, defineType } from "sanity";
 
 const req = (r: any) => r.required();
 
-// Show a field only for the kinds that use it. A field that already has a value stays visible, so nothing gets lost.
+// Show a field only for the kinds that use it. Hiding a field does not delete what is saved in it.
 const showFor =
   (...kinds: string[]) =>
-  ({ document, value }: any) =>
-    !value && !kinds.includes(document?.tryOnType);
+  ({ document }: any) =>
+    !kinds.includes(document?.tryOnType);
 
 const WORN = [
   "glasses",
