@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {minWidth, requiredText, shortText, tagList} from './validation'
 
 /**
  * “About the exhibition”: the sections under the hall on the home screen (the visitor taps the arrow and scrolls down).
@@ -62,7 +63,7 @@ export const aboutStat = defineType({
     defineField({name: 'value', title: 'Number', type: 'number', validation: (r: any) => r.required().min(0)}),
     defineField({name: 'prefix', title: 'Before the number (optional)', type: 'string', description: 'e.g. +'}),
     defineField({name: 'suffix', title: 'After the number (optional)', type: 'string', description: 'e.g. %'}),
-    defineField({name: 'label', title: 'What it counts', type: 'localeString', validation: (r: any) => r.required()}),
+    defineField({name: 'label', title: 'What it counts', type: 'localeString', validation: requiredText}),
   ],
   preview: {
     select: {value: 'value', prefix: 'prefix', suffix: 'suffix', ar: 'label.ar', en: 'label.en'},
@@ -75,7 +76,7 @@ export const aboutIconCard = defineType({
   title: 'Card',
   type: 'object',
   fields: [
-    defineField({name: 'title', title: 'Title', type: 'localeString', validation: (r: any) => r.required()}),
+    defineField({name: 'title', title: 'Title', type: 'localeString', validation: requiredText}),
     defineField({name: 'text', title: 'Text', type: 'localeText'}),
     iconField,
   ],
@@ -89,7 +90,7 @@ export const aboutShare = defineType({
   description: 'One slice of the bar. Together the slices should make 100%.',
   fields: [
     defineField({name: 'percent', title: 'Percent', type: 'number', validation: (r: any) => r.required().min(0).max(100)}),
-    defineField({name: 'label', title: 'Name', type: 'localeString', validation: (r: any) => r.required()}),
+    defineField({name: 'label', title: 'Name', type: 'localeString', validation: requiredText}),
     defineField({name: 'detail', title: 'Detail (optional)', type: 'localeString', description: 'e.g. "60 جمعية" / "60 associations".'}),
   ],
   preview: {
@@ -104,7 +105,7 @@ export const aboutRing = defineType({
   type: 'object',
   fields: [
     defineField({name: 'percent', title: 'Percent', type: 'number', validation: (r: any) => r.required().min(0).max(100)}),
-    defineField({name: 'label', title: 'What it shows', type: 'localeString', validation: (r: any) => r.required()}),
+    defineField({name: 'label', title: 'What it shows', type: 'localeString', validation: requiredText}),
   ],
   preview: {
     select: {percent: 'percent', ar: 'label.ar', en: 'label.en'},
@@ -117,7 +118,7 @@ export const aboutGuest = defineType({
   title: 'Guest pavilion',
   type: 'object',
   fields: [
-    defineField({name: 'name', title: 'Name', type: 'localeString', validation: (r: any) => r.required()}),
+    defineField({name: 'name', title: 'Name', type: 'localeString', validation: requiredText}),
     defineField({name: 'note', title: 'One line about it', type: 'localeString'}),
     defineField({name: 'badge', title: 'Highlight (optional)', type: 'localeString', description: 'e.g. "ضيف الشرف" / "Guest of honour". A card with a highlight stands out.'}),
     defineField({name: 'flag', title: 'Flag or logo (optional)', type: 'image'}),
@@ -130,8 +131,8 @@ export const aboutRow = defineType({
   title: 'Line',
   type: 'object',
   fields: [
-    defineField({name: 'label', title: 'Label', type: 'localeString', description: 'e.g. "المواعيد" / "Hours"', validation: (r: any) => r.required()}),
-    defineField({name: 'value', title: 'Value', type: 'localeString', validation: (r: any) => r.required()}),
+    defineField({name: 'label', title: 'Label', type: 'localeString', description: 'e.g. "المواعيد" / "Hours"', validation: requiredText}),
+    defineField({name: 'value', title: 'Value', type: 'localeString', validation: requiredText}),
   ],
   preview: {
     select: {l: 'label.en', la: 'label.ar', v: 'value.en', va: 'value.ar'},
@@ -148,9 +149,9 @@ export const aboutExhibition = defineType({
   fields: [
     // 1 · opening
     defineField({name: 'edition', title: 'Edition (small gold label)', type: 'localeString', group: 'intro', description: 'e.g. "الدورة الثامنة · ٢٠٢٦" / "8th edition · 2026".'}),
-    defineField({name: 'title', title: 'Title', type: 'localeString', group: 'intro', validation: (r: any) => r.required(), description: 'The big heading. Without it the whole section (and the arrow) is hidden.'}),
+    defineField({name: 'title', title: 'Title', type: 'localeString', group: 'intro', validation: requiredText, description: 'The big heading. Without it the whole section (and the arrow) is hidden.'}),
     defineField({name: 'slogan', title: 'Theme / slogan', type: 'localeString', group: 'intro', description: 'e.g. «أصل الحكاية».'}),
-    defineField({name: 'lead', title: 'Introduction', type: 'localeText', group: 'intro', description: 'Two or three sentences: what the exhibition is.'}),
+    defineField({name: 'lead', title: 'Introduction', type: 'localeText', group: 'intro', description: 'Two or three sentences: what the exhibition is.', validation: (r: any) => r.custom((v: any) => (v?.ar?.trim() || v?.en?.trim() ? true : 'Without an introduction or any other section, the whole About area stays hidden.')).warning()}),
     defineField({name: 'dates', title: 'Dates (only if the two days below are empty)', type: 'localeString', group: 'intro'}),
     defineField({
       name: 'roundYear',
@@ -166,13 +167,17 @@ export const aboutExhibition = defineType({
       title: 'Last day',
       type: 'date',
       group: 'intro',
-      validation: (r: any) =>
+      validation: (r: any) => [
         r.custom((end: string | undefined, ctx: any) => {
           const start = ctx.document?.startDate
-          if (!start && !end) return true
-          if (!start || !end) return 'Fill in both the first and the last day.'
-          return end >= start || 'The last day is before the first day.'
+          return !start || !end || end >= start || 'The last day is before the first day.'
         }),
+        r
+          .custom((end: string | undefined, ctx: any) =>
+            !ctx.document?.startDate === !end ? true : 'Fill in both days, or the countdown will not show.',
+          )
+          .warning(),
+      ],
     }),
     defineField({name: 'venue', title: 'Place', type: 'localeString', group: 'intro'}),
     defineField({
@@ -181,6 +186,7 @@ export const aboutExhibition = defineType({
       type: 'image',
       options: {hotspot: true},
       group: 'intro',
+      validation: (r: any) => r.custom(minWidth(2000)).warning(),
       description: 'A wide photo of the exhibition, at least 2000 px across. Use the hotspot to mark what must stay visible.',
     }),
 
@@ -201,7 +207,11 @@ export const aboutExhibition = defineType({
 
     // 4 · who took part
     ...sectionHead('participation', 'participation', '"من شارك في المعرض؟" / "Who took part?"'),
-    defineField({name: 'participationShares', title: 'The bar (slices of 100%)', type: 'array', of: [defineArrayMember({type: 'aboutShare'})], group: 'participation'}),
+    defineField({name: 'participationShares', title: 'The bar (slices of 100%)', type: 'array', of: [defineArrayMember({type: 'aboutShare'})], group: 'participation', validation: (r: any) => r.custom((v: any[] | undefined) => {
+      if (!v?.length) return true
+      const total = v.reduce((sum, s) => sum + (s.percent || 0), 0)
+      return Math.abs(total - 100) < 0.5 || `The slices add up to ${total}%, not 100%.`
+    }).warning()}),
     defineField({name: 'participationRings', title: 'Percentage circles', type: 'array', of: [defineArrayMember({type: 'aboutRing'})], group: 'participation', validation: (r: any) => r.max(5)}),
 
     // 5 · guests
@@ -214,7 +224,7 @@ export const aboutExhibition = defineType({
 
     // 7 · crafts & photos
     ...sectionHead('crafts', 'crafts', '"حرف ومنتجات من كل أنحاء مصر" / "Crafts from all over Egypt"'),
-    defineField({name: 'craftTags', title: 'Crafts and products (short names)', type: 'localeStringList', group: 'crafts', description: 'They scroll across the screen like a ribbon. Add the same crafts in both languages.'}),
+    defineField({name: 'craftTags', title: 'Crafts and products (short names)', type: 'localeStringList', group: 'crafts', validation: tagList, description: 'They scroll across the screen like a ribbon. Add the same crafts in both languages.'}),
     defineField({
       name: 'gallery',
       title: 'Photos of the exhibition',
@@ -225,6 +235,10 @@ export const aboutExhibition = defineType({
         defineArrayMember({
           type: 'image',
           options: {hotspot: true},
+          validation: (r: any) => [
+            r.custom((v: any) => (v?.asset ? true : 'Upload a photo, or remove this item.')).warning(),
+            r.custom(minWidth(1600)).warning(),
+          ],
           fields: [defineField({name: 'caption', title: 'Caption (optional)', type: 'localeString'})],
           preview: {select: {ar: 'caption.ar', en: 'caption.en', media: 'asset'}, prepare: ({media, ...t}: any) => ({...byTitle({ar: t.ar, en: t.en}), media})},
         }),

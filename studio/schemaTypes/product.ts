@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { fileType, maxSizeMB, minWidth, requiredText, roughlySquare, shortText } from "./validation";
 
 const req = (r: any) => r.required();
 
@@ -41,7 +42,7 @@ export const product = defineType({
       title: "Product name",
       type: "localeString",
       group: "basics",
-      validation: req,
+      validation: shortText(60, requiredText),
     }),
     defineField({
       name: "image",
@@ -50,6 +51,11 @@ export const product = defineType({
       options: { hotspot: true },
       group: "basics",
       description: "A clear, square photo.",
+      validation: (r) => [
+        r.custom((v: any) => (v?.asset ? true : "Without a photo, visitors cannot see the product.")).warning(),
+        r.custom(roughlySquare).warning(),
+        r.custom(minWidth(1000)).warning(),
+      ],
     }),
     defineField({
       name: "inExhibition",
@@ -85,6 +91,20 @@ export const product = defineType({
       type: "file",
       group: "tryon",
       options: { accept: ".glb,model/gltf-binary" },
+      validation: (r: any) => [
+        r.custom(fileType("a .glb 3D file", "glb")),
+        r.custom(maxSizeMB(5)).warning(),
+        r
+          .custom((v: any, ctx: any) => {
+            const { tryOnType, tryOnImage } = ctx.document ?? {};
+            if (v?.asset) return true;
+            if (tryOnType === "item") return "Try on will not appear until a 3D file is added.";
+            if (tryOnType === "rug" && !tryOnImage?.asset)
+              return "Try on will not appear until you add a 3D file or a picture without background.";
+            return true;
+          })
+          .warning(),
+      ],
       description:
         "Optional. Ask your 3D designer for a .glb in real size (metres), standing as it would in real life, under 5 MB, without Draco compression.",
     }),
@@ -124,11 +144,15 @@ export const product = defineType({
       description:
         "Optional. The same carpet lying flat. Needed only if the file above shows it standing.",
       validation: (r: any) =>
-        r.custom((value: any, ctx: any) =>
-          value?.asset && !ctx.document?.model?.asset
-            ? "Add the 3D file above first."
-            : true,
-        ),
+        [
+          r.custom((value: any, ctx: any) =>
+            ctx.document?.tryOnType === "rug" && value?.asset && !ctx.document?.model?.asset
+              ? "Add the 3D file above first."
+              : true,
+          ),
+          r.custom(fileType("a .glb 3D file", "glb")),
+          r.custom(maxSizeMB(5)).warning(),
+        ],
     }),
     defineField({
       name: "tryOnImage",
@@ -137,6 +161,16 @@ export const product = defineType({
       group: "tryon",
       hidden: showFor("rug", ...WORN),
       options: { accept: "image/png,image/webp" },
+      validation: (r: any) => [
+        r.custom(fileType("a PNG or WebP with a transparent background", "png", "webp")),
+        r
+          .custom((v: any, ctx: any) =>
+            !v?.asset && WORN.includes(ctx.document?.tryOnType)
+              ? "Try on will not appear until this picture is added."
+              : true,
+          )
+          .warning(),
+      ],
       description:
         "Front view, transparent background, cropped close. Needed for worn items. For earrings, show one earring. For carpets it is an optional backup.",
     }),
@@ -148,7 +182,12 @@ export const product = defineType({
       hidden: showFor("necklace"),
       description:
         "Optional. Measure from the far left to the far right of the necklace, usually 10 to 18 cm.",
-      validation: (r: any) => r.min(3).max(80),
+      validation: (r: any) =>
+        r.custom((v: number | undefined, ctx: any) =>
+          ctx.document?.tryOnType !== "necklace" || v === undefined || (v >= 3 && v <= 80)
+            ? true
+            : "Enter a width between 3 and 80 cm.",
+        ),
     }),
     defineField({
       name: "tryOnLengthCm",
@@ -157,7 +196,12 @@ export const product = defineType({
       group: "tryon",
       hidden: showFor("earrings"),
       description: "From the top to the bottom of one earring. A bigger number looks bigger. Empty = 5.5 cm.",
-      validation: (r: any) => r.min(1).max(20),
+      validation: (r: any) =>
+        r.custom((v: number | undefined, ctx: any) =>
+          ctx.document?.tryOnType !== "earrings" || v === undefined || (v >= 1 && v <= 20)
+            ? true
+            : "Enter a length between 1 and 20 cm.",
+        ),
     }),
     defineField({
       name: "tryOnFaces",

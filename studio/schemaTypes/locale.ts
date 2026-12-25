@@ -1,4 +1,5 @@
 import { defineType } from "sanity";
+import { requiredText, tagList } from "./validation";
 
 /** Short Arabic + English text (names, titles). The site shows the one for the visitor's language. */
 export const localeString = defineType({
@@ -26,6 +27,7 @@ export const localeText = defineType({
 /** A list of short phrases in both languages (e.g. what a workshop makes). */
 export const localeStringList = defineType({
   name: "localeStringList",
+  validation: tagList,
   title: "Arabic / English list",
   type: "object",
   fields: [
@@ -44,7 +46,7 @@ export const nameAndText = defineType({
       name: "name",
       title: "Name",
       type: "localeString",
-      validation: (r) => r.required(),
+      validation: requiredText,
     },
     { name: "text", title: "Explanation", type: "localeText" },
     {

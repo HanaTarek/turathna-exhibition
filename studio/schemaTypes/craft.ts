@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {fileType, maxSizeMB, minWidth, requiredText, shortText} from './validation'
 
 const req = (r: any) => r.required()
 
@@ -54,7 +55,19 @@ export const craft = defineType({
       type: 'number',
       group: 'card',
       description: '1 = first card, 2 = second …',
-      validation: (r) => r.required().integer().min(1),
+      validation: (r) => [
+        r.required().integer().min(1),
+        r
+          .custom(async (order: number | undefined, ctx: any) => {
+            if (!order) return true
+            const id = ctx.document._id.replace(/^drafts\./, '')
+            const other = await ctx
+              .getClient({apiVersion: '2024-01-01'})
+              .fetch('count(*[_type == "craft" && order == $order && !(_id in [$id, "drafts." + $id])])', {order, id})
+            return other ? 'Another craft already has this position.' : true
+          })
+          .warning(),
+      ],
     }),
     defineField({
       name: 'label',
@@ -62,7 +75,7 @@ export const craft = defineType({
       type: 'localeString',
       group: 'card',
       description: 'Short name on the card, e.g. Rugs / السجاد',
-      validation: req,
+      validation: shortText(30, requiredText),
     }),
     defineField({
       name: 'slug',
@@ -80,13 +93,24 @@ export const craft = defineType({
     }),
     defineField({name: 'teaser', title: 'Card subtitle', type: 'localeString', group: 'card'}),
     defineField({name: 'title', title: 'Page heading', type: 'localeString', group: 'card', description: 'e.g. Rug Making / صناعة السجاد'}),
-    defineField({name: 'cardImage', title: 'Card image', type: 'image', group: 'card', options: {hotspot: true}}),
+    defineField({
+      name: 'cardImage',
+      title: 'Card image',
+      type: 'image',
+      group: 'card',
+      options: {hotspot: true},
+      validation: (r) => [
+        r.custom((v: any) => (v?.asset ? true : 'The card has no picture.')).warning(),
+        r.custom(minWidth(800)).warning(),
+      ],
+    }),
     defineField({
       name: 'cardVideo',
       title: 'Card video (short loop, plain mp4)',
       type: 'file',
       group: 'card',
       options: {accept: 'video/mp4'},
+      validation: (r) => [r.custom(fileType('an .mp4 video', 'mp4')), r.custom(maxSizeMB(5)).warning()],
       description: 'Optional small looping clip on the card. Keep it short (a few seconds, under ~5 MB). It is NOT converted to streaming.',
     }),
 
@@ -103,9 +127,14 @@ export const craft = defineType({
           name: 'craftVideo',
           title: 'Craft video',
           fields: [
-            {name: 'title', title: 'Title', type: 'localeString', validation: req},
+            {name: 'title', title: 'Title', type: 'localeString'},
             {name: 'message', title: 'Sentence shown before it plays', type: 'localeString'},
-            {name: 'video', title: 'Video', type: 'videoUpload'},
+            {
+              name: 'video',
+              title: 'Video',
+              type: 'videoUpload',
+              validation: (r: any) => r.custom((v: any) => (v?.file?.asset ? true : 'Upload the video file, or remove this item.')),
+            },
           ],
           preview: {
             select: {ar: 'title.ar', en: 'title.en', media: 'video.poster'},

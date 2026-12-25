@@ -1,4 +1,5 @@
 import {defineType} from 'sanity'
+import {fileType, maxSizeMB, minWidth} from './validation'
 
 /**
  * A video the editor uploads as a normal .mp4.
@@ -17,12 +18,23 @@ export const videoUpload = defineType({
       title: 'Video file (.mp4)',
       type: 'file',
       options: {accept: 'video/mp4'},
+      validation: (r) => [
+        r.custom(fileType('an .mp4 video', 'mp4')),
+        r.custom(maxSizeMB(200)).warning(),
+      ],
       description: 'Upload the original mp4. It is converted to adaptive streaming automatically after you Publish.',
     },
     {
       name: 'poster',
       title: 'Poster image',
       type: 'image',
+      validation: (r) =>
+        r
+          .custom((v: any, ctx: any) => {
+            if (ctx.parent?.file?.asset && !v?.asset) return 'Add a poster, or the video starts as a blank box.'
+            return minWidth(1000)(v)
+          })
+          .warning(),
       description: 'Shown before the video starts. 16:9, about 1000px wide.',
     },
     {
