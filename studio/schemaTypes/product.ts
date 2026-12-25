@@ -151,6 +151,30 @@ export const product = defineType({
       validation: (r: any) => r.min(3).max(80),
     }),
     defineField({
+      name: "tryOnLengthCm",
+      title: "Earring length in cm",
+      type: "number",
+      group: "tryon",
+      hidden: showFor("earrings"),
+      description: "From the top to the bottom of one earring. A bigger number looks bigger. Empty = 5.5 cm.",
+      validation: (r: any) => r.min(1).max(20),
+    }),
+    defineField({
+      name: "tryOnFaces",
+      title: "Which way is the earring turned in the picture?",
+      type: "string",
+      group: "tryon",
+      hidden: showFor("earrings"),
+      initialValue: "left",
+      options: {
+        layout: "radio",
+        list: [
+          { title: "To the left", value: "left" },
+          { title: "To the right", value: "right" },
+        ],
+      },
+    }),
+    defineField({
       name: "desc",
       title: "Description",
       type: "localeText",

@@ -1,5 +1,6 @@
 // PLACE AT: src/components/craft/CraftScreen.jsx  (NEW FILE – replaces components/rugs/RugsScreen.jsx)
 "use client";
+import { useArrival } from "@/hooks/useArrival";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -51,6 +52,7 @@ export function CraftScreen({ craft }) {
 }
 
 function CraftContent({ craft }) {
+  const arrival = useArrival();
   const { t, lang, setLang } = useLanguage();
   const r = t.craft;
   const { layout } = useLayout();
@@ -62,7 +64,11 @@ function CraftContent({ craft }) {
   // with no workshops: still waiting for the announced round's list, or how this round stands
   const announced = round?.roundYear || craft.year;
   const phase = announced > craft.year ? "soon" : (status?.phase ?? "soon");
-  const workshopsTitle = ROUND_TEXT[key].workshops(pick(craft.label, lang), yearText(craft.year, lang), craft.startups.length);
+  const workshopsTitle = ROUND_TEXT[key].workshops(
+    pick(craft.label, lang),
+    yearText(craft.year, lang),
+    craft.startups.length,
+  );
   // headings follow how many workshops are really shown under them
   const withPieces = new Set(craft.products.map((p) => p.startup)).size;
   const compared = craft.startups.filter((s) => s.compare).length;
@@ -117,7 +123,9 @@ function CraftContent({ craft }) {
           id="rg-startups-h"
           eyebrow={r.eyebrowStartups}
           title={workshopsTitle}
-          sub={ROUND_TEXT[key].none[phase](yearText(Math.max(announced, craft.year), lang))}
+          sub={ROUND_TEXT[key].none[phase](
+            yearText(Math.max(announced, craft.year), lang),
+          )}
         />
       </section>
     ),
@@ -134,6 +142,7 @@ function CraftContent({ craft }) {
 
   return (
     <main
+      ref={arrival}
       className="rg"
       style={
         frame
@@ -144,7 +153,6 @@ function CraftContent({ craft }) {
           : undefined
       }
     >
-
       <div className="rg-wrap">
         {frame && (
           <>
@@ -214,7 +222,11 @@ function CraftContent({ craft }) {
             <p className="rg-end__lead">{r.moreCraftsLead}</p>
             <Link href="/hraf" className="rg-btn" prefetch>
               {r.moreCrafts}
-              <svg className="rg-btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                className="rg-btn__arrow"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path d="M9 5l7 7-7 7" />
               </svg>
             </Link>

@@ -56,5 +56,5 @@
 
 /* the hand-off: the finished page does not replay the entrance of the logo and the buttons, which were already there.
    (The title and tagline are new content, so they keep their fade-in.) Released 1.5 s after this screen goes away. */
-html[data-hl] .rg:not(.cl) .rg-logo-link,
-html[data-hl] .rg:not(.cl) .rg-bar { animation: none; }
+html .rg[data-arrived]:not(.cl) .rg-logo-link,
+html .rg[data-arrived]:not(.cl) .rg-bar { animation: none; }

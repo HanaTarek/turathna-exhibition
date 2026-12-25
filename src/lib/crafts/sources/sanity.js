@@ -49,7 +49,7 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
 export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startup->craft->status=="published" && startup->craft->showOnSite != false][0]{
   "id": _id, name, desc, "image": image.asset->url,
   "poster": image.asset->url + "?w=1000&auto=format", "model": model.asset->url, "arModel": arModel.asset->url, arPlacement,
-  "tryOn": tryOnType, "tryOnImage": tryOnImage.asset->url + "?w=1000", tryOnWidthCm,
+  "tryOn": tryOnType, "tryOnImage": tryOnImage.asset->url + "?w=1000", tryOnWidthCm, tryOnLengthCm, tryOnFaces,
   "specs": { "material": material, "size": size, "technique": technique },
   "startup": startup->{ "id": _id, name, mark, "logo": logo.asset->url + "?w=400&auto=format", handle, url,
       "qr": qr.asset->url + "?w=600&auto=format" },

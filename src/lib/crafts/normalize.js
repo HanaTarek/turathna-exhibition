@@ -111,6 +111,8 @@ export function normalizeProduct(raw) {
     tryOn: str(raw.tryOn), // null = work it out (lib/tryon/types.js)
     tryOnImage: str(raw.tryOnImage),
     tryOnWidthCm: widthCm(raw.tryOnWidthCm),
+    tryOnLengthCm: Number(raw.tryOnLengthCm) || null,
+    tryOnFaces: str(raw.tryOnFaces),
     name: loc(raw.name),
     desc: loc(raw.desc),
     specs: {
@@ -197,6 +199,16 @@ export function normalizeCraft(raw) {
           `craft "${slug}": product "${p.id}" points at unknown startup "${startup}"`,
         );
       // card fields only: everything listed here is sent to the browser for EVERY product on the craft page
+      // Furniture and objects are tried with AR from their 3D file, like carpets (same rule as ProductDetails)
+      const kind = resolveTryOn({
+        tryOn: str(p.tryOn),
+        tryOnImage: "yes",
+        name: loc(p.name),
+        craft: { slug },
+      })?.kind;
+      const arItem =
+        Boolean(p.hasModel || str(p.model)) &&
+        (str(p.tryOn) === "item" || (!str(p.tryOn) && !kind));
       return {
         id: p.id.trim(),
         startup: startup && startupIds.has(startup) ? startup : null,
@@ -205,16 +217,18 @@ export function normalizeCraft(raw) {
         hasModel: Boolean(p.hasModel ?? str(p.model)),
         // the card's "Try on" badge: the same rule the product's own page uses (lib/tryon/types.js), so the badge never
         // promises a try-on that the page cannot open
-        floorTry: resolveTryOn({ tryOn: str(p.tryOn), tryOnImage: "yes", name: loc(p.name), craft: { slug } })?.kind === "floor",
-        hasTryOn: Boolean(
-          resolveTryOn({
-            tryOn: str(p.tryOn),
-            tryOnImage: p.hasTryOnImage || str(p.tryOnImage) ? "yes" : null,
-            model: p.hasModel || str(p.model) ? "yes" : null, // a rug is tried on from its 3D model, or from a try-on image; never from the normal photo
-            name: loc(p.name),
-            craft: { slug },
-          }),
-        ),
+        floorTry: kind === "floor" && !(p.hasModel || str(p.model)), // only a carpet with just a picture is phone-only
+        hasTryOn:
+          arItem ||
+          Boolean(
+            resolveTryOn({
+              tryOn: str(p.tryOn),
+              tryOnImage: p.hasTryOnImage || str(p.tryOnImage) ? "yes" : null,
+              model: p.hasModel || str(p.model) ? "yes" : null, // a rug is tried on from its 3D model, or from a try-on image; never from the normal photo
+              name: loc(p.name),
+              craft: { slug },
+            }),
+          ),
         name: loc(p.name),
       };
     });

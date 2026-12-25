@@ -21,21 +21,24 @@ function glasses(p) {
     },
   ];
 }
-function earrings(p) {
-  const face = dist(p[234], p[454]);
+function earrings(p, { lengthCm }) {
+  const d3 = (a, b) => Math.hypot(b.x - a.x, b.y - a.y, (b.z ?? 0) - (a.z ?? 0));
+  const face = d3(p[234], p[454]); // about 14 cm on an adult; does not shrink when the head turns
   // p[1] is the nose tip: when the head turns, the ear on the far side is hidden
   return [
     [p[177], p[234]],
     [p[401], p[454]],
   ]
     .filter(([, side]) => dist(p[1], side) > face * 0.34)
-    .map(([lobe]) => ({
-      x: lobe.x,
-      y: lobe.y,
-      w: face * 0.14,
-      angle: 0,
-      top: true,
-    }));
+    .map(([lobe]) => {
+      const side = lobe.x < p[1].x ? -1 : 1;
+      return {
+        x: lobe.x + side * face * 0.04, // a little outwards, off the cheek
+        y: lobe.y,
+        h: (face * (lengthCm || 5.5)) / 14,
+        side,
+      };
+    });
 }
 function necklace(p) {
   const h = dist(p[10], p[152]);
@@ -171,6 +174,11 @@ export function resolveTryOn(product) {
   const rugModel = type.kind === "floor" ? (product.model ?? null) : null;
   // widthCm = the real width of the cut-out (Studio field): lets the necklace be drawn at its true size
   return image || rugModel
-    ? { ...type, id, image, rugModel, widthCm: product.tryOnWidthCm ?? null }
+    ? {
+        ...type, id, image, rugModel,
+        widthCm: product.tryOnWidthCm ?? null,
+        lengthCm: product.tryOnLengthCm ?? null, // earrings
+        faces: product.tryOnFaces === "right" ? "right" : "left",
+      }
     : null;
 }

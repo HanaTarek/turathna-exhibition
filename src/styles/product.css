@@ -299,7 +299,7 @@ body:has(.rg-modal-host .rg-3d) main.rg .gold-dust { display: none; }
 }
 .rg-dialog .rg-dialog__panel > .rg-dialog__media.has-tabs .rg-seg {
   position: absolute;
-  z-index: 4;
+  z-index: 5; /* above .pt-cover (4), which holds the photo and the camera */
   inset-block-end: calc(var(--u) * 2);
   inset-inline: 0;
   width: max-content;

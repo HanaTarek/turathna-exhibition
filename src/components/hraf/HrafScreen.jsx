@@ -1,4 +1,5 @@
 "use client";
+import { useArrival } from "@/hooks/useArrival";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -49,6 +50,7 @@ export function HrafScreen({ crafts, announcements = [] }) {
 
 /** “حرف تراثنا”: same cream paper, Tajawal type, gold dust and splash frame as the hall, just slimmer. */
 function HrafContent({ crafts, announcements }) {
+  const arrival = useArrival();
   const { t, lang, setLang } = useLanguage();
   const { layout } = useLayout();
   const router = useRouter();
@@ -155,6 +157,7 @@ function HrafContent({ crafts, announcements }) {
 
   return (
     <main
+      ref={arrival}
       className="hraf hraf--rg"
       data-many={many ? "" : undefined}
       style={

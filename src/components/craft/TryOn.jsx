@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { cameraStatus, openCamera, stopStream } from "@/lib/tryon/camera";
 import { loadLandmarker } from "@/lib/tryon/landmarker";
 import { createNecklace } from "@/lib/tryon/necklace";
+import { drawEarring, prepareEarring } from "@/lib/tryon/earrings";
 
 const IDLE_CLOSE_MS = 3 * 60 * 1000; // kiosk: never leave the camera on for a visitor who walked away
 const START = { x: 50, y: 70, size: 70, turn: 0, tilt: 60 };
@@ -218,6 +219,7 @@ export function TryOn({ config, alt, labels, onClose }) {
       const ctx = canvas.getContext("2d");
       let lastTime = -1;
       let last = [];
+      let earring; // the trimmed cut-out, made on the first frame
       const frame = () => {
         raf = requestAnimationFrame(frame);
         if (video.readyState < 2 || video.currentTime === lastTime) return; // only work on NEW camera frames
@@ -232,8 +234,10 @@ export function TryOn({ config, alt, labels, onClose }) {
               points.map((p) => ({
                 x: p.x * W,
                 y: p.y * H,
+                z: (p.z ?? 0) * W,
                 visibility: p.visibility,
               })),
+              config,
             )
           : [];
         // ease towards the new position to hide landmark jitter
@@ -245,7 +249,7 @@ export function TryOn({ config, alt, labels, onClose }) {
               ...n,
               x: mix("x"),
               y: mix("y"),
-              w: mix("w"),
+              w: n.w && mix("w"),
               h: n.h && mix("h"),
             };
           });
@@ -253,6 +257,13 @@ export function TryOn({ config, alt, labels, onClose }) {
         setFound(next.length > 0);
         ctx.clearRect(0, 0, W, H);
         const { size, up } = fitRef.current;
+        if (config.id === "earrings") {
+          earring ??= prepareEarring(picture);
+          const mirrored = stream?.getVideoTracks()[0]?.getSettings().facingMode !== "environment";
+          for (const at of next)
+            drawEarring(ctx, earring, at, { scale: size / 100, up: (up / 100) * H, faces: config.faces, mirrored });
+          return;
+        }
         for (const at of next) {
           const s = size / 100;
           const w = at.w * s;
@@ -658,7 +669,7 @@ export function TryOn({ config, alt, labels, onClose }) {
               </>
             ) : (
               <>
-                {slider(labels.size, fit.size, 60, 160, (size) =>
+                {slider(labels.size, fit.size, 50, config.id === "earrings" ? 250 : 160, (size) =>
                   setFit({ ...fit, size }),
                 )}
                 {slider(labels.height, fit.up, -15, 15, (up) =>

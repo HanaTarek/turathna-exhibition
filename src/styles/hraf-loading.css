@@ -182,23 +182,23 @@
 /* <html data-hl> is set while the loading screen is mounted and kept for 1.5 s after (see HrafLoading.jsx).
    `.hraf:not(.hl)` = the REAL page only: the loading screen keeps its own entrance. This file is imported by
    hraf/layout.jsx, which stays mounted, so these rules are still there when the real page appears. */
-html[data-hl] .hraf:not(.hl) .rg-logo-link,
-html[data-hl] .hraf:not(.hl) .rg-bar,
-html[data-hl] .hraf:not(.hl) .rg-title,
-html[data-hl] .hraf:not(.hl) .rg-tag,
-html[data-hl] .hraf:not(.hl) .craft,
-html[data-hl] .hraf:not(.hl) .ann {
+html .hraf[data-arrived]:not(.hl) .rg-logo-link,
+html .hraf[data-arrived]:not(.hl) .rg-bar,
+html .hraf[data-arrived]:not(.hl) .rg-title,
+html .hraf[data-arrived]:not(.hl) .rg-tag,
+html .hraf[data-arrived]:not(.hl) .craft,
+html .hraf[data-arrived]:not(.hl) .ann {
   animation: none; /* header, banner + cards are already in place: no fade-out-then-rise */
 }
 /* the float starts from rest (translateY 0 = where the placeholder was), so the card never jumps */
-html[data-hl] .hraf:not(.hl) .craft__media {
+html .hraf[data-arrived]:not(.hl) .craft__media {
   animation-delay: calc(var(--i) * 0.4s);
 }
 /* only what is genuinely new fades in: the real card texts replace the grey bars, the hint pill appears */
-html[data-hl] .hraf:not(.hl) .craft__text {
+html .hraf[data-arrived]:not(.hl) .craft__text {
   animation: hl-swap 0.5s var(--out) both;
 }
-html[data-hl] .hraf:not(.hl) .hraf__hint {
+html .hraf[data-arrived]:not(.hl) .hraf__hint {
   animation-duration: 0.5s;
   animation-delay: 0.15s;
 }
@@ -215,7 +215,7 @@ html[data-hl] .hraf:not(.hl) .hraf__hint {
   .hl .craft__photo::after { animation: none; }
   .hl .craft__photo::after { display: none; }
   .craft__photo::before,
-  html[data-hl] .hraf:not(.hl) .craft__text,
+  html .hraf[data-arrived]:not(.hl) .craft__text,
   .hl-line,
   .hl-status,
   .hl-msg,
