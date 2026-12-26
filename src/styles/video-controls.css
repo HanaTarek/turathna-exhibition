@@ -1,54 +1,89 @@
-/* Timeline + skip buttons on a playing video (components/craft/VideoControls.jsx) */
+/* YouTube-style control bar in the site's teal and gold (components/craft/VideoControls.jsx) */
 .vc {
   position: absolute;
   inset: auto 0 0;
   z-index: 4;
-  padding: 20px 12px 6px;
-  background: linear-gradient(to top, rgba(3, 46, 50, 0.92), rgba(3, 46, 50, 0.6) 55%, transparent);
+  container-type: inline-size;
+  padding: 28px 10px 2px;
+  background: linear-gradient(to top, rgba(3, 46, 50, 0.92), rgba(3, 46, 50, 0.55) 50%, transparent);
   color: var(--cream);
-  pointer-events: none; /* the faded part still lets a tap pause the video */
+  pointer-events: none; /* the faded part still lets a click pause the video */
+  transition: opacity 0.25s;
 }
-.vc__range,
-.vc__skip { pointer-events: auto; }
+.vc__bar, .vc__btn, .vol { pointer-events: auto; }
 
-/* a native range input: keyboard, touch and screen readers work without extra code */
-.vc__range {
+/* hidden while playing and idle; keyboard users always see what they have focused */
+.rg-player.is-playing:not([data-ui]):not(:has(:focus-visible)) .vc { opacity: 0; }
+.rg-player.is-playing:not([data-ui]):not(:has(:focus-visible)) .vc * { pointer-events: none; }
+.rg-player.is-playing:not([data-ui]) .rg-player__hit { cursor: none; }
+
+/* timeline: thin, grows and shows its handle under the mouse */
+.vc__bar { position: relative; }
+.vc__range,
+.vol__range {
   display: block;
-  width: 100%;
-  height: 28px; /* the touch area; the visible track is thinner */
   margin: 0;
   background: transparent;
   cursor: pointer;
   touch-action: none;
   -webkit-appearance: none;
   appearance: none;
+  --h: 3px;
+  --thumb: 0;
+}
+.vc__range {
+  width: 100%;
+  height: 18px;
   --played: 0%;
   --buffered: 0%;
   --track: linear-gradient(to right,
-    var(--gold2) var(--played),
+    var(--gold) var(--played),
     rgba(252, 231, 205, 0.55) var(--played) max(var(--played), var(--buffered)),
-    rgba(252, 231, 205, 0.25) max(var(--played), var(--buffered)));
+    rgba(252, 231, 205, 0.28) max(var(--played), var(--buffered)));
 }
-.vc__range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); }
-.vc__range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
-.vc__range::-webkit-slider-thumb {
+.vc__range:hover, .vc__range:active, .vc__range:focus-visible { --h: 6px; --thumb: 1; }
+.vol__range {
+  --thumb: 1;
+  --level: 100%;
+  --track: linear-gradient(to right, var(--cream) var(--level), rgba(252, 231, 205, 0.35) var(--level));
+}
+.vc__range::-webkit-slider-runnable-track, .vol__range::-webkit-slider-runnable-track { height: var(--h); background: var(--track); transition: height 0.1s; }
+.vc__range::-moz-range-track, .vol__range::-moz-range-track { height: var(--h); background: var(--track); }
+.vc__range::-webkit-slider-thumb, .vol__range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -5px;
-  border: 2px solid var(--cream);
+  width: 13px;
+  height: 13px;
+  margin-top: calc((var(--h) - 13px) / 2);
+  border: 0;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--gold2);
+  transform: scale(var(--thumb));
+  transition: transform 0.1s;
 }
-.vc__range::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--cream); border-radius: 50%; background: var(--gold); }
+.vc__range::-moz-range-thumb, .vol__range::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: var(--gold2); transform: scale(var(--thumb)); }
 
-.vc__row { display: flex; align-items: center; justify-content: space-between; }
-.vc__time { font: 700 14px / 1 var(--font); font-variant-numeric: tabular-nums; }
-.vc__skip {
+.vc__tip {
+  position: absolute;
+  bottom: 100%;
+  translate: -50% 0;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(3, 46, 50, 0.95);
+  font: 700 12px / 1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+}
+.vc__bar:hover .vc__tip:not(:empty) { opacity: 1; }
+
+.vc__row { display: flex; align-items: center; gap: 2px; }
+.vc__btn,
+.vol__btn {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -56,17 +91,29 @@
   color: inherit;
   cursor: pointer;
 }
-.vc__skip:active { transform: scale(0.92); }
-.vc__skip:focus-visible,
-.vc__range:focus-visible { outline: 2px solid var(--gold2); outline-offset: -2px; }
-.vc__skip svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vc__btn svg, .vol__btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vc__btn .vc__solid, .vol__btn .vol__cone { fill: currentColor; }
 .vc__skip text { fill: currentColor; stroke: none; font: 800 8px var(--font); text-anchor: middle; }
+@media (hover: hover) { .vc__btn:hover, .vol__btn:hover { color: var(--gold2); } }
+.vc__btn:focus-visible, .vol__btn:focus-visible, .vc__range:focus-visible, .vol__range:focus-visible { outline: 2px solid var(--gold2); outline-offset: -2px; }
 
-/* phones: a lower bar, so the picture stays visible and the carousel arrows don't sit on the timeline */
-@media (max-width: 640px) {
-  .vc { padding: 8px 8px 2px; }
-  .vc__range { height: 22px; }
-  .vc__skip { width: 40px; height: 40px; }
-  .vc__skip svg { width: 28px; height: 28px; }
-  .vc__time { font-size: 13px; }
+/* volume: the slider slides out of the speaker */
+.vol { display: flex; align-items: center; }
+.vol__range { width: 0; height: 28px; opacity: 0; transition: width 0.2s, opacity 0.2s, margin 0.2s; }
+.vol:hover .vol__range, .vol:has(:focus-visible) .vol__range, .vol:has(:active) .vol__range { width: 60px; margin-inline: 4px 8px; opacity: 1; }
+@media (hover: none) { .vol__range { width: 56px; margin-inline: 2px 8px; opacity: 1; } }
+
+.vc__time { margin-inline: 6px auto; font: 700 13px / 1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* narrow players (phones, tall maker clips): keep the essentials */
+@container (max-width: 380px) {
+  .vc__btn, .vol__btn { width: 34px; height: 34px; }
+  .vc__btn svg, .vol__btn svg { width: 22px; height: 22px; }
+  .vc__time { font-size: 12px; }
+  .vol .vol__range { display: none; }
 }
+@container (max-width: 250px) { .vc__skip { display: none; } }
+
+/* full screen */
+.rg-player:fullscreen { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; border: 0; border-radius: 0; background: #000; }
+.rg-player:fullscreen video { width: 100%; height: 100%; object-fit: contain; }

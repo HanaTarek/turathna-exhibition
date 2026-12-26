@@ -5,6 +5,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { cx } from "@/lib/cx";
 import { attachHls, isHlsSource } from "@/lib/hlsAttach";
 import { seekBy, SKIP_SECONDS } from "@/lib/videoSeek";
+import { applySound, toggleMute } from "@/lib/videoSound";
+import { toggleFullscreen } from "@/lib/videoChrome";
 import { useImgReady } from "@/lib/useImgReady";
 import { VideoControls } from "./VideoControls";
 import { WovenArt } from "./WovenArt";
@@ -13,8 +15,8 @@ import "@/styles/video-controls.css";
 const PLAY_EVENT = "craft:videoplay";
 
 /**
- * One clip with a poster, a big play button, a timeline with 10-second skips (<VideoControls/>) and a mute switch.
- * - Keyboard, while the player has focus: J = back 10 s, L = forward 10 s.
+ * One clip with a poster, a big play button, and a YouTube-style control bar (<VideoControls/>).
+ * - Keyboard, while the player has focus: J = back 10 s, L = forward 10 s, M = mute, K = play / pause, F = full screen.
  * - Only one clip plays at a time on the page: starting one pauses the others (PLAY_EVENT).
  * - `active={false}` pauses it (the slideshow uses this when you swipe to another slide).
  * - A missing / broken file never throws: the stage shows a short "not available" message instead.
@@ -51,7 +53,6 @@ export function VideoPlayer({
   const isHls = Boolean(src && src.endsWith(".m3u8"));
   const [status, setStatus] = useState("idle"); // idle | playing | paused | error
   const [started, setStarted] = useState(false); // true from the first frame until the clip ends
-  const [muted, setMuted] = useState(false);
   const { ready: posterReady, imgProps: posterImg } = useImgReady(poster); // shimmer until the poster arrives, then fade it in
   const [buffering, setBuffering] = useState(false); // waiting for data: at the start (after the tap) or in the middle of playback
   const [showSpinner, setShowSpinner] = useState(false); // `buffering`, but delayed while playing so short stalls do not flash it
@@ -177,6 +178,13 @@ export function VideoPlayer({
     if (!started || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === "KeyJ") seekBy(ref.current, -SKIP_SECONDS);
     else if (e.code === "KeyL") seekBy(ref.current, SKIP_SECONDS);
+    else if (e.code === "KeyM") toggleMute();
+    else if (e.code === "KeyK") toggle();
+    else if (e.code === "KeyF") toggleFullscreen(e.currentTarget);
+    else if (document.fullscreenElement && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.stopPropagation(); // in full screen the arrows seek; they must not change the slide behind
+      seekBy(ref.current, e.key === "ArrowLeft" ? -5 : 5);
+    }
   };
 
   const playing = status === "playing";
@@ -196,7 +204,6 @@ export function VideoPlayer({
         <video
           ref={ref}
           src={isHlsSource(src) ? undefined : src} // an HLS stream is connected by hls.js on the first tap
-          muted={muted}
           playsInline
           preload="none"
           disablePictureInPicture
@@ -204,6 +211,7 @@ export function VideoPlayer({
           tabIndex={-1}
           onPlay={(e) => {
             setStatus("playing");
+            applySound(e.currentTarget); // before any sound: keep the visitor’s volume
             window.dispatchEvent(
               new CustomEvent(PLAY_EVENT, { detail: e.currentTarget }),
             );
@@ -235,6 +243,7 @@ export function VideoPlayer({
             setBuffering(false);
             setStatus("idle");
             setStarted(false);
+            if (document.fullscreenElement?.contains(v)) document.exitFullscreen();
             onEnded?.();
           }}
           onError={() => {
@@ -273,6 +282,7 @@ export function VideoPlayer({
         type="button"
         className="rg-player__hit"
         onClick={handleStage}
+        onDoubleClick={(e) => started && toggleFullscreen(e.currentTarget.parentElement)}
         aria-label={`${playing ? r.pause : r.play}${label ? `: ${label}` : ""}`}
       >
         <span className="rg-player__play" aria-hidden="true">
@@ -302,26 +312,11 @@ export function VideoPlayer({
       {started && (
         <>
           {/* only on the slide in front: its neighbours are previews */}
-          {active && <VideoControls videoRef={ref} />}
-          <button
-            type="button"
-            className="rg-player__mute"
-            onClick={() => setMuted((m) => !m)}
-            aria-label={muted ? r.unmute : r.mute}
-            aria-pressed={muted}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
-              {muted ? (
-                <path d="m15.5 9.5 5 5m0-5-5 5" fill="none" />
-              ) : (
-                <path
-                  d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"
-                  fill="none"
-                />
-              )}
-            </svg>
-          </button>
+          {active && (
+            <>
+              <VideoControls videoRef={ref} playing={playing} onToggle={toggle} />
+            </>
+          )}
         </>
       )}
     </div>

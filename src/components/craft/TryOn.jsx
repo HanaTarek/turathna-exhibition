@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { cameraStatus, openCamera, stopStream } from "@/lib/tryon/camera";
+import { cameraStatus, openCamera, stopAllCameras, stopStream } from "@/lib/tryon/camera";
 import { loadLandmarker } from "@/lib/tryon/landmarker";
 import { createNecklace } from "@/lib/tryon/necklace";
 import { drawEarring, prepareEarring } from "@/lib/tryon/earrings";
@@ -50,6 +50,12 @@ export function TryOn({ config, alt, labels, onClose }) {
   const pointers = useRef(new Map());
   const rootRef = useRef(null);
   const closeRef = useRef(onClose);
+  // every way of closing goes through here: the camera goes off at once, then React removes the view
+  const shutDown = () => {
+    stopAllCameras();
+    closeRef.current();
+  };
+
   useEffect(() => {
     fitRef.current = fit;
     closeRef.current = onClose;
@@ -61,7 +67,10 @@ export function TryOn({ config, alt, labels, onClose }) {
   useEffect(() => {
     const dialog = rootRef.current?.closest("dialog");
     if (!dialog) return; // the standalone product page: no dialog, unmounting is enough
-    const release = () => closeRef.current();
+    const release = () => {
+      stopAllCameras();
+      closeRef.current();
+    };
     dialog.addEventListener("close", release);
     dialog.addEventListener("cancel", release);
     return () => {
@@ -76,20 +85,29 @@ export function TryOn({ config, alt, labels, onClose }) {
       rootRef.current?.closest(".rg-solo")?.scrollIntoView({ block: "start" });
   }, [full]);
 
+  // idle visitor, app / tab switched or screen locked, Back / Forward, page left
   useEffect(() => {
     let timer;
+    const close = () => {
+      stopAllCameras();
+      closeRef.current();
+    };
     const arm = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => closeRef.current(), IDLE_CLOSE_MS);
+      timer = setTimeout(close, IDLE_CLOSE_MS);
     };
-    const hidden = () => document.hidden && closeRef.current();
+    const hidden = () => document.hidden && close();
     arm();
     document.addEventListener("pointerdown", arm, true);
     document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("popstate", close);
+    window.addEventListener("pagehide", close);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("pointerdown", arm, true);
       document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("popstate", close);
+      window.removeEventListener("pagehide", close);
     };
   }, []);
 
@@ -529,7 +547,7 @@ export function TryOn({ config, alt, labels, onClose }) {
             className="rg-try__pill rg-try__close"
             aria-label={labels.close}
             onPointerDown={stopDrag}
-            onClick={onClose}
+            onClick={shutDown}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m2 2 20 20M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14M9.5 4h5L16 7h3a2 2 0 0 1 2 2v7.5M14.1 14.1a3 3 0 1 1-4.2-4.2" />

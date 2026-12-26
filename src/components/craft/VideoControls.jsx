@@ -2,6 +2,8 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatTime, seekBy, seekTo, SKIP_SECONDS } from "@/lib/videoSeek";
+import { toggleFullscreen, useAutoHide } from "@/lib/videoChrome";
+import { VolumeControl } from "./VolumeControl";
 
 const KEY_STEP = 5; // arrow keys on the timeline
 const KEYS = { ArrowLeft: -KEY_STEP, ArrowDown: -KEY_STEP, ArrowRight: KEY_STEP, ArrowUp: KEY_STEP };
@@ -15,18 +17,27 @@ const Skip = ({ back }) => (
 );
 
 /**
- * Timeline + skip buttons for one <video>.
- * No React state: the time, the fill and the thumb are written straight to the elements, so playback causes no re-render.
+ * YouTube-style bottom bar for one <video>: timeline, play, skips, volume, time, full screen. It hides itself while playing.
+ * No React state for playback: the time, the fill and the thumb are written straight to the elements, so playback causes no re-render.
  * Dragging only previews the time; the video seeks once, on release (one request on a stream instead of dozens).
  */
-export function VideoControls({ videoRef }) {
+export function VideoControls({ videoRef, playing, onToggle }) {
   const { t } = useLanguage();
   const r = t.craft;
   const range = useRef(null);
   const now = useRef(null);
   const total = useRef(null);
+  const tip = useRef(null);
   const scrubbing = useRef(false);
+  useAutoHide(range);
 
+  // the time under the mouse, shown above the timeline
+  const preview = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const at = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1);
+    tip.current.textContent = formatTime(at * Number(e.currentTarget.max));
+    tip.current.style.left = `clamp(24px, ${at * 100}%, calc(100% - 24px))`;
+  };
   /** Draws the timeline at `time` seconds. */
   const paint = (time) => {
     const el = range.current;
@@ -92,6 +103,8 @@ export function VideoControls({ videoRef }) {
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => (e.key.startsWith("Arrow") ? e.stopPropagation() : undefined)}
     >
+      <div className="vc__bar">
+      <span ref={tip} className="vc__tip" aria-hidden="true" />
       <input
         ref={range}
         className="vc__range"
@@ -105,6 +118,7 @@ export function VideoControls({ videoRef }) {
           scrubbing.current = true;
           paint(Number(e.currentTarget.value));
         }}
+        onPointerMove={preview}
         onPointerUp={commit}
         onTouchEnd={commit}
         onKeyUp={commit}
@@ -112,15 +126,27 @@ export function VideoControls({ videoRef }) {
         onPointerCancel={() => (scrubbing.current = false)}
         onKeyDown={onKeyDown}
       />
+      </div>
       <div className="vc__row">
-        <button type="button" className="vc__skip" onClick={() => seekBy(videoRef.current, -SKIP_SECONDS)} aria-label={r.back10}>
+        <button type="button" className="vc__btn" onClick={onToggle} aria-label={playing ? r.pause : r.play} title={playing ? r.pause : r.play}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path className="vc__solid" d={playing ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"} />
+          </svg>
+        </button>
+        <button type="button" className="vc__btn vc__skip" onClick={() => seekBy(videoRef.current, -SKIP_SECONDS)} aria-label={r.back10}>
           <Skip back />
         </button>
+        <button type="button" className="vc__btn vc__skip" onClick={() => seekBy(videoRef.current, SKIP_SECONDS)} aria-label={r.forward10}>
+          <Skip />
+        </button>
+        <VolumeControl videoRef={videoRef} />
         <span className="vc__time">
           <span ref={now}>0:00</span> / <span ref={total}>0:00</span>
         </span>
-        <button type="button" className="vc__skip" onClick={() => seekBy(videoRef.current, SKIP_SECONDS)} aria-label={r.forward10}>
-          <Skip />
+        <button type="button" className="vc__btn vc__full" onClick={(e) => toggleFullscreen(e.currentTarget.closest(".rg-player"))} aria-label={r.tryOn.full} title={r.tryOn.full}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
         </button>
       </div>
     </div>

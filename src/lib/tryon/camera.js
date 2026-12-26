@@ -25,6 +25,7 @@ const SETTLE_MS = 800; // the driver needs a moment to let go of a stream we jus
 let queue = Promise.resolve(); // requests wait for each other here
 let releasedAt = 0;
 const open = new Set(); // every stream handed out and not stopped yet
+let generation = 0; // raised by stopAllCameras(): a request made before that must not deliver a camera after it
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -36,8 +37,9 @@ export function stopStream(stream) {
   releasedAt = Date.now();
 }
 
-/** Safety net: give back every camera this module ever handed out and nobody stopped. */
+/** Turn every camera off NOW, including one that is still starting. Safe to call at any time, any number of times. */
 export function stopAllCameras() {
+  generation++;
   [...open].forEach(stopStream);
 }
 if (typeof window !== "undefined")
@@ -142,7 +144,9 @@ async function acquire(facing, cancelled) {
  * Rejects with the browser's own error (check `.name`).
  */
 export function openCamera(facing, cancelled = () => false) {
-  const job = queue.then(() => acquire(facing, cancelled));
+  const born = generation;
+  const gone = () => cancelled() || born !== generation;
+  const job = queue.then(() => acquire(facing, gone));
   queue = job.catch(() => {}); // one failure must not block the next request
   return job;
 }

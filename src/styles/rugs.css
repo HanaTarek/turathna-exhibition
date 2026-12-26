@@ -462,29 +462,6 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
 }
 .rg-cap__n { font: 800 var(--fs-body) / 1.2 var(--font); color: var(--cream); text-shadow: 0 1px calc(var(--u) * 0.8) rgba(2, 38, 50, 0.7); }
 
-.rg-player__mute {
-  position: absolute;
-  z-index: 4;
-  inset-block-start: calc(var(--u) * 1.4);
-  inset-inline-end: calc(var(--u) * 1.4);
-  display: grid;
-  place-items: center;
-  width: max(48px, calc(var(--u) * 5.4));
-  height: max(48px, calc(var(--u) * 5.4));
-  padding: 0;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-  background: rgba(3, 46, 50, 0.82);
-}
-.rg-player__mute svg {
-  width: 52%;
-  height: 52%;
-  fill: var(--cream);
-  stroke: var(--cream);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .rg-player__error {
   position: absolute;
   inset: auto calc(var(--u) * 2) calc(var(--u) * 2);

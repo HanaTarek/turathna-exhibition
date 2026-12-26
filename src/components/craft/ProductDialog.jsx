@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { stopAllCameras } from "@/lib/tryon/camera";
 
 /**
  * The pop-up shell for /products/[productId]. Opened from a craft page, closing it goes BACK in history, so the address
@@ -23,6 +24,7 @@ export function ProductDialog({ children, closeTo }) {
     if (d && !d.open) d.showModal();
     // a clip left playing behind the pop-up would keep talking and stop the kiosk from ever going idle
     document.querySelectorAll("video").forEach((v) => v.pause());
+    return stopAllCameras; // removed by navigation: whatever camera was opened inside goes off with it
   }, []);
 
   return (
@@ -32,7 +34,11 @@ export function ProductDialog({ children, closeTo }) {
         className="rg-dialog"
         aria-labelledby="rg-dialog-title"
         // opened from the craft page: go back to it. Opened directly (reload, shared link) there is no "back": go to `closeTo`
-        onClose={() => (closeTo ? router.replace(closeTo, { scroll: false }) : router.back())}
+        onClose={() => {
+          stopAllCameras(); // X, backdrop, Esc and Android's Back all end up here
+          if (closeTo) router.replace(closeTo, { scroll: false });
+          else router.back();
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close(); // a tap on the dimmed backdrop
         }}
