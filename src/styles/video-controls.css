@@ -1,0 +1,72 @@
+/* Timeline + skip buttons on a playing video (components/craft/VideoControls.jsx) */
+.vc {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  padding: 20px 12px 6px;
+  background: linear-gradient(to top, rgba(3, 46, 50, 0.92), rgba(3, 46, 50, 0.6) 55%, transparent);
+  color: var(--cream);
+  pointer-events: none; /* the faded part still lets a tap pause the video */
+}
+.vc__range,
+.vc__skip { pointer-events: auto; }
+
+/* a native range input: keyboard, touch and screen readers work without extra code */
+.vc__range {
+  display: block;
+  width: 100%;
+  height: 28px; /* the touch area; the visible track is thinner */
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-appearance: none;
+  appearance: none;
+  --played: 0%;
+  --buffered: 0%;
+  --track: linear-gradient(to right,
+    var(--gold2) var(--played),
+    rgba(252, 231, 205, 0.55) var(--played) max(var(--played), var(--buffered)),
+    rgba(252, 231, 205, 0.25) max(var(--played), var(--buffered)));
+}
+.vc__range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); }
+.vc__range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
+.vc__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+  background: var(--gold);
+}
+.vc__range::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--cream); border-radius: 50%; background: var(--gold); }
+
+.vc__row { display: flex; align-items: center; justify-content: space-between; }
+.vc__time { font: 700 14px / 1 var(--font); font-variant-numeric: tabular-nums; }
+.vc__skip {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.vc__skip:active { transform: scale(0.92); }
+.vc__skip:focus-visible,
+.vc__range:focus-visible { outline: 2px solid var(--gold2); outline-offset: -2px; }
+.vc__skip svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vc__skip text { fill: currentColor; stroke: none; font: 800 8px var(--font); text-anchor: middle; }
+
+/* phones: a lower bar, so the picture stays visible and the carousel arrows don't sit on the timeline */
+@media (max-width: 640px) {
+  .vc { padding: 8px 8px 2px; }
+  .vc__range { height: 22px; }
+  .vc__skip { width: 40px; height: 40px; }
+  .vc__skip svg { width: 28px; height: 28px; }
+  .vc__time { font-size: 13px; }
+}

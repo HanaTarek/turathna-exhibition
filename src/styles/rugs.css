@@ -462,15 +462,6 @@ html[dir="rtl"] .rg-arrow--next svg { transform: none; }
 }
 .rg-cap__n { font: 800 var(--fs-body) / 1.2 var(--font); color: var(--cream); text-shadow: 0 1px calc(var(--u) * 0.8) rgba(2, 38, 50, 0.7); }
 
-.rg-player__bar {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 4;
-  height: max(4px, calc(var(--u) * 0.7));
-  background: rgba(252, 231, 205, 0.25);
-  direction: ltr; /* a video timeline always runs left → right */
-}
-.rg-player__bar i { display: block; height: 100%; background: var(--gold2); transform-origin: 0 50%; }
 .rg-player__mute {
   position: absolute;
   z-index: 4;

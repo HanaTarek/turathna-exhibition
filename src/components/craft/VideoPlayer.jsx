@@ -4,13 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cx } from "@/lib/cx";
 import { attachHls, isHlsSource } from "@/lib/hlsAttach";
+import { seekBy, SKIP_SECONDS } from "@/lib/videoSeek";
 import { useImgReady } from "@/lib/useImgReady";
+import { VideoControls } from "./VideoControls";
 import { WovenArt } from "./WovenArt";
+import "@/styles/video-controls.css";
 
 const PLAY_EVENT = "craft:videoplay";
 
 /**
- * One clip with a poster, a big play button, a thin progress line and a mute switch.
+ * One clip with a poster, a big play button, a timeline with 10-second skips (<VideoControls/>) and a mute switch.
+ * - Keyboard, while the player has focus: J = back 10 s, L = forward 10 s.
  * - Only one clip plays at a time on the page: starting one pauses the others (PLAY_EVENT).
  * - `active={false}` pauses it (the slideshow uses this when you swipe to another slide).
  * - A missing / broken file never throws: the stage shows a short "not available" message instead.
@@ -40,7 +44,6 @@ export function VideoPlayer({
   const { t } = useLanguage();
   const r = t.craft;
   const ref = useRef(null);
-  const barRef = useRef(null); // the progress line is moved straight on the element: no React render per timeupdate
   const hlsRef = useRef(null); // promise of the HLS connection: made on the first tap, reused after, closed on unmount
   const [fellBack, setFellBack] = useState(false); // true once the stream failed and the mp4 took over
   const wantPlay = useRef(false); // the viewer had tapped play when the stream failed: start the mp4 for them
@@ -169,6 +172,13 @@ export function VideoPlayer({
     else toggle();
   };
 
+  // e.code, not e.key: J and L also work with an Arabic keyboard layout
+  const onShortcut = (e) => {
+    if (!started || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === "KeyJ") seekBy(ref.current, -SKIP_SECONDS);
+    else if (e.code === "KeyL") seekBy(ref.current, SKIP_SECONDS);
+  };
+
   const playing = status === "playing";
   return (
     <div
@@ -180,6 +190,7 @@ export function VideoPlayer({
         showSpinner && "is-loading",
         className,
       )}
+      onKeyDown={onShortcut}
     >
       {src && (
         <video
@@ -213,11 +224,6 @@ export function VideoPlayer({
             setBuffering(false);
             if (!e.currentTarget.ended) setStatus("paused");
           }}
-          onTimeUpdate={(e) => {
-            const v = e.currentTarget;
-            if (v.duration && barRef.current)
-              barRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
-          }}
           onEnded={(e) => {
             const v = e.currentTarget;
             // An `ended` long before the real end is a flaky stream, not a finished clip: never advance the carousel on it.
@@ -229,7 +235,6 @@ export function VideoPlayer({
             setBuffering(false);
             setStatus("idle");
             setStarted(false);
-            if (barRef.current) barRef.current.style.transform = "scaleX(0)";
             onEnded?.();
           }}
           onError={() => {
@@ -296,9 +301,8 @@ export function VideoPlayer({
       )}
       {started && (
         <>
-          <span className="rg-player__bar" aria-hidden="true">
-            <i ref={barRef} style={{ transform: "scaleX(0)" }} />
-          </span>
+          {/* only on the slide in front: its neighbours are previews */}
+          {active && <VideoControls videoRef={ref} />}
           <button
             type="button"
             className="rg-player__mute"

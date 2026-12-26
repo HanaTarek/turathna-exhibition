@@ -36,7 +36,7 @@ export async function attachHls(video, src, { onFatal } = {}) {
     abrEwmaDefaultEstimate: bigScreen ? 6_000_000 : 1_000_000, // first guess of the speed (bits/s) until it is measured
     maxBufferLength: 20, // seconds kept ready ahead of the playhead
     maxMaxBufferLength: 30,
-    backBufferLength: 10, // seconds kept behind it
+    backBufferLength: 30, // seconds kept behind it
     startFragPrefetch: true,
   });
 
