@@ -167,3 +167,17 @@ model-viewer[ar-tracking="not-tracking"] > .rg-ar-lost { display: block; }
 }
 .rg-ar-qr__text { display: grid; gap: calc(var(--u) * 0.4); font: 700 calc(var(--fs-small) * 0.92) / 1.35 var(--font); }
 .rg-ar-qr__text strong { font-weight: 900; }
+/* real size of the piece, under the 3D model */
+.rg-3d__size {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-start: 8px;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 247, 234, 0.95);
+  color: var(--navy);
+  font: 800 var(--fs-small) / 1.4 var(--font);
+  pointer-events: none;
+}

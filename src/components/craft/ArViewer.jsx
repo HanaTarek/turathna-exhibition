@@ -11,6 +11,7 @@ import "@/styles/product-try.css";
 export function ArViewer({ viewerRef, src, poster, alt, placement, shadow, labels, onReady, onError, onArFailed }) {
   const [lib, setLib] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [size, setSize] = useState(""); // real size of the model, e.g. "20 × 35 × 20"
   const cb = useRef({});
   useEffect(() => {
     cb.current = { onReady, onError, onArFailed };
@@ -38,6 +39,15 @@ export function ArViewer({ viewerRef, src, poster, alt, placement, shadow, label
     };
     const load = () => {
       setLoaded(true);
+      // the file's own size in metres (glTF units): the same number AR uses
+      const d = el.getDimensions?.();
+      if (d)
+        setSize(
+          [d.x, d.y, d.z]
+            .map((v) => Math.round(v * 100))
+            .filter((cm) => cm >= 3) // leaves out the thickness of a flat carpet
+            .join(" × "),
+        );
       check();
     };
     const fail = () => cb.current.onError?.();
@@ -79,6 +89,11 @@ export function ArViewer({ viewerRef, src, poster, alt, placement, shadow, label
           <div className="rg-ar-scan">{labels.arScan}</div>
           <div className="rg-ar-lost">{labels.arLost}</div>
         </model-viewer>
+      )}
+      {size && (
+        <p className="rg-3d__size" dir="ltr">
+          {size} {labels.tryOn?.cm ?? "cm"}
+        </p>
       )}
       {!loaded && (
         <p className="rg-3d__status" role="status">

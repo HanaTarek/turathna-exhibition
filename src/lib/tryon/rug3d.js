@@ -116,11 +116,7 @@ export async function createRug3D(canvas, url) {
   lay.position.set(-centre.x, -box.min.y + 0.001, -centre.z); // 1 mm above the floor: no flicker with the shadow
   lay.updateMatrixWorld(true);
   const real = box.getSize(new Vector3()); // metres
-  // a model exported in cm / mm would be absurd in metres: bring it to a sane size instead of showing nothing
-  const longest = Math.max(real.x, real.z);
-  let unit = 1;
-  if (longest > 8 || longest < 0.2) unit = 2 / longest;
-  const dims = { w: real.x * unit, d: real.z * unit }; // metres, after that correction
+  const dims = { w: real.x, d: real.z }; // metres, exactly as modelled
 
   model.traverse((o) => {
     if (!o.isMesh) return;
@@ -147,7 +143,6 @@ export async function createRug3D(canvas, url) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.0005;
   rug.add(shadow);
-  rug.scale.setScalar(unit);
   scene.add(rug);
 
   /* ---- placement ---- */
@@ -213,7 +208,7 @@ export async function createRug3D(canvas, url) {
       } else aim(next.tilt);
       view = { ...view, ...next };
       rug.rotation.y = -MathUtils.degToRad(view.turn);
-      rug.scale.setScalar(unit * (view.size / 100));
+      rug.scale.setScalar(view.size / 100);
       if (!placed) place();
       invalidate();
     },
