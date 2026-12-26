@@ -43,3 +43,6 @@ next-env.d.ts
 .github.zip
 *.zip
 .script.zip
+/dist/
+.vinext/
+.cloudflare/

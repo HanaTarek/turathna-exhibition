@@ -7,20 +7,33 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "node scripts/setup-tryon.mjs"
+    "postinstall": "node scripts/setup-tryon.mjs",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
     "@mediapipe/tasks-vision": "^0.10.35",
+    "@vinext/cloudflare": "^1.5.1",
     "hls.js": "1.7.4",
     "next": "16.4.6",
     "qrcode": "^1.5.4",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "three": "^0.183.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "three": "^0.183.0",
+    "vinext": "^1.4.9"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.4.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.6"
-  }
+    "eslint-config-next": "16.4.6",
+    "vite": "^8.4.6"
+  },
+  "type": "module"
 }

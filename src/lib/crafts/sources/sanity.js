@@ -24,12 +24,12 @@ const POSTER = `video.poster.asset->url + "?w=1000&auto=format"`;
 
 export const LIST = `*[${LIVE}]|order(order asc, label.en asc){
   "slug": slug.current, status, order, label, title, teaser,
-  "cardImage": cardImage.asset->url, "cardVideo": cardVideo.asset->url
+  "cardImage": cardImage.asset->url + "?w=1000&auto=format", "cardVideo": cardVideo.asset->url
 }`;
 
 export const ONE = `*[${LIVE} && slug.current == $slug][0]{
   "slug": slug.current, status, order, label, title, teaser, copy,
-  "cardImage": cardImage.asset->url, "cardVideo": cardVideo.asset->url,
+  "cardImage": cardImage.asset->url + "?w=1000&auto=format", "cardVideo": cardVideo.asset->url,
   "videos": coalesce(videos[]{ "id": _key, "kind": "report", "src": ${VID}, "fallback": ${MP4}, "poster": ${POSTER}, title, message }, [])
       + *[_type=="startup" && ${NOT_DRAFT} && craft._ref==^._id && defined(video.file)]|order(_createdAt asc){
           "id": _id + "-video", "kind": "startup", "src": ${VID}, "fallback": ${MP4}, "poster": ${POSTER}, "title": name, "message": about },
@@ -41,13 +41,13 @@ export const ONE = `*[${LIVE} && slug.current == $slug][0]{
       "qr": qr.asset->url + "?w=600&auto=format", about, makes, compare,
       "videoId": select(defined(video.file) => _id + "-video") },
   "products": *[_type=="product" && ${NOT_DRAFT} && startup->craft._ref==^._id]|order(_createdAt asc){
-      "id": _id, "startup": startup._ref, "image": image.asset->url, "hasModel": defined(model.asset),
+      "id": _id, "startup": startup._ref, "image": image.asset->url + "?w=1000&auto=format", "hasModel": defined(model.asset),
       "tryOn": tryOnType, "hasTryOnImage": defined(tryOnImage.asset), name }
 }`;
 
 // ONE product with everything its preview shows. The craft must still be published, like the craft page itself.
 export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startup->craft->status=="published" && startup->craft->showOnSite != false][0]{
-  "id": _id, name, desc, "image": image.asset->url,
+  "id": _id, name, desc, "image": image.asset->url + "?w=1000&auto=format",
   "poster": image.asset->url + "?w=1000&auto=format", "model": model.asset->url, "arModel": arModel.asset->url, arPlacement,
   "tryOn": tryOnType, "tryOnImage": tryOnImage.asset->url + "?w=1000", tryOnWidthCm, tryOnLengthCm, tryOnFaces,
   "specs": { "material": material, "size": size, "technique": technique },

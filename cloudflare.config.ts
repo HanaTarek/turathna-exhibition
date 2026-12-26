@@ -1,0 +1,22 @@
+import { bindings, defineConfig, defineWorker } from "cf/config";
+
+export default defineConfig({
+  worker: defineWorker({
+    name: "turathna",
+    entrypoint: "vinext/server/fetch-handler",
+    compatibilityDate: "2026-12-26",
+    assets: {
+      htmlHandling: "none",
+      notFoundHandling: "none",
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+    },
+    env: {
+      ASSETS: bindings.assets(),
+      IMAGES: bindings.images(),
+      VINEXT_KV_CACHE: bindings.kv(),
+      CRAFTS_SOURCE: bindings.text("sanity"),
+      SANITY_PROJECT_ID: bindings.text("72xq56mx"),
+      SANITY_DATASET: bindings.text("production"),
+    },
+  }),
+});
