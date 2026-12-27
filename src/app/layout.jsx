@@ -24,7 +24,7 @@ const tajawal = Tajawal({
 });
 export const metadata = {
   title: "تراثنا | Turathna",
-  description: "تراثنا — رحلة في التاريخ المصري",
+  description: "معرض تراثنا للحرف المصرية: معرض يحتفي بالحرف المصرية اليدوية، ويجمع صنّاعها وأصحاب المشاريع في مكان واحد.",
   formatDetection: { telephone: false },
   other: { "mobile-web-app-capable": "yes" },
 };

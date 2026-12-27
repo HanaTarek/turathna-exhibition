@@ -87,6 +87,11 @@ export function KioskProvider({ children }) {
     enteringRef.current = false;
     setEntering(false);
   }, [changePhase, loadHall, markActivity]);
+  /* ---- the hall's logo: back to the opening screen ---- */
+  const goSplash = useCallback(() => {
+    markActivity();
+    changePhase("splash");
+  }, [changePhase, markActivity]);
   /* ---- loading finished: start counting idle time from now ---- */
   useEffect(() => {
     readyRef.current = assetsReady;
@@ -145,8 +150,8 @@ export function KioskProvider({ children }) {
     if (active?.closest(".dock, .lang-toggle")) active.blur();
   }, [phase, hideInfo, setLang]);
   const value = useMemo(
-    () => ({ phase, entering, assetsReady, progress, hallProgress, cursorHidden, viaKeyRef, goHome, markActivity, reportHallReady }),
-    [phase, entering, assetsReady, progress, hallProgress, cursorHidden, goHome, markActivity, reportHallReady],
+    () => ({ phase, entering, assetsReady, progress, hallProgress, cursorHidden, viaKeyRef, goHome, goSplash, markActivity, reportHallReady }),
+    [phase, entering, assetsReady, progress, hallProgress, cursorHidden, goHome, goSplash, markActivity, reportHallReady],
   );
   return <KioskContext.Provider value={value}>{children}</KioskContext.Provider>;
 }

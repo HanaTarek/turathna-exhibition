@@ -9,7 +9,7 @@ function homeLogoTarget(vw, vh, portrait) {
 function splashTarget(vw, vh, hintHeight) {
   const s1 = Math.max(vw / G.W1, vh / G.H1);
   const h = Math.min(G.lg1.hf * G.H1 * s1, (vw * 0.7) / AR, vh * 0.46);
-  const gap = Math.max(vh * 0.03, 16);
+  const gap = -h * 0.14; // logo.webp has empty space under the artwork: pull the name up to it
   const top = (vh - (h + gap + hintHeight)) / 2;
   return { logo: { cy: top + h / 2, h }, hintTop: top + h + gap };
 }

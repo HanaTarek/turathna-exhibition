@@ -301,3 +301,11 @@
   pointer-events: auto;
   transition: opacity 0.3s ease;
 }
+
+/* a quiet subtitle that completes the logo */
+.hint .expo { margin: 0 auto 4vh; }
+.hint .expo__name { font: 700 max(17px, 2.8vh) / 1.5 var(--font); color: var(--ink-accent); white-space: nowrap; }
+/* "touch to begin" stays smaller than the subtitle above it */
+.hint > b { font-size: max(15px, 2.2vh); }
+.hint > span { font-size: max(11px, 1.5vh); }
+.hint .hand { width: 3.4vh; height: 3.4vh; }
