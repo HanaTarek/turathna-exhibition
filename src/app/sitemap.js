@@ -1,7 +1,7 @@
 import { getCraft, getCraftSlugs, getExhibitors } from "@/lib/crafts";
 import { SITE_URL } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /** Built from the published content, so what the client adds in Sanity appears here by itself. */
 export default async function sitemap() {

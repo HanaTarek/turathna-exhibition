@@ -7,7 +7,7 @@ import { getCraft, getProduct } from "@/lib/crafts";
 import { describe } from "@/lib/seo";
 
 /** Same freshness as the craft pages; the Sanity webhook (tag "crafts") refreshes both at once. */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /** Nothing is built ahead of time: each product's page is rendered the first time someone asks for it, then cached. */
 export async function generateStaticParams() {

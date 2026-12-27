@@ -3,7 +3,7 @@ import { ExhibitorScreen } from "@/components/exhibition/ExhibitorScreen";
 import { getExhibitors } from "@/lib/crafts";
 import { describe } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }) {
   const { startupId } = await params;

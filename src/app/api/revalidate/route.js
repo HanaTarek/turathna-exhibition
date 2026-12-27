@@ -11,7 +11,6 @@ export async function POST(request) {
   revalidateTag("crafts", { expire: 0 });
   revalidateTag("announcements", { expire: 0 });
   revalidateTag("about", { expire: 0 });
-  revalidatePath("/hraf"); // the hub page itself, so the finished HTML is rebuilt too
-  revalidatePath("/"); // the hall, which now carries the About section
+  revalidatePath("/", "layout"); // rebuild every page after a publish
   return Response.json({ ok: true });
 }

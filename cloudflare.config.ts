@@ -8,7 +8,7 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*", "!/images/*", "!/models/*", "!/mediapipe/*", "!/rug-band-tile.svg"],
     },
     env: {
       ASSETS: bindings.assets(),

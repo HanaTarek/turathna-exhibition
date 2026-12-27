@@ -5,7 +5,7 @@ import { getCraft, getCraftSlugs } from "@/lib/crafts";
 import { describe } from "@/lib/seo";
 
 /** Re-check the data source every 5 minutes (only matters once the content comes from a CMS). */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /** Every published craft is built ahead of time; a slug added later is rendered on first visit. */
 export async function generateStaticParams() {
