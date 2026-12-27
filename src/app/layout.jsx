@@ -2,6 +2,7 @@ import { ViewTransition } from "react";
 import { Tajawal } from "next/font/google";
 import { RoundProvider } from "@/context/RoundContext";
 import { SITE } from "@/config/site";
+import { SITE_URL } from "@/lib/seo";
 import { getAbout } from "@/lib/about";
 import { getRound } from "@/lib/crafts";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -23,6 +24,15 @@ const tajawal = Tajawal({
   variable: "--font-tajawal",
 });
 export const metadata = {
+  // the picture shown when a link is shared (WhatsApp, Facebook)
+  openGraph: {
+    type: "website",
+    siteName: "تراثنا | Turathna",
+    images: [{ url: "/images/share.jpg", width: 1200, height: 630 }],
+  },
+  // canonical: every page names its own address on the main domain
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "./" },
   title: "تراثنا | Turathna",
   description: "معرض تراثنا للحرف المصرية: معرض يحتفي بالحرف المصرية اليدوية، ويجمع صنّاعها وأصحاب المشاريع في مكان واحد.",
   formatDetection: { telephone: false },
