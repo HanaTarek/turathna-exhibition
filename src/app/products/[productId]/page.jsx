@@ -4,6 +4,7 @@ import { ProductDetails } from "@/components/craft/ProductDetails";
 import { ProductDialog } from "@/components/craft/ProductDialog";
 import { ProductScreen } from "@/components/craft/ProductScreen";
 import { getCraft, getProduct } from "@/lib/crafts";
+import { describe } from "@/lib/seo";
 
 /** Same freshness as the craft pages; the Sanity webhook (tag "crafts") refreshes both at once. */
 export const revalidate = 300;
@@ -16,7 +17,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { productId } = await params;
   const product = await getProduct(productId);
-  return product ? { title: `${product.name.ar} | ${product.name.en}` } : {};
+  if (!product) return {};
+  const maker = product.startup?.name.ar;
+  return {
+    title: `${product.name.ar} | ${product.name.en}`,
+    description: describe(product.desc.ar, `${product.name.ar} من ${product.craft.label.ar}${maker ? `، صناعة ${maker}` : ""}، في معرض تراثنا.`),
+  };
 }
 
 /**

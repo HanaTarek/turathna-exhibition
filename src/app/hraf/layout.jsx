@@ -8,7 +8,10 @@ import "@/styles/hraf-loading.css";
 /* the announcement banner (also needed by the loading screen's placeholder, so it lives here too) */
 import "@/styles/hraf-announcement.css";
 
-export const metadata = { title: "حرف تراثنا | Our Heritage Crafts" };
+export const metadata = {
+  title: "حرف تراثنا | Our Heritage Crafts",
+  description: "تعرّف على الحرف التراثية المصرية في معرض تراثنا: منتجاتها وخاماتها والورش التي تصنعها.",
+};
 
 export default function HrafLayout({ children }) {
   return children;

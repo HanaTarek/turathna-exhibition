@@ -2,6 +2,7 @@
 import { notFound } from "next/navigation";
 import { CraftScreen } from "@/components/craft/CraftScreen";
 import { getCraft, getCraftSlugs } from "@/lib/crafts";
+import { describe } from "@/lib/seo";
 
 /** Re-check the data source every 5 minutes (only matters once the content comes from a CMS). */
 export const revalidate = 300;
@@ -15,7 +16,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const craft = await getCraft(slug);
-  return craft ? { title: `${craft.title.ar} | ${craft.title.en}` } : {};
+  if (!craft) return {};
+  return {
+    title: `${craft.title.ar} | ${craft.title.en}`,
+    description: describe(craft.guide.about?.lead.ar, craft.teaser.ar, `${craft.title.ar} في معرض تراثنا للحرف التراثية المصرية.`),
+  };
 }
 
 /** /hraf/[slug] — one page for every craft (/hraf/rugs, /hraf/wood, …). Opened from a card on /hraf. */

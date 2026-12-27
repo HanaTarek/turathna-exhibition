@@ -6,7 +6,10 @@ import "@/styles/dialog-modern.css";
 import "@/styles/modern.css";
 import "@/styles/exhibition.css";
 
-export const metadata = { title: "مشاركو المعرض | Exhibitors" };
+export const metadata = {
+  title: "مشاركو المعرض | Exhibitors",
+  description: "الورش والمشاريع المشاركة في معرض تراثنا للحرف التراثية المصرية ومنتجاتها.",
+};
 
 export default function Layout({ children }) {
   return children;
