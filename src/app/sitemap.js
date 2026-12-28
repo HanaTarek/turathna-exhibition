@@ -1,7 +1,8 @@
 import { getCraft, getCraftSlugs, getExhibitors } from "@/lib/crafts";
 import { SITE_URL } from "@/lib/seo";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
+export const revalidate = false; // static: rebuilt on each deploy
 
 /** Built from the published content, so what the client adds in Sanity appears here by itself. */
 export default async function sitemap() {

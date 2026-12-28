@@ -44,8 +44,7 @@ function structuredData(about) {
   }).replace(/</g, "\\u003c");
 }
 
-/** The hall rebuilds at most once a minute (the About text is the shortest cache); a Sanity publish refreshes it at once. */
-export const revalidate = 3600;
+export const revalidate = false; // static: rebuilt on each deploy
 
 /** Starting page: splash → heritage hall → (arrow) → About the exhibition. All interactivity lives in <KioskApp/> (client). */
 export default async function HomePage() {

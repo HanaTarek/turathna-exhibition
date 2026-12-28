@@ -3,15 +3,15 @@ import { CraftScreen } from "@/components/craft/CraftScreen";
 import { ProductDetails } from "@/components/craft/ProductDetails";
 import { ProductDialog } from "@/components/craft/ProductDialog";
 import { ProductScreen } from "@/components/craft/ProductScreen";
-import { getCraft, getProduct } from "@/lib/crafts";
+import { getCraft, getCraftSlugs, getProduct } from "@/lib/crafts";
 import { describe } from "@/lib/seo";
 
-/** Same freshness as the craft pages; the Sanity webhook (tag "crafts") refreshes both at once. */
-export const revalidate = 3600;
+export const revalidate = false; // static: rebuilt on each deploy
 
-/** Nothing is built ahead of time: each product's page is rendered the first time someone asks for it, then cached. */
+/** Every product on show is built ahead of time. */
 export async function generateStaticParams() {
-  return [];
+  const crafts = await Promise.all((await getCraftSlugs()).map(getCraft));
+  return crafts.filter(Boolean).flatMap((c) => c.products.map((p) => ({ productId: p.id })));
 }
 
 export async function generateMetadata({ params }) {

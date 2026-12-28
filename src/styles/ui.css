@@ -318,3 +318,80 @@
 .expo__round p { margin: 0; }
 .expo__round .expo__round-lead, p.expo__round-lead { color: var(--navy); font-weight: 800; font-size: max(calc(var(--Hu) * 0.023), 16px); }
 .expo__round::before { content: ""; display: block; width: 56px; height: 2px; margin: 0 auto 6px; background: var(--gold); }
+
+/* home page order: 1 round notice · 2 main button · 3 everything else, kept quiet */
+.dock .expo__lotus { display: none; } /* the logo above already has the lotus */
+.dock .expo__name { font-size: max(calc(var(--Hu) * 0.028), 18px); font-weight: 700; }
+@media (max-width: 640px) {
+  .dock .expo__name { font-size: max(4.6vw, 18px); }
+}
+.dock .btns .btn:not(.p) { border-color: rgba(7, 86, 90, 0.45); box-shadow: none; }
+
+/* round notice, home page (ended, open or coming soon): the main line has flowing colours */
+.expo p.expo__round-lead {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-block: 2px; /* room for Arabic dots and tails */
+  font-weight: 800;
+  font-size: max(calc(var(--Hu) * 0.034), 22px);
+  background: linear-gradient(90deg, #07565a, #9a5b0c, #a3321f, #9a5b0c, #07565a) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: round-flow 6s linear infinite;
+}
+/* the second line stays calm */
+.expo .expo__round p:not(.expo__round-lead) { color: var(--ink-accent); font-weight: 700; font-size: max(calc(var(--Hu) * 0.018), 14px); }
+@keyframes round-flow { to { background-position: 200% 0; } }
+
+/* round notice, About page: white + gold card, dotted frame, passing shine */
+.round-status {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin: 18px auto 10px;
+  padding: 18px 40px;
+  border: 3px solid var(--gold);
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--navy) 65%);
+  text-align: center;
+  text-wrap: balance;
+  animation: round-glow 2.8s ease-in-out infinite;
+}
+.round-status::before { /* dotted inner frame */
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px dotted var(--gold2);
+  border-radius: 15px;
+  pointer-events: none;
+}
+.round-status::after { /* shine */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 229, 167, 0.3) 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: round-shine 3.6s ease-in-out infinite;
+}
+.round-status__main { color: #fff; font-size: max(calc(var(--Hu, 800px) * 0.029), 19px); font-weight: 800; }
+.round-status__next { color: var(--gold2); font-size: max(calc(var(--Hu, 800px) * 0.023), 16px); }
+.round-status__main::before,
+.round-status__main::after { content: "\2726"; margin-inline: 10px; color: var(--gold2); font-size: 0.75em; }
+@keyframes round-glow {
+  0%, 100% { box-shadow: 0 8px 22px rgba(3, 52, 75, 0.3), 0 0 0 0 rgba(199, 141, 45, 0.55); }
+  50% { box-shadow: 0 8px 22px rgba(3, 52, 75, 0.3), 0 0 0 9px rgba(199, 141, 45, 0); }
+}
+@keyframes round-shine { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .expo p.expo__round-lead, .round-status, .round-status::after { animation: none; }
+}

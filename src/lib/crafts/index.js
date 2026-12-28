@@ -74,3 +74,6 @@ export const getExhibitors = cache(async () => {
       })),
   );
 });
+
+/** One participant by id, or null when unknown or not part of this round. */
+export const getExhibitor = cache(async (id) => (await getExhibitors()).find((s) => s.id === id) ?? null);

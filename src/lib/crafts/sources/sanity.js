@@ -56,23 +56,26 @@ export const PRODUCT = `*[_type=="product" && _id==$id && ${NOT_DRAFT} && startu
   "craft": startup->craft->{ "slug": slug.current, label, title }
 }`;
 
+/** Cached until the next deploy. */
+const tagged = (...tags) => ({ revalidate: false, tags: ["crafts", ...tags] });
+
 /** Exported so lib/announcements.js can reuse the same project / token / caching rules. */
 export async function query(
   groq,
   params = {},
-  cache = { revalidate: 300, tags: ["crafts"] },
+  cache = { revalidate: false, tags: ["crafts"] },
 ) {
   if (!projectId)
     throw new Error("CRAFTS_SOURCE=sanity needs SANITY_PROJECT_ID");
   const qs = new URLSearchParams({ query: groq });
   for (const [key, value] of Object.entries(params))
     qs.set(`$${key}`, JSON.stringify(value));
-  const host = token ? "api" : "apicdn"; // the CDN host cannot serve private datasets
+  // not "apicdn": right after a publish the CDN can still answer with the old data, which would then stay cached for a day
   const res = await fetch(
-    `https://${projectId}.${host}.sanity.io/v${apiVersion}/data/query/${dataset}?${qs}`,
+    `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?${qs}`,
     {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      next: cache, // default: crafts, re-read every 5 min. The tag lets a Sanity webhook refresh the kiosk instantly (revalidateTag)
+      next: cache,
     },
   );
   if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
@@ -91,22 +94,45 @@ const imageViaSite = (url) =>
 export const sanitySource = {
   // the round on show, and the ids of the workshops / products that are not part of it
   async round() {
-    const r = await query(`{
+    const r = await query(
+      `{
       "startDate": *[_id == "aboutExhibition"][0].startDate,
       "roundYear": *[_id == "aboutExhibition"][0].roundYear,
+      "endDate": *[_id == "aboutExhibition"][0].endDate,
       "startups": *[_type == "startup" && ${NOT_DRAFT}]{ _id, rounds, "inExhibition": inExhibition != false && craft->showOnSite != false && craft->status == "published", "craft": craft->slug.current },
-      "products": *[_type == "product" && inExhibition == false]._id }`);
+      "products": *[_type == "product" && inExhibition == false]._id }`,
+      {},
+      tagged("round"),
+    );
     const { year, hidden } = pickRound(r.startups, r.startDate, r.roundYear);
-    return { year, hidden: [...hidden, ...r.products] };
+    return {
+      year,
+      hidden: [...hidden, ...r.products],
+      startDate: r.startDate,
+      endDate: r.endDate,
+      roundYear: r.roundYear,
+    };
   },
   async list() {
-    return (await query(LIST)) ?? []; // already sorted by the "order" number set in the Studio
+    return (await query(LIST, {}, tagged("craft-list"))) ?? []; // already sorted by the "order" number set in the Studio
   },
   async get(slug) {
-    return (await query(ONE, { slug })) ?? null;
+    return (await query(ONE, { slug }, tagged(`craft:${slug}`))) ?? null;
+  },
+  /** The slug of the craft one workshop belongs to. */
+  async craftOfStartup(id) {
+    return query(
+      `*[_type == "startup" && _id == $id && ${NOT_DRAFT}][0].craft->slug.current`,
+      { id },
+      tagged(`startup:${id}`),
+    );
   },
   async getProduct(id) {
-    const product = await query(PRODUCT, { id }); // same 5-minute cache + "crafts" tag as the craft pages
+    const product = await query(
+      PRODUCT,
+      { id },
+      tagged(`product:${id}`, "product-info"),
+    ); // "product-info": workshop and craft names shown in the pop-up
     return product
       ? {
           ...product,

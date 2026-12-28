@@ -13,8 +13,8 @@ import { loc } from "./crafts/normalize";
 import { query } from "./crafts/sources/sanity";
 
 const useSanity = process.env.CRAFTS_SOURCE === "sanity";
-// own cache entry, re-read every minute; the "about" tag lets the Sanity webhook refresh it at once (api/revalidate)
-const ABOUT_CACHE = { revalidate: 60, tags: ["about"] };
+// cached until the next deploy (a Sanity publish starts one)
+const ABOUT_CACHE = { revalidate: false, tags: ["about"] };
 
 // Small, auto-format versions: these images are plain <img> tags.
 const img = (field, w) => `${field}.asset->url + "?w=${w}&auto=format"`;
@@ -142,6 +142,7 @@ export const getAbout = cache(async () => {
     const raw = useSanity ? ((await query(GROQ, {}, ABOUT_CACHE)) ?? STATIC_ABOUT) : STATIC_ABOUT;
     return normalizeAbout(raw);
   } catch (err) {
+    if (process.env.VINEXT_PRERENDER === "1") throw err; // never bake a failed fetch into the built pages
     console.error("[about] could not load, showing no About section:", err?.message ?? err);
     return null;
   }

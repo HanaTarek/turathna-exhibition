@@ -10,10 +10,17 @@ const TEXT = {
     past: (y, n) => `اختُتمت دورة ${y} · ترقبوا قريبًا الإعلان عن دورة ${n}`,
     live: (y) => `دورة ${y} منعقدة الآن`,
     soon: (y) => `دورة ${y} · متبقي`,
-    units: { one: "يوم واحد", two: "يومان", few: "أيام", many: "يومًا", other: "يوم" },
+    units: {
+      one: "يوم واحد",
+      two: "يومان",
+      few: "أيام",
+      many: "يومًا",
+      other: "يوم",
+    },
   },
   en: {
-    past: (y, n) => `The ${y} round has ended · The ${n} round will be announced soon`,
+    past: (y, n) =>
+      `The ${y} round has ended · The ${n} round will be announced soon`,
     live: (y) => `The ${y} round is open now`,
     soon: (y) => `${y} round opens in`,
     units: { one: "day", other: "days" },
@@ -22,8 +29,11 @@ const TEXT = {
 
 export function days(n, lang) {
   const form = new Intl.PluralRules(lang).select(n);
-  if (lang === "ar" && (form === "one" || form === "two")) return TEXT.ar.units[form];
-  const number = new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en").format(n);
+  if (lang === "ar" && (form === "one" || form === "two"))
+    return TEXT.ar.units[form];
+  const number = new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en").format(
+    n,
+  );
   return `${number} ${TEXT[lang].units[form] ?? TEXT[lang].units.other}`;
 }
 
@@ -37,7 +47,12 @@ export function useRoundStatus() {
     const id = setInterval(tick, 60000);
     return () => clearInterval(id);
   }, []);
-  return { round, status: now && roundStatus(round?.startDate, round?.endDate, now, round?.roundYear) };
+  return {
+    round,
+    status:
+      now &&
+      roundStatus(round?.startDate, round?.endDate, now, round?.roundYear),
+  };
 }
 
 export function RoundStatus() {
@@ -45,6 +60,18 @@ export function RoundStatus() {
   const { status } = useRoundStatus();
   if (!status) return null;
   const key = lang === "en" ? "en" : "ar";
-  const label = TEXT[key][status.phase](yearText(status.year, key), status.next && yearText(status.next, key));
-  return <span className="round-status">{status.phase === "soon" ? `${label} ${days(status.days, key)}` : label}</span>;
+  const label = TEXT[key][status.phase](
+    yearText(status.year, key),
+    status.next && yearText(status.next, key),
+  );
+  const full =
+    status.phase === "soon" ? `${label} ${days(status.days, key)}` : label;
+  // "first part · second part": the first is white, the second gold (see ui.css)
+  const [main, next] = full.split(" · ");
+  return (
+    <span className="round-status">
+      <span className="round-status__main">{main}</span>
+      {next && <span className="round-status__next">{next}</span>}
+    </span>
+  );
 }

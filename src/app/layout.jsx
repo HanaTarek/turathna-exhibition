@@ -3,8 +3,8 @@ import { Tajawal } from "next/font/google";
 import { RoundProvider } from "@/context/RoundContext";
 import { SITE } from "@/config/site";
 import { SITE_URL } from "@/lib/seo";
-import { getAbout } from "@/lib/about";
 import { getRound } from "@/lib/crafts";
+import { roundYearOf } from "@/lib/roundStatus";
 import { LanguageProvider } from "@/context/LanguageContext";
 import "@/styles/base.css";
 import "@/styles/buttons.css";
@@ -46,8 +46,9 @@ export const viewport = {
   themeColor: "#fce7cd",
 };
 export default async function RootLayout({ children }) {
-  const [about, { year }] = await Promise.all([getAbout(), getRound().catch(() => ({ year: SITE.edition }))]);
-  const round = { roundYear: about?.roundYear, startDate: about?.startDate, endDate: about?.endDate, year };
+  // only the round data, NOT the whole About text: otherwise every page would depend on the "about" tag
+  const r = await getRound().catch(() => ({ year: SITE.edition }));
+  const round = { roundYear: roundYearOf(r.roundYear, r.startDate), startDate: r.startDate, endDate: r.endDate, year: r.year };
   return (
     <html lang="ar" dir="rtl" className={tajawal.variable}>
       <body>

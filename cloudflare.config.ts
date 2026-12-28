@@ -13,7 +13,6 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
-      VINEXT_KV_CACHE: bindings.kv(),
       CRAFTS_SOURCE: bindings.text("sanity"),
       SANITY_PROJECT_ID: bindings.text("72xq56mx"),
       SANITY_DATASET: bindings.text("production"),

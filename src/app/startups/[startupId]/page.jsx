@@ -1,13 +1,17 @@
 import { notFound } from "next/navigation";
 import { ExhibitorScreen } from "@/components/exhibition/ExhibitorScreen";
-import { getExhibitors } from "@/lib/crafts";
+import { getExhibitor, getExhibitors } from "@/lib/crafts";
 import { describe } from "@/lib/seo";
 
-export const revalidate = 3600;
+export const revalidate = false; // static: rebuilt on each deploy
+
+export async function generateStaticParams() {
+  return (await getExhibitors()).map((s) => ({ startupId: s.id }));
+}
 
 export async function generateMetadata({ params }) {
   const { startupId } = await params;
-  const startup = (await getExhibitors()).find((s) => s.id === startupId);
+  const startup = await getExhibitor(startupId);
   if (!startup) return {};
   const { ar, en } = startup.name;
   return {
@@ -18,7 +22,7 @@ export async function generateMetadata({ params }) {
 
 export default async function Page({ params }) {
   const { startupId } = await params;
-  const startup = (await getExhibitors()).find((s) => s.id === startupId);
+  const startup = await getExhibitor(startupId);
   if (!startup) notFound();
   return <ExhibitorScreen key={startup.id} startup={startup} />;
 }
