@@ -5,6 +5,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { LayoutProvider, useLayout } from "@/context/LayoutContext";
 import { cssVars } from "@/lib/cssVars";
 import { cx } from "@/lib/cx";
+import { HomeText } from "./HomeText";
 import { AboutLayer } from "./about/AboutLayer";
 import { Logo } from "./layout/Logo";
 import { HomeScene } from "./scene/HomeScene";
@@ -49,6 +50,7 @@ function KioskShell({ about }) {
     >
       {/* the page's one heading: in the HTML from the start, whichever screen (loader, splash, hall, About) is up */}
       <h1 className="sr-only">{t.exhibitionName}</h1>
+      <HomeText about={about} />
       {/* first loading screen: waits only for the logo + the frame, so "touch to begin" appears quickly */}
       <Loader progress={progress} done={Boolean(layout) && assetsReady} />
       {/* after the touch: stays until the whole hall (backdrop, carpet, cabinet, pillows) is ready */}
