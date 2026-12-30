@@ -1,6 +1,12 @@
 "use client";
+import { shoulderShare } from "@/lib/tryon/types";
 import { useEffect, useRef, useState } from "react";
-import { cameraStatus, openCamera, stopAllCameras, stopStream } from "@/lib/tryon/camera";
+import {
+  cameraStatus,
+  openCamera,
+  stopAllCameras,
+  stopStream,
+} from "@/lib/tryon/camera";
 import { loadLandmarker } from "@/lib/tryon/landmarker";
 import { createNecklace } from "@/lib/tryon/necklace";
 import { drawEarring, prepareEarring } from "@/lib/tryon/earrings";
@@ -238,6 +244,18 @@ export function TryOn({ config, alt, labels, onClose }) {
       let lastTime = -1;
       let last = [];
       let earring; // the trimmed cut-out, made on the first frame
+      // clothes: drop the empty border around the cut-out, or the piece is drawn smaller and lower than the body
+      const art =
+        config.id === "top" || config.id === "dress"
+          ? prepareEarring(picture).art
+          : picture;
+      const shape =
+        art === picture
+          ? {}
+          : {
+              shoulderShare: shoulderShare(art),
+              aspect: art.height / art.width,
+            };
       const frame = () => {
         raf = requestAnimationFrame(frame);
         if (video.readyState < 2 || video.currentTime === lastTime) return; // only work on NEW camera frames
@@ -255,7 +273,7 @@ export function TryOn({ config, alt, labels, onClose }) {
                 z: (p.z ?? 0) * W,
                 visibility: p.visibility,
               })),
-              config,
+              { ...config, ...shape },
             )
           : [];
         // ease towards the new position to hide landmark jitter
@@ -277,21 +295,26 @@ export function TryOn({ config, alt, labels, onClose }) {
         const { size, up } = fitRef.current;
         if (config.id === "earrings") {
           earring ??= prepareEarring(picture);
-          const mirrored = stream?.getVideoTracks()[0]?.getSettings().facingMode !== "environment";
+          const mirrored =
+            stream?.getVideoTracks()[0]?.getSettings().facingMode !==
+            "environment";
           for (const at of next)
-            drawEarring(ctx, earring, at, { scale: size / 100, up: (up / 100) * H, faces: config.faces, mirrored });
+            drawEarring(ctx, earring, at, {
+              scale: size / 100,
+              up: (up / 100) * H,
+              faces: config.faces,
+              mirrored,
+            });
           return;
         }
         for (const at of next) {
           const s = size / 100;
           const w = at.w * s;
-          const h = at.h
-            ? at.h * s
-            : (w * picture.naturalHeight) / picture.naturalWidth;
+          const h = at.h ? at.h * s : (w * art.height) / art.width;
           ctx.save();
           ctx.translate(at.x, at.y - (up / 100) * H);
           ctx.rotate(at.angle);
-          ctx.drawImage(picture, -w / 2, at.top ? 0 : -h / 2, w, h);
+          ctx.drawImage(art, -w / 2, at.top ? 0 : -h / 2, w, h);
           ctx.restore();
         }
       };
@@ -687,11 +710,19 @@ export function TryOn({ config, alt, labels, onClose }) {
               </>
             ) : (
               <>
-                {slider(labels.size, fit.size, 50, config.id === "earrings" ? 250 : 160, (size) =>
-                  setFit({ ...fit, size }),
+                {slider(
+                  labels.size,
+                  fit.size,
+                  50,
+                  ["earrings", "top", "dress"].includes(config.id) ? 250 : 160,
+                  (size) => setFit({ ...fit, size }),
                 )}
-                {slider(labels.height, fit.up, -15, 15, (up) =>
-                  setFit({ ...fit, up }),
+                {slider(
+                  labels.height,
+                  fit.up,
+                  ["top", "dress"].includes(config.id) ? -30 : -15,
+                  ["top", "dress"].includes(config.id) ? 30 : 15,
+                  (up) => setFit({ ...fit, up }),
                 )}
               </>
             )}

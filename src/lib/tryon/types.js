@@ -22,7 +22,8 @@ function glasses(p) {
   ];
 }
 function earrings(p, { lengthCm }) {
-  const d3 = (a, b) => Math.hypot(b.x - a.x, b.y - a.y, (b.z ?? 0) - (a.z ?? 0));
+  const d3 = (a, b) =>
+    Math.hypot(b.x - a.x, b.y - a.y, (b.z ?? 0) - (a.z ?? 0));
   const face = d3(p[234], p[454]); // about 14 cm on an adult; does not shrink when the head turns
   // p[1] is the nose tip: when the head turns, the ear on the far side is hidden
   return [
@@ -64,23 +65,54 @@ function watch(p) {
     },
   ];
 }
-/** `length` = garment height as a multiple of shoulder-to-hip */
-const garment = (length) => (p) => {
-  if (!seen(p[11], p[12])) return [];
-  const s = mid(p[11], p[12]);
-  const width = dist(p[11], p[12]);
-  const torso = seen(p[23], p[24]) ? dist(s, mid(p[23], p[24])) : width * 1.35;
-  return [
-    {
-      x: s.x,
-      y: s.y - width * 0.2,
-      w: width * 1.6,
-      h: torso * length,
-      angle: tilt(p[11], p[12]),
-      top: true,
-    },
-  ];
-};
+/**
+ * Lines up the shoulders of the picture with the shoulders of the person.
+ * `shoulderShare` = how much of the picture's width its shoulders take (measured from the cut-out).
+ * `maxLength` = longest allowed height, as a multiple of shoulder-to-hip (only when the hips are in view).
+ */
+const garment =
+  (maxLength) =>
+  (p, { shoulderShare = 0.75, aspect = 1 } = {}) => {
+    if (!seen(p[11], p[12])) return [];
+    const s = mid(p[11], p[12]);
+    const width = dist(p[11], p[12]);
+    // the outside of the shoulders is about 1.3 × the distance between the two shoulder joints the camera finds
+    let w = (width * 1.3) / Math.min(1, Math.max(0.6, shoulderShare));
+    if (seen(p[23], p[24]))
+      w = Math.min(w, (dist(s, mid(p[23], p[24])) * maxLength) / aspect);
+    return [
+      {
+        x: s.x,
+        y: s.y - width * 0.28,
+        w,
+        angle: tilt(p[11], p[12]),
+        top: true,
+      },
+    ];
+  };
+
+/** Share of a trimmed cut-out's width taken by its shoulders: the middle value of a few rows near the top. */
+export function shoulderShare(art) {
+  try {
+    const { width: W, height: H } = art;
+    const g = art.getContext("2d", { willReadFrequently: true });
+    const rows = [0.12, 0.15, 0.18, 0.21, 0.24].map((at) => {
+      const { data } = g.getImageData(0, Math.floor(H * at), W, 1);
+      let left = W,
+        right = -1;
+      for (let x = 0; x < W; x++)
+        if (data[x * 4 + 3] > 40) {
+          if (x < left) left = x;
+          right = x;
+        }
+      return right < 0 ? 0 : (right - left + 1) / W;
+    });
+    return rows.sort((a, b) => a - b)[2] || undefined;
+  } catch {
+    return undefined; // unreadable picture: the default share is used
+  }
+}
+
 function bag(p) {
   if (!seen(p[11], p[12])) return [];
   const width = dist(p[11], p[12]);
@@ -129,14 +161,14 @@ export const TRY_ON = {
     kind: "track",
     model: "pose",
     facing: "user",
-    place: garment(1.3),
+    place: garment(1.45),
     cutout: true,
   },
   dress: {
     kind: "track",
     model: "pose",
     facing: "user",
-    place: garment(2.3),
+    place: garment(2.6),
     cutout: true,
   },
   bag: {
@@ -175,7 +207,10 @@ export function resolveTryOn(product) {
   // widthCm = the real width of the cut-out (Studio field): lets the necklace be drawn at its true size
   return image || rugModel
     ? {
-        ...type, id, image, rugModel,
+        ...type,
+        id,
+        image,
+        rugModel,
         widthCm: product.tryOnWidthCm ?? null,
         lengthCm: product.tryOnLengthCm ?? null, // earrings
         faces: product.tryOnFaces === "right" ? "right" : "left",
