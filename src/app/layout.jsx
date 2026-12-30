@@ -19,7 +19,7 @@ import "@/styles/about.css";
 import "@/styles/sitenav.css";
 const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
-  weight: ["500", "700", "800"],
+  weight: ["400", "500", "700", "800"],
   display: "swap",
   variable: "--font-tajawal",
 });
@@ -48,7 +48,12 @@ export const viewport = {
 export default async function RootLayout({ children }) {
   // only the round data, NOT the whole About text: otherwise every page would depend on the "about" tag
   const r = await getRound().catch(() => ({ year: SITE.edition }));
-  const round = { roundYear: roundYearOf(r.roundYear, r.startDate), startDate: r.startDate, endDate: r.endDate, year: r.year };
+  const round = {
+    roundYear: roundYearOf(r.roundYear, r.startDate),
+    startDate: r.startDate,
+    endDate: r.endDate,
+    year: r.year,
+  };
   return (
     <html lang="ar" dir="rtl" className={tajawal.variable}>
       <body>
